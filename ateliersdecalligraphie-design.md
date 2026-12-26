@@ -300,7 +300,7 @@ Simplify the main navigation around user intent:
 
 **Contact**
 
-Keep `Essayer un cours` as the persistent primary navigation CTA.
+Keep `Essayez un cours` as the persistent primary navigation CTA.
 
 Avoid exposing every specialist audience and secondary content page in the primary navigation.
 

@@ -3,6 +3,7 @@ import Base from "../layouts/Layout.astro";
 import Breadcrumbs from "../components/gallery/Breadcrumbs.astro";
 import OtherWorkshops from "../components/other-workshops.astro";
 import RelatedPages from "../components/related-pages.astro";
+import { audienceRates } from "../data/interventions";
 import { contact, telHref } from "../data/contact";
 import { institutions, resolveLieu } from "../data/institutions";
 import fs from "fs";
@@ -116,18 +117,18 @@ const eventsByYear = Object.entries(grouped).sort(
 const recentYears = eventsByYear.slice(0, 5);
 const olderYears = eventsByYear.slice(5);
 
-const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%20atelier%20calligraphie%20en%20r%C3%A9sidence%20seniors`;
+const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%20cours%20collectif%20de%20calligraphie%20en%20r%C3%A9sidence%20seniors`;
 ---
 
 <Base
-  title="Ateliers de calligraphie chinoise pour résidences seniors & EHPAD à Lyon"
-  description="Ateliers de calligraphie chinoise pour maisons de retraite et EHPAD à Lyon. Détente, mémoire des formes et stimulation douce de la motricité fine.">
+  title="Cours collectifs de calligraphie chinoise pour résidences seniors & EHPAD à Lyon"
+  description="Cours collectifs de calligraphie chinoise pour maisons de retraite et EHPAD à Lyon. Détente, mémoire des formes et stimulation douce de la motricité fine.">
 
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Course",
-    "name": "Atelier de calligraphie chinoise pour résidences seniors et EHPAD",
-    "description": "Atelier de calligraphie chinoise en maison de retraite à Lyon : détente, motricité fine et partage culturel. De 6 à 12 résidents, matériel adapté.",
+    "name": "Cours collectif de calligraphie chinoise pour résidences seniors et EHPAD",
+    "description": "Cours collectif de calligraphie chinoise en maison de retraite à Lyon : détente, motricité fine et partage culturel. De 6 à 12 résidents, matériel adapté.",
     "url": "https://ateliersdecalligraphie.com/maisons-de-retraite",
     "provider": {
       "@type": "Person",
@@ -141,11 +142,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     "inLanguage": "fr",
     "offers": {
       "@type": "Offer",
-      "price": "60",
+      "price": String(audienceRates.seniors),
       "priceCurrency": "EUR",
       "priceSpecification": {
         "@type": "UnitPriceSpecification",
-        "price": "60",
+        "price": String(audienceRates.seniors),
         "priceCurrency": "EUR",
         "unitText": "heure"
       }
@@ -157,7 +158,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     <Breadcrumbs
       items={[
         { label: "Accueil", href: "/" },
-        { label: "Ateliers collectifs", href: "/atelier-de-groupe" },
+        { label: "Cours collectifs", href: "/cours-collectifs-structures" },
         { label: "Résidences seniors & EHPAD" },
       ]}
     />
@@ -170,11 +171,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
         <h1
           id="hero-title"
           class="h-section">
-          Ateliers de calligraphie chinoise pour maisons de retraite et résidences seniors
+          Cours collectifs de calligraphie chinoise pour maisons de retraite et résidences seniors
         </h1>
 
         <p class="lede italic mt-5">
-          Mes formats d’atelier pour les maisons de retraite et EHPAD
+          Mes formats de cours collectifs pour les maisons de retraite et EHPAD
         </p>
 
         <!-- Image mobile uniquement (sous le sous-titre) -->
@@ -202,7 +203,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
           <a
             href={contactMailHref}
             class="btn btn-accent">
-            Organiser un atelier
+            Organiser un cours collectif
           </a>
           <a
             href={`tel:${telHref(contact.mobile)}`}
@@ -228,7 +229,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     </header>
 
     <!-- Informations clés (Grille sobre, scannable et non-SaaS) -->
-    <section class="mt-10 sm:mt-14 py-8 wash" aria-label="Informations pratiques">
+    <section class="mt-10 sm:mt-14 py-8 band" aria-label="Informations pratiques">
       <dl class="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
         <div>
           <dt class="eyebrow">
@@ -262,7 +263,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             Tarif
           </dt>
           <dd class="mt-2 font-serif text-xl leading-snug text-ink">
-            60 euros HT de l’heure
+            {audienceRates.seniors} euros HT de l’heure
           </dd>
         </div>
       </dl>
@@ -272,7 +273,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
         <a
           href={contactMailHref}
           class="btn btn-accent">
-          Organiser un atelier
+          Organiser un cours collectif
         </a>
         <a
           href={`tel:${telHref(contact.mobile)}`}
@@ -313,7 +314,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     <section class="mt-12 sm:mt-16" aria-labelledby="past-interventions-heading">
       <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6">
         <h2 id="past-interventions-heading" class="h-item mb-8">
-          Interventions passées
+          Cours collectifs passés
         </h2>
         <span class="meta text-xs">
           Historique des projets en résidences seniors et EHPAD
