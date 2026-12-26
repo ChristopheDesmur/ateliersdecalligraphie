@@ -77,7 +77,7 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
             <a
               href={`/galerie/${artwork.slug}`}
               class="link-arrow text-sm"
-              aria-label={`Détails & acquisition de l’œuvre ${artwork.character}`}>
+              aria-label={`Détails & acquisition : ${label(artwork)}`}>
               <span>Détails &amp; acquisition</span>
               <span class="arrow" aria-hidden="true">→</span>
             </a>
@@ -114,7 +114,7 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
   <p class="sr-only" aria-live="polite" data-status></p>
 
   <!-- Vue agrandie : fond blanc dans les deux thèmes, comme le passe-partout des œuvres -->
-  <dialog class="viewer" aria-label="Œuvre agrandie" data-viewer>
+  <dialog class="viewer" aria-label="Œuvre agrandie" aria-describedby="oeuvre-agrandie-cartel" data-viewer>
     <div class="viewer-layout">
       <div class="viewer-top">
         <p class="carousel-count" aria-hidden="true"><span data-position>1</span> / <span data-total>{total}</span></p>
@@ -129,7 +129,10 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
         <button type="button" class="carousel-arrow" data-prev aria-label="Œuvre précédente">
           <span aria-hidden="true">←</span>
         </button>
-        <p class="viewer-caption" aria-live="polite" data-viewer-caption></p>
+        <p id="oeuvre-agrandie-cartel" class="viewer-caption" aria-live="polite" aria-atomic="true">
+          <span class="sr-only" data-viewer-position></span>
+          <span data-viewer-caption></span>
+        </p>
         <button type="button" class="carousel-arrow" data-next aria-label="Œuvre suivante">
           <span aria-hidden="true">→</span>
         </button>
@@ -167,6 +170,8 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
   }
   .carousel-open:focus-visible,
   .carousel-thumb:focus-visible {
+    /* Tracé sur le passe-partout, blanc dans les deux thèmes */
+    outline-color: var(--color-seal);
     outline-offset: -3px;
   }
   .carousel-open img {
@@ -280,6 +285,7 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
     margin: 0;
     padding: 0;
     border: 0;
+    overscroll-behavior: contain;
     background: #FFFFFF;
     color: var(--color-ink);
   }
@@ -327,6 +333,8 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
     width: min(100cqw, 100cqh * var(--w) / var(--h), var(--w) * 2px);
     max-width: none;
     height: auto;
+    aspect-ratio: var(--w) / var(--h);
+    background-size: 100% 100%;
     cursor: default;
   }
   .viewer-caption {
@@ -353,10 +361,17 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
 </style>
 
 <script>
+  import { navigate } from "astro:transitions/client";
+
+  const HASH_PREFIX = "#oeuvre-";
+  /** Une œuvre entre dans l’historique une fois regardée, pas à chaque pas d’un parcours rapide. */
+  const HISTORY_DELAY = 700;
+  /** Bande laissée au geste « page précédente » du navigateur (iOS, Android). */
+  const EDGE = 24;
   const STORAGE_KEY = "galerie-parcours";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  type Saved = { view?: string; slug?: string };
+  type Saved = { view?: string };
 
   function readSaved(): Saved {
     try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch { return {}; }
@@ -364,6 +379,8 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
   function save(patch: Saved) {
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readSaved(), ...patch })); } catch { /* stockage indisponible */ }
   }
+
+  const slugInUrl = () => (location.hash.startsWith(HASH_PREFIX) ? location.hash.slice(HASH_PREFIX.length) : null);
 
   function applyView(doc: Document, view: string) {
     const section = doc.getElementById("oeuvres");
@@ -406,6 +423,9 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
     let shown = slides.map((_, i) => i);
     let position = 0;
     let inView = false;
+    let touching = false;
+    const { pathname } = location;
+    const slugAt = (p: number) => slides[shown[p]]?.dataset.slug;
 
     const imageOf = (slide: HTMLElement) => slide.querySelector("img")!;
 
@@ -416,16 +436,47 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
       }
     }
 
+    // offsetLeft plutôt que position × largeur : pas de dérive sur une longue collection.
+    const restingLeft = () => slides[shown[position]]?.offsetLeft ?? 0;
+
     function align(smooth: boolean) {
       track.scrollTo({
-        left: position * track.clientWidth,
+        left: restingLeft(),
         behavior: smooth && !reducedMotion.matches ? "smooth" : "instant",
       });
+    }
+
+    // L’URL suit l’œuvre regardée (#oeuvre-…). On passe par le routeur d’Astro :
+    // une ancre ne recharge pas la page, et son propre historique reste cohérent.
+    let pending = 0;
+    function commitHistory() {
+      window.clearTimeout(pending);
+      const slug = slugAt(position);
+      // Sans ancre, l’URL désigne déjà la première œuvre.
+      if (!slug || slug === (slugInUrl() ?? slides[0].dataset.slug)) return;
+      const { scrollX, scrollY } = window;
+      navigate(`${location.pathname}${location.search}${HASH_PREFIX}${slug}`);
+      // Le routeur enregistre 0,0 pour une nouvelle entrée ; la page, elle, n’a pas bougé.
+      history.replaceState({ ...history.state, scrollX, scrollY }, "");
+    }
+
+    // Changer l’ancre interrompt un défilement en cours : on attend que la piste
+    // soit posée et le doigt levé.
+    function commitWhenSettled() {
+      window.clearTimeout(pending);
+      const moving = touching || Math.abs(track.scrollLeft - restingLeft()) > 1;
+      if (moving) pending = window.setTimeout(commitWhenSettled, 150);
+      else commitHistory();
     }
 
     function renderViewer() {
       const slide = slides[shown[position]];
       const source = imageOf(slide);
+      // Sans cela, l’œuvre précédente s’étire au format de la suivante tant que
+      // celle-ci n’est pas chargée. On montre en attendant sa version déjà reçue.
+      const ready = source.complete && source.naturalWidth > 0 ? source : thumbs[shown[position]].querySelector("img")!;
+      viewerImage.removeAttribute("src");
+      viewerImage.style.backgroundImage = `url("${ready.src}")`;
       viewerImage.src = slide.dataset.full!;
       viewerImage.alt = source.alt;
       viewerImage.width = Number(source.getAttribute("width"));
@@ -433,6 +484,7 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
       viewerImage.style.setProperty("--w", String(viewerImage.getAttribute("width")));
       viewerImage.style.setProperty("--h", String(viewerImage.getAttribute("height")));
       viewerCaption.textContent = slide.dataset.label!;
+      one("[data-viewer-position]").textContent = `Œuvre ${position + 1} sur ${shown.length} :`;
       if (!reducedMotion.matches) {
         viewerImage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: "ease-out" });
       }
@@ -440,7 +492,11 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
 
     function render() {
       const current = shown[position];
-      const thumbHadFocus = thumbs.includes(document.activeElement as HTMLButtonElement);
+      // L’œuvre quittée devient inerte : le focus passe à son équivalent sur la nouvelle.
+      const focused = document.activeElement;
+      const thumbHadFocus = thumbs.includes(focused as HTMLButtonElement);
+      const slideHadFocus = slides.some((slide) => slide.contains(focused));
+      const captionHadFocus = captions.some((caption) => caption.contains(focused));
 
       slides.forEach((slide, i) => { slide.inert = i !== current; });
       captions.forEach((caption, i) => caption.classList.toggle("is-current", i === current));
@@ -456,6 +512,8 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
       const thumb = thumbs[current];
       if (!thumb) return;
       if (thumbHadFocus) thumb.focus({ preventScroll: true });
+      else if (slideHadFocus) slides[current].querySelector<HTMLElement>("[data-open]")!.focus({ preventScroll: true });
+      else if (captionHadFocus) captions[current].querySelector("a")!.focus({ preventScroll: true });
       strip.scrollTo({
         left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2,
         behavior: reducedMotion.matches ? "instant" : "smooth",
@@ -468,9 +526,10 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
       if (next === position || shown[next] === undefined) return;
       position = next;
       render();
-      const slug = slides[shown[position]].dataset.slug;
-      save({ slug });
-      if (!viewer.open) {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(commitWhenSettled, HISTORY_DELAY);
+      // Une vignette ou une œuvre qui reçoit le focus est déjà annoncée.
+      if (!viewer.open && !strip.contains(document.activeElement) && !track.contains(document.activeElement)) {
         status.textContent = `Œuvre ${position + 1} sur ${shown.length} : ${slides[shown[position]].dataset.label}`;
       }
     }
@@ -487,13 +546,22 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
     thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => go(shown.indexOf(i)), { signal }));
 
     // Balayage tactile ou pavé tactile : on lit la position une fois la piste posée.
+    // Tant que le doigt est posé, rien n’est choisi : le geste peut encore être annulé.
     let settle = 0;
-    track.addEventListener("scroll", () => {
+    const settleSoon = () => {
       window.clearTimeout(settle);
       settle = window.setTimeout(() => {
-        if (track.clientWidth && !viewer.open) select(Math.round(track.scrollLeft / track.clientWidth));
+        if (track.clientWidth && !viewer.open && !touching) select(Math.round(track.scrollLeft / track.clientWidth));
       }, 120);
-    }, { signal, passive: true });
+    };
+    track.addEventListener("scroll", settleSoon, { signal, passive: true });
+    track.addEventListener("touchstart", () => { touching = true; }, { signal, passive: true });
+    for (const type of ["touchend", "touchcancel"] as const) {
+      track.addEventListener(type, (event) => {
+        touching = event.touches.length > 0;
+        settleSoon();
+      }, { signal, passive: true });
+    }
 
     const resize = new ResizeObserver(() => align(false));
     resize.observe(track);
@@ -540,7 +608,9 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
     let start: { x: number; y: number } | null = null;
     viewerStage.addEventListener("touchstart", (event) => {
       const zoomed = (window.visualViewport?.scale ?? 1) > 1.05;
-      start = event.touches.length === 1 && !zoomed
+      const x = event.touches[0].clientX;
+      const onEdge = x < EDGE || x > window.innerWidth - EDGE;
+      start = event.touches.length === 1 && !zoomed && !onEdge
         ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
         : null;
     }, { signal, passive: true });
@@ -552,10 +622,40 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) go(position + (dx < 0 ? 1 : -1));
     }, { signal, passive: true });
 
+    viewerImage.addEventListener("load", () => { viewerImage.style.backgroundImage = ""; }, { signal });
+
+    function setView(view: string) {
+      applyView(document, view);
+      save({ view });
+    }
+    // Changer de mode n’ajoute rien à l’historique.
     section.querySelectorAll<HTMLElement>(".view-btn").forEach((btn) => btn.addEventListener("click", () => {
-      applyView(document, btn.dataset.setView!);
-      save({ view: btn.dataset.setView });
+      setView(btn.dataset.setView!);
     }, { signal }));
+
+    // Avant de quitter la page par un lien, l’œuvre en cours est inscrite sans attendre.
+    root.addEventListener("click", (event) => {
+      if ((event.target as HTMLElement).closest("a")) commitHistory();
+    }, { signal });
+
+    /** Montre l’œuvre désignée par l’URL ; false si l’URL n’en désigne aucune. */
+    function showFromUrl(): boolean {
+      const slug = slugInUrl();
+      const index = slides.findIndex((slide) => slide.dataset.slug === slug);
+      if (index < 0) return false;
+      if (!shown.includes(index)) section!.querySelector<HTMLElement>('.filter-btn[data-filter="all"]')?.click();
+      setView("carousel");
+      select(shown.indexOf(index));
+      return true;
+    }
+
+    window.addEventListener("popstate", (event) => {
+      if (location.pathname !== pathname) return;
+      // Entrée sans œuvre : c’est l’arrivée sur la page. Un état nul signale une simple ancre.
+      if (!showFromUrl() && event.state !== null && !location.hash) select(0);
+      window.clearTimeout(pending);
+      align(false);
+    }, { signal });
 
     // Émis par les filtres de la page : on garde l’œuvre en cours si elle est retenue.
     section.addEventListener("gallery:filter", (event) => {
@@ -570,10 +670,15 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
       align(false);
     }, { signal });
 
-    const saved = readSaved();
-    applyView(document, saved.view ?? section.dataset.view ?? "carousel");
-    position = Math.max(0, slides.findIndex((slide) => slide.dataset.slug === saved.slug));
+    applyView(document, readSaved().view ?? section.dataset.view ?? "carousel");
+    const linked = slides.findIndex((slide) => slide.dataset.slug === slugInUrl());
+    position = Math.max(0, linked);
     render();
+    // Lien direct vers une œuvre (et non retour ou rechargement) : on la montre.
+    if (linked >= 0 && !history.state?.scrollY && !window.scrollY) {
+      setView("carousel");
+      section.querySelector(".view-switch")?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
     align(false);
 
     document.addEventListener("astro:before-swap", () => {
@@ -581,6 +686,7 @@ const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
       resize.disconnect();
       visibility.disconnect();
       window.clearTimeout(settle);
+      window.clearTimeout(pending);
     }, { once: true });
   }
 
