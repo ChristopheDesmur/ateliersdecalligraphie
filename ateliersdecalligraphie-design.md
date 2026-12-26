@@ -55,27 +55,27 @@ The solid red square is the only graphic motif. It appears in the logo, on the c
 
 ## Typography
 
-- **Headings, introductions and quotations:** Cormorant Garamond, weight 500; italic at 400.
+- **Headings, introductions and quotations:** Newsreader, weight 400 only, roman and italic. Hierarchy comes from size, not from bold.
 - **Text, navigation, labels and buttons:** Inter, 400 to 600.
 
 | Class | Size | Use |
 |---|---|---|
 | `.display` | 2.9–7.25rem | Homepage title |
-| `h1.h-section` | 2.65–5.25rem | Page titles |
-| `.h-section` | 2.25–3.75rem | Section titles |
-| `.h-item`, `.card-title` | 1.6–2rem | Entries and cards |
-| `.lede` | 1.35–1.65rem | Introductions |
+| `h1.h-section` | 2.5–5rem | Page titles |
+| `.h-section` | 2.1–3.5rem | Section titles |
+| `.h-item`, `.card-title` | 1.5–1.9rem | Entries and cards |
+| `.lede` | 1.25–1.5rem | Introductions |
 | `.body-copy` | 1.0625rem | Running text |
 | `.meta` | 0.9375rem | Secondary information |
 | `.eyebrow` | 0.875rem | Section labels, in lower case |
 
-Cormorant is small on the body: do not use it below 1rem. Do not use decorative Asian fonts. Chinese characters are displayed large where they are meaningful, in the system's Chinese serif (Songti, Noto Serif CJK, Yu Mincho).
+Do not use Newsreader below 1rem. Do not use decorative Asian fonts. Chinese characters are displayed large where they are meaningful, in the system's Chinese serif (Songti, Noto Serif CJK, Yu Mincho).
 
 ### Font files
 
 The fonts are served from `src/assets/fonts`, with no request to Google Fonts. Each has a latin and a latin-ext file (the latter for pinyin), loaded only when a page needs it. Both families are under the SIL Open Font License 1.1; the licences are in the same folder and must stay with the files.
 
-`Cormorant Fallback` and `Inter Fallback` are Times New Roman and Arial adjusted to the same proportions, so that the text barely moves when the fonts arrive. Recalculate them if a font changes.
+`Newsreader Fallback` and `Inter Fallback` are Times New Roman and Arial adjusted to the same proportions, so that the text barely moves when the fonts arrive. Recalculate them if a font changes.
 
 ## Geometry and spacing
 
