@@ -165,6 +165,8 @@ const { csrfToken, collection, slug } = Astro.props;
 </div>
 
 <script>
+  import { readData, sendChange } from '@/lib/admin/client';
+
   const root = document.getElementById('page-editor-root') as HTMLElement | null;
   const collection = root?.dataset.collection || '';
   const slug = root?.dataset.slug || '';
@@ -238,8 +240,8 @@ const { csrfToken, collection, slug } = Astro.props;
   }
 
   function updateSaveState() {
-    isDirty = !isSaving && JSON.stringify(currentState()) !== savedSnapshot;
-    if (resetBtn) resetBtn.disabled = !isDirty;
+    isDirty = JSON.stringify(currentState()) !== savedSnapshot;
+    if (resetBtn) resetBtn.disabled = !isDirty || isSaving;
     if (saveBtn) saveBtn.disabled = !isDirty || isSaving;
     if (saveStatusText) {
       saveStatusText.textContent = isSaving ? 'Enregistrement…' : isDirty ? 'Modifications non enregistrées' : 'À jour';
@@ -349,9 +351,8 @@ const { csrfToken, collection, slug } = Astro.props;
     fd.append('file', file);
     fd.append('nameHint', fieldTitle.value || 'page');
     try {
-      const res = await fetch('/api/admin/upload-image', { method: 'POST', headers: { 'x-csrf-token': csrfToken }, body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Échec du téléversement.');
+      const { ok, data } = await sendChange('/api/admin/upload-image', { method: 'POST', headers: { 'x-csrf-token': csrfToken }, body: fd });
+      if (!ok) throw new Error(data.error || 'Échec du téléversement.');
       fieldImageSrc.value = data.path;
       uploadStatus.textContent = 'Image téléversée ✓';
       uploadStatus.className = 'field-help text-emerald-600 dark:text-emerald-400';
@@ -393,9 +394,7 @@ const { csrfToken, collection, slug } = Astro.props;
       bodyEl?.classList.add('hidden');
     }
     try {
-      const res = await fetch(`/api/admin/pages/file?collection=${encodeURIComponent(collection)}&slug=${encodeURIComponent(slug)}`, { cache: 'no-store' });
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error || 'Erreur lors du chargement de la page.');
+      const data = await readData(`/api/admin/pages/file?collection=${encodeURIComponent(collection)}&slug=${encodeURIComponent(slug)}`, { cache: 'no-store' });
       applyLoadedData(data);
       loadingEl?.classList.add('hidden');
       bodyEl?.classList.remove('hidden');
@@ -443,23 +442,23 @@ const { csrfToken, collection, slug } = Astro.props;
     };
 
     try {
-      const res = await fetch('/api/admin/pages/file', {
+      const { ok, status, data } = await sendChange('/api/admin/pages/file', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
 
-      if (res.status === 409 || data.conflict) {
+      if (status === 409 || data.conflict) {
         showAlert(`<p class="font-semibold mb-2">⚠️ ${data.error || "Cette page a été modifiée sur GitHub depuis que vous l'avez ouverte."}</p><div class="flex items-center gap-2"><button type="button" id="conflict-reload-btn" class="astro-btn astro-btn-primary text-xs">Recharger la dernière version</button><button type="button" id="conflict-cancel-btn" class="astro-btn astro-btn-secondary text-xs">Annuler</button></div>`, 'error');
         document.getElementById('conflict-reload-btn')?.addEventListener('click', () => { clearAlert(); loadPage(true); });
         document.getElementById('conflict-cancel-btn')?.addEventListener('click', clearAlert);
         return;
       }
-      if (!res.ok || data.error) throw new Error(data.error || "Erreur lors de l'enregistrement de la page.");
+      if (!ok) throw new Error(data.error || "Erreur lors de l'enregistrement de la page.");
 
-      loaded.version = data.version;
-      savedSnapshot = JSON.stringify(currentState());
+      // Seul ce qui a été envoyé est enregistré : la suite de la saisie reste à enregistrer.
+      loaded = { ...loaded, version: data.version, frontmatter: payload.frontmatter, body: payload.body };
+      savedSnapshot = JSON.stringify(state);
       if (metaGit) {
         const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
         metaGit.innerHTML = data.commitUrl ? `Enregistré à ${time} — <a href="${data.commitUrl}" target="_blank" rel="noopener noreferrer" class="underline font-semibold">voir le commit ↗</a>` : `Enregistré à ${time}.`;
@@ -515,13 +514,12 @@ const { csrfToken, collection, slug } = Astro.props;
     deleteConfirmBtn.textContent = 'Suppression…';
     if (deleteError) deleteError.classList.add('hidden');
     try {
-      const res = await fetch('/api/admin/pages/file', {
+      const { ok, data } = await sendChange('/api/admin/pages/file', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
         body: JSON.stringify({ collection, slug, expectedVersion: loaded.version }),
       });
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error || 'Erreur lors de la suppression.');
+      if (!ok) throw new Error(data.error || 'Erreur lors de la suppression.');
       isDirty = false;
       window.location.href = '/admin/pages';
     } catch (err: any) {

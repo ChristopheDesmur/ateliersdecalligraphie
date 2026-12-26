@@ -14,7 +14,7 @@ const { session } = authenticateRequest(Astro.request);
       <div>
         <AdminPageHeader
           title="Tarifs"
-          description="Gestion globale des prix (ateliers de groupe, cours collectifs, cours individuels et galerie)."
+          description="Gestion globale des prix (cours collectifs, stages, interventions et galerie)."
           active="prices"
         />
 
@@ -98,6 +98,7 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { readData, sendChange } from "@/lib/admin/client";
   import type { HomeLessonPriceChange } from "@/lib/admin/price-guard";
 
   const fieldsContainer = document.getElementById("prices-fields");
@@ -136,13 +137,14 @@ const { session } = authenticateRequest(Astro.request);
 
   function markDirty() {
     isDirty = formSnapshot() !== savedSnapshot;
-    if (saveBtn) saveBtn.disabled = !isDirty;
-    if (cancelBtn) cancelBtn.disabled = !isDirty;
+    const saving = saveStatus?.dataset.state === "saving";
+    if (saveBtn) saveBtn.disabled = !isDirty || saving;
+    if (cancelBtn) cancelBtn.disabled = !isDirty || saving;
     if (!saveStatus) return;
-    if (isDirty && saveStatus.dataset.state !== "saving") {
+    if (isDirty && !saving) {
       saveStatus.textContent = "Modifications non enregistrées";
       saveStatus.dataset.state = "dirty";
-    } else if (!isDirty) {
+    } else if (!isDirty && !saving) {
       saveStatus.textContent = "";
       saveStatus.dataset.state = "";
     }
@@ -165,7 +167,7 @@ const { session } = authenticateRequest(Astro.request);
   cancelBtn?.addEventListener("click", restoreSavedSnapshot);
 
   window.addEventListener("beforeunload", (e) => {
-    if (!isDirty) return;
+    if (!isDirty && saveStatus?.dataset.state !== "saving") return;
     e.preventDefault();
     e.returnValue = "";
   });
@@ -177,13 +179,13 @@ const { session } = authenticateRequest(Astro.request);
   }
 
   async function loadFields() {
-    const [pricesRes, authRes] = await Promise.all([fetch("/api/admin/prices"), fetch("/api/admin/auth")]);
-    const pricesData = await pricesRes.json();
-    const authData = await authRes.json();
-    csrfToken = authData.csrfToken || "";
-
-    if (!pricesRes.ok) {
-      if (fieldsContainer) fieldsContainer.innerHTML = `<p class="text-sm text-rose-500">${pricesData.error}</p>`;
+    let pricesData: any;
+    try {
+      const [data, authData] = await Promise.all([readData("/api/admin/prices"), readData("/api/admin/auth")]);
+      pricesData = data;
+      csrfToken = authData.csrfToken || "";
+    } catch (err: any) {
+      if (fieldsContainer) fieldsContainer.innerHTML = `<p class="text-sm text-rose-500">${err.message}</p>`;
       return;
     }
     if (!fieldsContainer) return;
@@ -204,7 +206,7 @@ const { session } = authenticateRequest(Astro.request);
     const sectionHeader = (title: string) =>
       `<h2 class="text-xs font-bold uppercase tracking-wider text-[#50575e] dark:text-[#a7aaad] mb-2">${title}</h2>`;
 
-    // "Ateliers de groupe" et "Cours collectifs" sont deux paires de champs
+    // "Cours collectifs" et "Interventions" sont deux paires de champs
     // associés : affichés côte à côte sur desktop, empilés sur mobile.
     function pairedGrid(fields: any[]) {
       const cells = fields
@@ -216,12 +218,12 @@ const { session } = authenticateRequest(Astro.request);
       return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${cells}</div>`;
     }
 
-    const ateliersDeGroupeSection = byGroup["Ateliers de groupe"]
-      ? `<div>${sectionHeader("Ateliers de groupe")}${pairedGrid(byGroup["Ateliers de groupe"])}</div>`
+    const coursCollectifsSection = byGroup["Cours collectifs"]
+      ? `<div>${sectionHeader("Cours collectifs")}${pairedGrid(byGroup["Cours collectifs"])}</div>`
       : "";
 
-    const coursCollectifsSection = byGroup["Cours collectifs"]
-      ? `<div class="pt-5 border-t border-gray-100 dark:border-gray-800">${sectionHeader("Cours collectifs")}${pairedGrid(byGroup["Cours collectifs"])}</div>`
+    const interventionsSection = byGroup["Interventions"]
+      ? `<div class="pt-5 border-t border-gray-100 dark:border-gray-800">${sectionHeader("Interventions")}${pairedGrid(byGroup["Interventions"])}</div>`
       : "";
 
     // "Cours individuel à domicile" : le prix réel s'édite, la réduction
@@ -271,7 +273,7 @@ const { session } = authenticateRequest(Astro.request);
     `
       : "";
 
-    fieldsContainer.innerHTML = ateliersDeGroupeSection + domicileSection + coursCollectifsSection + galerieSection;
+    fieldsContainer.innerHTML = coursCollectifsSection + domicileSection + interventionsSection + galerieSection;
 
     function updateNetPricePreview() {
       const ttcInput = form?.querySelector<HTMLInputElement>(`input[name="${ttcKey}"]`);
@@ -315,7 +317,7 @@ const { session } = authenticateRequest(Astro.request);
   document.getElementById("price-change-confirm")?.addEventListener("click", () => priceDialog?.close("confirm"));
 
   function postPrices(values: Record<string, string>, confirmedPriceChange?: HomeLessonPriceChange) {
-    return fetch("/api/admin/prices", {
+    return sendChange("/api/admin/prices", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
       body: JSON.stringify({ values, confirmedPriceChange, expectedVersion: version }),
@@ -324,10 +326,12 @@ const { session } = authenticateRequest(Astro.request);
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!saveBtn || !form || !saveStatus) return;
-    saveBtn.disabled = true;
+    if (!saveBtn || !form || !saveStatus || saveStatus.dataset.state === "saving") return;
+    // Ce qui part maintenant ; la saisie peut continuer pendant l’envoi.
+    const submitted = formSnapshot();
     saveStatus.dataset.state = "saving";
     saveStatus.textContent = "Enregistrement…";
+    markDirty();
     clearError();
 
     const values: Record<string, string> = {};
@@ -336,9 +340,8 @@ const { session } = authenticateRequest(Astro.request);
     }
 
     try {
-      let res = await postPrices(values);
-      let data = await res.json();
-      if (res.status === 409 && data.priceChange) {
+      let { ok, status, data } = await postPrices(values);
+      if (status === 409 && data.priceChange) {
         saveStatus.textContent = "";
         if (!(await confirmPriceChange(data.priceChange))) {
           saveStatus.dataset.state = "";
@@ -347,15 +350,15 @@ const { session } = authenticateRequest(Astro.request);
           return;
         }
         saveStatus.textContent = "Enregistrement…";
-        res = await postPrices(values, data.priceChange);
-        data = await res.json();
+        ({ ok, data } = await postPrices(values, data.priceChange));
       }
-      if (!res.ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
+      if (!ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
       version = data.version || version;
-      savedSnapshot = formSnapshot();
-      isDirty = false;
-      saveStatus.dataset.state = "saved";
-      saveStatus.textContent = "Enregistré ✓";
+      savedSnapshot = submitted;
+      saveStatus.dataset.state = "";
+      markDirty();
+      saveStatus.dataset.state = isDirty ? "dirty" : "saved";
+      saveStatus.textContent = isDirty ? "Enregistré ✓ Vos modifications plus récentes ne sont pas encore enregistrées." : "Enregistré ✓";
       window.setTimeout(() => {
         if (saveStatus.dataset.state === "saved") {
           saveStatus.textContent = "";
@@ -365,7 +368,7 @@ const { session } = authenticateRequest(Astro.request);
     } catch (err: any) {
       saveStatus.textContent = "";
       saveStatus.dataset.state = "";
-      saveBtn.disabled = false;
+      markDirty();
       showError(err.message);
     }
   });

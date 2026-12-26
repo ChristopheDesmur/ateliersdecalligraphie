@@ -14,7 +14,7 @@ const { session } = authenticateRequest(Astro.request);
       <div>
         <AdminPageHeader
           title="Lieux des cours"
-          description="Adresse et créneau des ateliers de groupe hebdomadaires, affichés sur plusieurs pages du site."
+          description="Adresse et créneau des cours collectifs hebdomadaires, affichés sur plusieurs pages du site."
           active="venues"
         >
           <div slot="actions">
@@ -120,6 +120,7 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { readData, refreshList, sendChange } from "@/lib/admin/client";
   import { versionAfterOwnChange } from "@/lib/admin/form-version";
 
   let csrfToken = "";
@@ -237,32 +238,25 @@ const { session } = authenticateRequest(Astro.request);
     if (!confirm(`Supprimer définitivement « ${v.name} » ?`)) return;
     const sent = version;
     try {
-      const res = await fetch("/api/admin/venues", {
+      const { ok, data } = await sendChange("/api/admin/venues", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ action: "delete", id, expectedVersion: sent }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error);
       const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
       formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === id);
-      showStatus("Lieu supprimé et site republié.", "success");
-      await load();
+      const done = "Lieu supprimé et site republié.";
+      showStatus(done, "success");
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     }
   }
 
   async function load() {
-    const [venuesRes, authRes] = await Promise.all([fetch("/api/admin/venues"), fetch("/api/admin/auth")]);
-    const data = await venuesRes.json();
-    const authData = await authRes.json();
+    const [data, authData] = await Promise.all([readData("/api/admin/venues"), readData("/api/admin/auth")]);
     csrfToken = authData.csrfToken || "";
-
-    if (!venuesRes.ok) {
-      if (tableBody) tableBody.innerHTML = `<tr><td colspan="5" class="p-4 text-sm text-rose-500">${data.error}</td></tr>`;
-      return;
-    }
 
     venues = data.venues;
     version = data.version || "";
@@ -292,16 +286,16 @@ const { session } = authenticateRequest(Astro.request);
     };
 
     try {
-      const res = await fetch("/api/admin/venues", {
+      const { ok, data } = await sendChange("/api/admin/venues", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ ...(originalId ? { action: "update", originalId, venue } : { action: "create", venue }), expectedVersion: formVersion }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      showStatus("Lieu enregistré et site republié.", "success");
+      if (!ok) throw new Error(data.error);
+      const done = "Lieu enregistré et site republié.";
+      showStatus(done, "success");
       closeForm();
-      await load();
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     } finally {
@@ -310,5 +304,5 @@ const { session } = authenticateRequest(Astro.request);
     }
   });
 
-  load();
+  refreshList(load, statusEl, "", tableBody);
 </script>

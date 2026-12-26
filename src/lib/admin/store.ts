@@ -37,18 +37,54 @@ function getGitHubTarget(): GitHubTarget {
   };
 }
 
+/**
+ * GitHub a refusé, échoué ou n'a pas répondu. `message` est écrit pour l'administrateur ;
+ * le détail technique part dans les journaux du serveur. `status` 0 : pas de réponse exploitable.
+ */
+export class GitHubError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "GitHubError";
+    this.status = status;
+  }
+}
+
+function githubError(endpoint: string, status: number, detail: string): GitHubError {
+  const missingFile = status === 404 && endpoint.includes("/contents/");
+  if (!missingFile) console.error(`[github] ${status || "aucune réponse"} sur ${endpoint} : ${detail}`);
+  if (missingFile) return new GitHubError("Ce contenu n’existe pas ou plus sur GitHub : rechargez la page.", 404);
+  if (status === 429 || (status === 403 && /rate limit/i.test(detail))) {
+    return new GitHubError("GitHub limite le nombre de demandes : réessayez dans quelques minutes.", status);
+  }
+  if (status === 401 || status === 403) {
+    return new GitHubError("GitHub refuse l’accès : le jeton GITHUB_TOKEN (réglages Vercel) est expiré, révoqué ou n’a pas les droits nécessaires.", status);
+  }
+  // GitHub répond 404, et non 403, pour un dépôt que le jeton n'a pas le droit de voir. Rendu
+  // comme un refus d'accès, pour qu'un 404 veuille toujours dire « fichier absent ».
+  if (status === 404) {
+    return new GitHubError("Le dépôt GitHub n’est pas accessible : le jeton GITHUB_TOKEN (réglages Vercel) n’y a plus accès, ou le dépôt ou la branche ont changé de nom.", 403);
+  }
+  return new GitHubError("GitHub n’a pas répondu correctement : réessayez dans quelques minutes.", status);
+}
+
 async function githubRequest(target: GitHubTarget, endpoint: string, init: RequestInit = {}): Promise<any> {
-  const res = await fetch(`https://api.github.com${endpoint}`, {
-    ...init,
-    cache: "no-store",
-    headers: {
-      Authorization: `Bearer ${target.token}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "admin-content-store",
-      ...(init.headers || {}),
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`https://api.github.com${endpoint}`, {
+      ...init,
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${target.token}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "admin-content-store",
+        ...(init.headers || {}),
+      },
+    });
+  } catch (err: any) {
+    throw githubError(endpoint, 0, err.message);
+  }
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     let detail = text;
@@ -57,12 +93,29 @@ async function githubRequest(target: GitHubTarget, endpoint: string, init: Reque
     } catch {
       /* keep raw text */
     }
-    const err = new Error(`Erreur GitHub API (${res.status}) sur ${endpoint} : ${detail}`);
-    (err as any).status = res.status;
+    const err = githubError(endpoint, res.status, detail);
+    // Seule différence utile à la publication : la branche a avancé entre-temps.
+    if (res.status === 422 && /fast.?forward/i.test(detail)) (err as any).branchMoved = true;
     throw err;
   }
   if (res.status === 204) return null;
-  return res.json();
+  try {
+    return await res.json();
+  } catch (err: any) {
+    throw githubError(endpoint, 0, `réponse illisible : ${err.message}`);
+  }
+}
+
+/** Contenu d'un fichier ou d'un dossier de la branche. Un 404 n'est rendu tel quel que si le dépôt est bien accessible. */
+async function readContents(target: GitHubTarget, cleanPath: string): Promise<any> {
+  const repo = `/repos/${target.owner}/${target.repo}`;
+  const branch = encodeURIComponent(target.branch);
+  try {
+    return await githubRequest(target, `${repo}/contents/${cleanPath}?ref=${branch}`);
+  } catch (err: any) {
+    if (err.status === 404) await githubRequest(target, `${repo}/git/ref/heads/${branch}`);
+    throw err;
+  }
 }
 
 /** Empreinte d'un contenu : change dès que le fichier change. */
@@ -83,8 +136,9 @@ export class ContentConflictError extends Error {
 /** GitHub n'a pas confirmé la dernière étape : on ne sait pas si la publication a eu lieu. */
 export class UnconfirmedSaveError extends Error {
   constructor(detail: string) {
-    super(`GitHub n’a pas confirmé l’enregistrement. Copiez votre saisie, puis rechargez la page pour voir s’il a été pris en compte avant de recommencer. (${detail})`);
+    super(`GitHub n’a pas confirmé l’enregistrement. Copiez votre saisie, puis rechargez la page pour voir s’il a été pris en compte avant de recommencer.`);
     this.name = "UnconfirmedSaveError";
+    console.error(`[github] publication non confirmée : ${detail}`);
   }
 }
 
@@ -112,11 +166,7 @@ export async function loadTextFile(relativePath: string): Promise<string> {
 
   if (isServerless() || getGitHubToken()) {
     try {
-      const target = getGitHubTarget();
-      const data = await githubRequest(
-        target,
-        `/repos/${target.owner}/${target.repo}/contents/${cleanPath}?ref=${encodeURIComponent(target.branch)}`
-      );
+      const data = await readContents(getGitHubTarget(), cleanPath);
       return Buffer.from(data.content, "base64").toString("utf8");
     } catch (err) {
       if (isServerless()) throw err;
@@ -133,8 +183,7 @@ export async function loadTextFile(relativePath: string): Promise<string> {
 export async function listFiles(dir: string): Promise<Record<string, string>> {
   if (isServerless() || getGitHubToken()) {
     try {
-      const target = getGitHubTarget();
-      const entries: any[] = await githubRequest(target, `/repos/${target.owner}/${target.repo}/contents/${dir}?ref=${encodeURIComponent(target.branch)}`);
+      const entries: any[] = await readContents(getGitHubTarget(), dir);
       return Object.fromEntries(entries.filter((e) => e.type === "file").map((e) => [e.path, e.sha]));
     } catch (err) {
       if (isServerless()) throw err;
@@ -248,7 +297,7 @@ async function publishToGitHub(
       });
       if (updated?.object?.sha !== newCommitSha) throw new UnconfirmedSaveError("réponse inattendue");
     } catch (err: any) {
-      const branchMoved = err.status === 409 || (err.status === 422 && /fast.?forward/i.test(err.message));
+      const branchMoved = err.status === 409 || err.branchMoved;
       if (branchMoved) {
         if (attempt < MAX_ATTEMPTS) continue;
         throw new ContentConflictError(

@@ -109,6 +109,7 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { readData, refreshList, sendChange } from "@/lib/admin/client";
   import { indexAfterDelete, versionAfterOwnChange } from "@/lib/admin/form-version";
   import { INSTITUTION_CATEGORIES, institutionCategoryFor } from "@/lib/admin/institution-categories";
 
@@ -411,41 +412,33 @@ const { session } = authenticateRequest(Astro.request);
     if (!confirm(`Supprimer définitivement « ${event.titre} » ?`)) return;
     const sent = version;
     try {
-      const res = await fetch("/api/admin/events", {
+      const { ok, data } = await sendChange("/api/admin/events", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ action: "delete", year, index, expectedVersion: sent }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error);
       const field = (name: string) => form?.elements.namedItem(name) as HTMLInputElement | null;
       const editing = field("originalIndex");
       const sameYear = field("originalYear")?.value === year;
       const next = versionAfterOwnChange(formVersion, sent, data.version, sameYear && Number(editing?.value) === index);
       if (editing && sameYear && next !== formVersion) editing.value = String(indexAfterDelete(Number(editing.value), index));
       formVersion = next;
-      showStatus("Cours supprimé et site republié.", "success");
-      await load();
+      const done = "Cours supprimé et site republié.";
+      showStatus(done, "success");
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     }
   }
 
   async function load() {
-    const [eventsRes, institutionsRes, authRes] = await Promise.all([
-      fetch("/api/admin/events"),
-      fetch("/api/admin/institutions"),
-      fetch("/api/admin/auth"),
+    const [data, institutionsData, authData] = await Promise.all([
+      readData("/api/admin/events"),
+      readData("/api/admin/institutions").catch(() => ({ institutions })), // à défaut, les lieux déjà affichés
+      readData("/api/admin/auth"),
     ]);
-    const data = await eventsRes.json();
-    const institutionsData = await institutionsRes.json().catch(() => ({ institutions: {} }));
-    const authData = await authRes.json();
     csrfToken = authData.csrfToken || "";
-
-    if (!eventsRes.ok) {
-      if (listEl) listEl.innerHTML = `<p class="text-sm text-rose-500">${data.error}</p>`;
-      return;
-    }
 
     institutions = institutionsData.institutions || {};
     // Refaire la liste des lieux vide le champ : garder le choix d’un formulaire ouvert.
@@ -479,7 +472,7 @@ const { session } = authenticateRequest(Astro.request);
     };
 
     try {
-      const res = await fetch("/api/admin/events", {
+      const { ok, data } = await sendChange("/api/admin/events", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({
@@ -487,11 +480,11 @@ const { session } = authenticateRequest(Astro.request);
           expectedVersion: formVersion,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      showStatus("Cours enregistré et site republié.", "success");
+      if (!ok) throw new Error(data.error);
+      const done = "Cours enregistré et site republié.";
+      showStatus(done, "success");
       closeForm();
-      await load();
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     } finally {
@@ -500,5 +493,5 @@ const { session } = authenticateRequest(Astro.request);
     }
   });
 
-  load();
+  refreshList(load, statusEl, "", listEl);
 </script>

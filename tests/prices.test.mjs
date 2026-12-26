@@ -149,7 +149,7 @@ const card = (id, change = {}) => ({ ...yaml.load(audiencesYaml)[id], ...change 
 
 test("un tarif qui n’est pas horaire est refusé avant l’enregistrement", () => {
   const quarterly = card("colleges", { price_ref: "cours_collectifs.trimestre" });
-  const refused = /tarif au trimestre, réservé aux Ateliers de groupe.*€ HT \/ heure/;
+  const refused = /tarif au trimestre, réservé aux cours collectifs.*€ HT \/ heure/;
   assert.throws(() => save({ action: "update", originalId: "colleges", intervention: quarterly }), refused);
   assert.throws(() => save({ action: "create", intervention: quarterly }), refused);
   for (const price_ref of ["cours_collectifs.seances", "cours_individuel_domicile.ttc_heure", "galerie.sur_demande", "interventions"]) {
@@ -161,7 +161,7 @@ test("un tarif qui n’est pas horaire est refusé avant l’enregistrement", ()
 test("un tarif trimestriel affecté malgré tout arrête le build", async () => {
   await assert.rejects(
     loadWith((prices, audiences) => { audiences.colleges.price_ref = "cours_collectifs.trimestre"; }),
-    /réservé aux Ateliers de groupe/
+    /réservé aux cours collectifs/
   );
 });
 

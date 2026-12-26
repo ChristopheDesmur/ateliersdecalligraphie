@@ -69,13 +69,13 @@ export function isAudienceRateRef(ref: string): boolean {
 export function resolveAudienceRate(ref: string, prices: unknown): number {
   if (!isAudienceRateRef(ref)) {
     const reason = ref.startsWith("cours_collectifs.")
-      ? "c’est un tarif au trimestre, réservé aux Ateliers de groupe"
+      ? "c’est un tarif au trimestre, réservé aux cours collectifs"
       : ref.startsWith("cours_individuel_domicile.")
         ? "il est réservé aux cours individuels à domicile"
-        : "ce n’est pas un tarif horaire de cours collectif";
+        : "ce n’est pas un tarif horaire d’intervention";
     throw new Error(
       `Le tarif « ${ref} » ne peut pas être affecté à un public : ${reason}. ` +
-        "Les cours collectifs sont affichés en « € HT / heure » : choisissez une référence « interventions.ht_heure_… »."
+        "Les interventions sont affichées en « € HT / heure » : choisissez une référence « interventions.ht_heure_… »."
     );
   }
   const value = ref
