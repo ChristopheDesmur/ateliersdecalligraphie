@@ -11,11 +11,6 @@ import { assertFaqText } from "../src/data/faq-tags.ts";
 const SRC = new URL("../src/", import.meta.url).pathname;
 const AMOUNT = /\d(?:\s|&nbsp;)*(?:€|&euro;|euros?\b)/i;
 
-// EN ATTENTE : les tests marqués `skip: CONTENU_EN_ATTENTE` décrivent le nouveau contenu public,
-// gardé sur la branche feat/contenu-ateliers tant qu’il n’est pas confirmé. À sa publication,
-// annuler le commit qui a ajouté ces `skip` (git revert), en même temps que le retrait du contenu.
-const CONTENU_EN_ATTENTE = "nouveau contenu public pas encore confirmé (branche feat/contenu-ateliers)";
-
 test("aucun montant saisi à la main dans les données et les articles", () => {
   const found = ["data", "content"]
     .flatMap((dir) => fs.readdirSync(path.join(SRC, dir), { recursive: true }).map((f) => path.join(dir, f)))
@@ -26,7 +21,7 @@ test("aucun montant saisi à la main dans les données et les articles", () => {
   assert.deepEqual(found, [], "utiliser une balise, par exemple {{prices.cours_collectifs.trimestre}}");
 });
 
-test("la réponse scolaire de la FAQ utilise le tarif affecté", { skip: CONTENU_EN_ATTENTE }, () => {
+test("la réponse scolaire de la FAQ utilise le tarif affecté", () => {
   const faq = yaml.load(fs.readFileSync(path.join(SRC, "data/faq.yaml"), "utf8"));
   assert.match(faq["organiser-atelier-scolaire-etablissement"].answer, /\{\{interventions\.scolaires\.tarif\}\} € HT/);
 });

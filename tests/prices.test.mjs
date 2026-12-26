@@ -15,17 +15,12 @@ const HARDCODED = [
   /\d(?:\s|&nbsp;)*(?:€|&euro;|euros?\b)/i,
 ];
 
-// EN ATTENTE : les tests marqués `skip: CONTENU_EN_ATTENTE` décrivent le nouveau contenu public,
-// gardé sur la branche feat/contenu-ateliers tant qu’il n’est pas confirmé. À sa publication,
-// annuler le commit qui a ajouté ces `skip` (git revert), en même temps que le retrait du contenu.
-const CONTENU_EN_ATTENTE = "nouveau contenu public pas encore confirmé (branche feat/contenu-ateliers)";
-
 const publicSources = () =>
   ["pages", "components", "layouts"]
     .flatMap((dir) => fs.readdirSync(path.join(SRC, dir), { recursive: true }).map((f) => path.join(dir, f)))
     .filter((f) => f.endsWith(".astro") && !f.split(path.sep).includes("admin"));
 
-test("aucun tarif en dur dans les pages et composants publics", { skip: CONTENU_EN_ATTENTE }, () => {
+test("aucun tarif en dur dans les pages et composants publics", () => {
   const found = publicSources()
     .flatMap((f) =>
       fs.readFileSync(path.join(SRC, f), "utf8").split("\n")
@@ -35,7 +30,7 @@ test("aucun tarif en dur dans les pages et composants publics", { skip: CONTENU_
   assert.deepEqual(found, [], "utiliser `prices` de src/data/prices.ts");
 });
 
-test("les pages lisent le tarif d’un public par son affectation, pas par la grille", { skip: CONTENU_EN_ATTENTE }, () => {
+test("les pages lisent le tarif d’un public par son affectation, pas par la grille", () => {
   const found = publicSources().filter((f) => /prices\.interventions\b/.test(fs.readFileSync(path.join(SRC, f), "utf8")));
   assert.deepEqual(found, [], "utiliser `audienceRates` de src/data/interventions.ts");
 });
@@ -114,7 +109,7 @@ test("une fiche recréée est retrouvée par son lien, une fiche absente arrête
   );
 });
 
-test("dans le build, chaque page de public affiche le tarif de sa carte", { skip: CONTENU_EN_ATTENTE }, () => {
+test("dans le build, chaque page de public affiche le tarif de sa carte", () => {
   const prices = readYaml(path.join(DATA, "prices.yaml"));
   const audiences = Object.values(readYaml(path.join(DATA, "interventions.yaml")));
   const rateOf = (a) => String(a.price_ref.split(".").reduce((node, key) => node[key], prices));
