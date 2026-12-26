@@ -118,7 +118,7 @@ organiser-atelier-scolaire-etablissement:
   question: "Comment organiser un cours collectif en école, collège, lycée ou université ?"
   answer: "Christophe Desmur se déplace directement dans votre établissement
     scolaire à Lyon et dans la région avec tout le matériel pour la classe. Le
-    format est de 2 h à 3 h par session, et de 30 min à 1 h en lycée
+    format varie de 1 h à 3 h par session
     ({{interventions.scolaires.tarif}} € HT/h). Une prise de contact
     préalable permet de caler le projet pédagogique."
   order: 2
@@ -127,8 +127,8 @@ ateliers-comites-entreprise-residences-seniors:
   category: "Cours collectifs pour structures"
   question: "Proposez-vous des cours collectifs pour les comités d’entreprise et les
     résidences seniors ?"
-  answer: "Oui. En entreprise, des cours collectifs d’une heure sont organisés sur la
-    pause méridienne ; pour un séminaire, la durée est à convenir. En maison de retraite et EHPAD, des
+  answer: "Oui. En entreprise, des cours collectifs d’1 h à 3 h sont organisés sur la
+    pause méridienne ou lors de séminaires. En maison de retraite et EHPAD, des
     séances calmes stimulent la motricité fine et la créativité des résidents."
   order: 3
 
