@@ -92,19 +92,8 @@ const hasImage = Boolean(image?.src);
   .hero-media figcaption { padding-right: var(--gutter); }
   .hero-body { grid-area: body; }
 
-  .hero-frame { position: relative; aspect-ratio: 4 / 3; }
+  .hero-frame { aspect-ratio: 4 / 3; }
   .hero-frame img { object-position: 72% 50%; }
-
-  /* Le sceau, apposé dans l’angle de l’image */
-  .hero-frame::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: clamp(2.75rem, 6vw, 5.5rem);
-    aspect-ratio: 1;
-    background: var(--color-seal);
-  }
 
   @media (min-width: 1024px) {
     .hero {
