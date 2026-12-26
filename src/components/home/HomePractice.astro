@@ -42,11 +42,11 @@ const points = [
     <EditorialLink href="/shodo-voie-pinceau" label="Découvrir la pratique" />
   </div>
 
-  <ul slot="after" role="list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6" aria-label="Les trois dimensions de la pratique">
+  <ul slot="after" role="list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-8" aria-label="Les trois dimensions de la pratique">
     {concepts.map((c) => (
       <li data-reveal class="flex">
         <div class="card">
-          <h3 class="label-caps">{c.title}</h3>
+          <h3 class="card-title">{c.title}</h3>
           <p class="body-copy mt-3">{c.text}</p>
         </div>
       </li>
@@ -70,7 +70,7 @@ const points = [
 </aside>
 
 <!-- Une pratique accessible à tous -->
-<section id="accessible" class="section border-t border-warm-grey" aria-labelledby="accessible-heading">
+<section id="accessible" class="section border-t border-ink" aria-labelledby="accessible-heading">
   <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
     <div data-reveal class="lg:col-span-5">
       <p class="eyebrow mb-4">Accessibilité</p>
@@ -87,7 +87,7 @@ const points = [
       <ul class="mt-8 grid grid-cols-1 border-t border-warm-grey sm:grid-cols-2">
         {points.map((p) => (
           <li class="flex items-baseline gap-3 border-b border-warm-grey py-4 sm:odd:pr-6 text-ink">
-            <span class="h-px w-4 shrink-0 translate-y-[-0.3em] bg-soft-ink" aria-hidden="true"></span>
+            <span class="h-1.5 w-1.5 shrink-0 translate-y-[-0.15em] bg-vermilion" aria-hidden="true"></span>
             <span>{p}</span>
           </li>
         ))}

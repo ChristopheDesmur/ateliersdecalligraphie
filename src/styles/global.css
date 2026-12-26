@@ -4,19 +4,84 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/* Polices auto-hébergées (sous-ensembles latin / latin-ext pour le pinyin).
+   Newsreader n’existe ici qu’en graisse 400 : la hiérarchie passe par le
+   corps, pas par le gras. */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Polices de repli ajustées aux métriques, pour éviter les décalages au chargement */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Times New Roman'), local('Georgia');
+  size-adjust: 104%;
+}
+
 @theme {
-  --font-serif: 'Cormorant Garamond', Georgia, Cambria, serif;
+  --font-serif: 'Newsreader', 'Newsreader Fallback', 'Songti SC', 'Songti TC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Yu Mincho', SimSun, serif;
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Encre, papier, geste — palette du site public (bg-paper, text-ink, …) */
-  --color-paper: #F7F4EC;
-  --color-paper-deep: #EFEBE1;
-  --color-ink: #171717;
-  --color-soft-ink: #5E5A52;
-  --color-warm-grey: #D8D3C8;
-  --color-vermilion: #9D2B20;
+  /* Papier, encre, sceau — palette unique du site public.
+     paper       fond                    paper-deep  fond discret (images, encadrés)
+     ink         texte et filets forts   soft-ink    texte secondaire (7,5:1 sur blanc)
+     warm-grey   filets fins             vermilion   le rouge du sceau : repères, liens,
+                                                     survols, états actifs, un CTA
+     seal        aplat rouge sous texte blanc, identique dans tous les contextes */
+  --color-paper: #FFFFFF;
+  --color-paper-deep: #F5F5F5;
+  --color-ink: #111111;
+  --color-soft-ink: #555555;
+  --color-warm-grey: #D6D6D6;
+  --color-vermilion: #C62828;
+  --color-seal: #C62828;
 
-  --container-editorial: 1200px;
+  --container-editorial: 1240px;
 }
 
 @layer base {
@@ -484,94 +549,72 @@
   }
 }
 
-
-
-
 /* ============================================================
-   Site public — « Encre, papier, geste »
+   Site public — « Papier, encre, sceau »
    ------------------------------------------------------------
-   Les pages publiques utilisent massivement les échelles Tailwind
-   `gray-*` et `indigo-*`. Plutôt que de réécrire chaque classe, on
-   les redéfinit ici sur <body class="site"> : le gris devient un gris
-   chaud de papier, l'indigo devient l'encre. Le vermillon reste un
-   accent rare (navigation active, repères, un CTA). L'admin, hors
-   de `.site`, conserve la palette Tailwind d'origine.
+   Blanc, noir, et un seul rouge : celui du sceau apposé sur
+   l’œuvre. Aucune ombre, aucun arrondi, aucun dégradé.
+   Les composants n’utilisent que les jetons du bloc @theme ;
+   le mode sombre et la bande noire (.band) redéfinissent ces
+   jetons, sans variantes `dark:` dans les gabarits.
    ============================================================ */
 
 .site {
-  --color-gray-50: #F3F0E8;
-  --color-gray-100: #EAE6DC;
-  --color-gray-200: #D8D3C8;
-  --color-gray-300: #C2BCB0;
-  --color-gray-400: #8F897E;
-  --color-gray-500: #6E695F;
-  --color-gray-600: #5E5A52;
-  --color-gray-700: #45413B;
-  --color-gray-800: #2B2926;
-  --color-gray-900: #1F1D1B;
-  --color-gray-950: #171717;
+  /* Les plus petits corps restent lisibles */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
 
-  --color-indigo-50: #F1EDE4;
-  --color-indigo-100: #E7E2D7;
-  --color-indigo-200: #D8D3C8;
-  --color-indigo-300: #CFC8BA;
-  --color-indigo-400: #BDB5A6;
-  --color-indigo-500: #5E5A52;
-  --color-indigo-600: #2B2926;
-  --color-indigo-700: #4F4B44;
-  --color-indigo-800: #1F1D1B;
-  --color-indigo-900: #3A3732;
-  --color-indigo-950: #171717;
-
-  --color-stone-50: #F3F0E8;
-  --color-white: #FCFAF5;
-
-  /* Angles sobres, ombres quasi absentes */
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 3px;
-  --radius-xl: 3px;
-  --radius-2xl: 4px;
-  --radius-3xl: 4px;
-  --shadow-2xs: none;
-  --shadow-xs: none;
-  --shadow-sm: 0 1px 2px rgb(23 23 23 / 0.04);
-  --shadow-md: 0 2px 10px rgb(23 23 23 / 0.06);
-  --shadow-xl: 0 12px 32px rgb(23 23 23 / 0.08);
-
-  --gutter: clamp(1rem, 4vw, 3rem);
-  --section-space: clamp(4rem, 9vw, 7.5rem);
+  --gutter: max(clamp(1rem, 5vw, 1.25rem), min(4vw, 3.5rem));
+  --section-space: clamp(4rem, 8vw, 7.5rem);
   --ease-ink: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   background-color: var(--color-paper);
   color: var(--color-ink);
+  /* image du hero au bord droit : 100vw inclut la barre de défilement */
+  overflow-x: clip;
   font-feature-settings: "kern", "liga";
+  font-synthesis-weight: none;
   text-rendering: optimizeLegibility;
 }
 
-.dark .site {
-  --color-paper: #151412;
-  --color-paper-deep: #1C1B18;
-  --color-ink: #ECE8DF;
-  --color-soft-ink: #ABA597;
-  --color-warm-grey: #3A3732;
-  --color-vermilion: #D8705F;
-  --color-white: #1F1D1B;
+.dark .site,
+.site .band,
+.site .card-interactive:hover {
+  --color-paper: #111111;
+  --color-paper-deep: #1C1C1C;
+  --color-ink: #FFFFFF;
+  --color-soft-ink: #BDBDBD;
+  --color-warm-grey: #3D3D3D;
+  /* Rouge éclairci pour le texte et les repères : 5,9:1 sur noir */
+  --color-vermilion: #F0605A;
+}
+
+/* Sur fond noir, ces mêmes surfaces se détachent par un gris d’encre */
+.dark .site .band,
+.dark .site .card-interactive:hover {
+  --color-paper: #1C1C1C;
+  --color-paper-deep: #2A2A2A;
+}
+
+/* Liens saisis dans les données (institutions, événements) */
+.site {
+  --color-indigo-400: var(--color-vermilion);
+  --color-indigo-600: var(--color-vermilion);
 }
 
 .site ::selection {
-  background: color-mix(in srgb, var(--color-vermilion) 18%, transparent);
+  background: var(--color-seal);
+  color: #FFFFFF;
 }
 
 /* Focus visible, cohérent sur tout le site */
 .site :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--color-vermilion);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 .site :where(h1, h2, h3) {
-  font-weight: 500;
+  font-weight: 400;
   text-wrap: balance;
 }
 
@@ -580,7 +623,7 @@
 }
 
 @layer components {
-  /* Conteneur éditorial ~1200px */
+  /* Conteneur éditorial */
   .wrap {
     width: 100%;
     max-width: calc(var(--container-editorial) + 2 * var(--gutter));
@@ -592,129 +635,133 @@
     padding-block: var(--section-space);
   }
 
-  /* Métadonnées en capitales, discrètes */
+  /* Sur-titre : linéale, bas de casse */
   .eyebrow {
     font-family: var(--font-sans);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    line-height: 1.5;
-    text-transform: uppercase;
-    color: var(--color-soft-ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.45;
+    color: var(--color-ink);
   }
 
-  /* Petit repère vermillon devant un sur-titre */
-  .eyebrow-mark::before {
+  /* Le sceau : carré rouge plein, unique motif graphique du site */
+  .eyebrow-mark::before,
+  .seal-mark {
     content: "";
     display: inline-block;
-    width: 1.5rem;
-    height: 1px;
-    margin-right: 0.75rem;
-    vertical-align: 0.3em;
-    background: var(--color-vermilion);
+    flex-shrink: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--color-seal);
   }
-
-  /* Intitulé en capitales (ex. offres numérotées) */
-  .label-caps {
-    font-family: var(--font-sans);
-    font-size: 0.9rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    line-height: 1.4;
-    text-transform: uppercase;
-    color: var(--color-ink);
+  .eyebrow-mark::before {
+    margin-right: 0.7rem;
+  }
+  .seal-mark {
+    margin-top: 0.4em;
   }
 
   .display {
     font-family: var(--font-serif);
-    font-weight: 500;
-    font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5rem);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    font-size: clamp(2.9rem, 1.35rem + 6.4vw, 7.25rem);
+    line-height: 0.96;
+    letter-spacing: -0.035em;
     color: var(--color-ink);
   }
 
   .h-section {
     font-family: var(--font-serif);
-    font-weight: 500;
-    font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem);
-    line-height: 1.08;
-    letter-spacing: -0.015em;
+    font-weight: 400;
+    font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.022em;
     color: var(--color-ink);
   }
 
-  .h-item {
+  /* Titre de page */
+  h1.h-section {
+    font-size: clamp(2.5rem, 1.6rem + 3.8vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .h-item,
+  .card-title {
     font-family: var(--font-serif);
-    font-weight: 500;
-    font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.9rem);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
     line-height: 1.15;
+    letter-spacing: -0.012em;
     color: var(--color-ink);
   }
 
   .lede {
     font-family: var(--font-serif);
-    font-size: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
-    line-height: 1.55;
+    font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+    line-height: 1.45;
+    color: var(--color-ink);
+    max-width: 38rem;
+  }
+
+  .body-copy {
+    font-size: 1.0625rem;
+    line-height: 1.7;
     color: var(--color-soft-ink);
     max-width: 36rem;
   }
 
-  .body-copy {
-    font-size: 1rem;
-    line-height: 1.75;
-    color: var(--color-soft-ink);
-    max-width: 34rem;
-  }
-
   .meta {
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     line-height: 1.6;
     color: var(--color-soft-ink);
   }
 
   .numeral {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-variant-numeric: lining-nums tabular-nums;
-    font-size: 1.05rem;
-    letter-spacing: 0.04em;
-    color: var(--color-soft-ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-ink);
   }
 
-  /* Carte arrondie partagée : fond, bordure, rayon, padding.
-     Survol réservé aux cartes cliquables (.card-interactive). */
+  /* Entrée d’une série : un filet d’encre, puis le texte. */
   .card {
     position: relative;
     display: flex;
     flex-direction: column;
     width: 100%;
-    padding: 2rem 1.75rem;
-    border: 1px solid color-mix(in srgb, var(--color-warm-grey) 60%, transparent);
-    border-radius: 1rem;
-    background: var(--color-paper-deep);
-    transition:
-      background-color 0.3s var(--ease-ink),
-      border-color 0.3s var(--ease-ink),
-      box-shadow 0.3s var(--ease-ink),
-      transform 0.3s var(--ease-ink);
+    padding-block: 1.25rem 1.5rem;
+    border-top: 2px solid var(--color-ink);
+    color: var(--color-ink);
   }
 
-  @media (min-width: 640px) {
-    .card {
-      padding: 2.5rem 2.25rem;
-    }
+  /* Entrée cliquable : cadre fermé, qui passe à l’encre au survol
+     (les jetons sont inversés plus haut avec .band). */
+  .card-interactive {
+    padding: 1.5rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-paper);
+    transition: background-color 0.25s var(--ease-ink);
   }
-
   .card-interactive:hover {
-    background: color-mix(in srgb, var(--color-paper-deep) 92%, var(--color-ink));
-    border-color: var(--color-warm-grey);
-    box-shadow: 0 10px 28px -18px color-mix(in srgb, var(--color-ink) 45%, transparent);
-    transform: translateY(-2px);
+    border-color: #111111;
+  }
+  .dark .card-interactive:hover {
+    border-color: #FFFFFF;
+  }
+  @media (min-width: 640px) {
+    .card-interactive {
+      padding: 2rem;
+    }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .card-interactive:hover {
-      transform: none;
-    }
+  /* Encadré d’information */
+  .note {
+    padding: 1.25rem 1.5rem;
+    background: var(--color-paper-deep);
+    color: var(--color-soft-ink);
   }
 
   .rule {
@@ -722,23 +769,22 @@
     border-top: 1px solid var(--color-warm-grey);
   }
 
-  /* Boutons : rectangles d'encre, zone de tap ≥ 48px */
+  /* Boutons : rectangles pleins, zone de tap ≥ 48px */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
     min-height: 3rem;
-    padding: 0.75rem 1.6rem;
+    padding: 0.75rem 1.5rem;
     border: 1px solid transparent;
-    border-radius: 2px;
     font-family: var(--font-sans);
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.2;
     text-align: center;
     text-decoration: none;
-    transition: background-color 0.25s var(--ease-ink), color 0.25s var(--ease-ink), border-color 0.25s var(--ease-ink);
+    transition: background-color 0.2s var(--ease-ink), color 0.2s var(--ease-ink), border-color 0.2s var(--ease-ink);
   }
 
   .btn-ink {
@@ -746,7 +792,8 @@
     color: var(--color-paper);
   }
   .btn-ink:hover {
-    background: color-mix(in srgb, var(--color-ink) 82%, var(--color-paper));
+    background: var(--color-seal);
+    color: #FFFFFF;
   }
 
   .btn-line {
@@ -755,22 +802,21 @@
     background: transparent;
   }
   .btn-line:hover {
-    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 
   /* À réserver à un seul CTA majeur par page */
   .btn-accent {
-    background: var(--color-vermilion);
-    color: #FCFAF5;
+    background: var(--color-seal);
+    color: #FFFFFF;
   }
   .btn-accent:hover {
-    background: color-mix(in srgb, var(--color-vermilion) 85%, black);
-  }
-  .dark .btn-accent {
-    color: #151412;
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 
-  /* Lien éditorial : texte + flèche qui avance légèrement */
+  /* Lien éditorial : texte souligné de rouge + flèche */
   .link-arrow {
     display: inline-flex;
     align-items: center;
@@ -781,17 +827,17 @@
     font-weight: 500;
     color: var(--color-ink);
     text-decoration: underline;
-    text-decoration-color: var(--color-warm-grey);
+    text-decoration-color: var(--color-vermilion);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.35em;
-    transition: text-decoration-color 0.25s var(--ease-ink);
+    transition: color 0.2s var(--ease-ink);
   }
   .link-arrow .arrow {
     display: inline-block;
     transition: transform 0.3s var(--ease-ink);
   }
   .link-arrow:hover {
-    text-decoration-color: currentColor;
+    color: var(--color-vermilion);
   }
   .link-arrow:hover .arrow {
     transform: translateX(4px);
@@ -799,58 +845,112 @@
 
   /* Sélecteurs d'année / de filtre : état marqué par le trait, pas par la seule couleur */
   .year-btn,
-  .year-toggle {
+  .year-toggle,
+  .filter-btn {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
     padding-inline: 0.25rem;
     font-family: var(--font-sans);
-    font-size: 0.9rem;
+    font-size: 0.9375rem;
     color: var(--color-soft-ink);
     cursor: pointer;
     border-bottom: 2px solid transparent;
     transition: color 0.2s var(--ease-ink), border-color 0.2s var(--ease-ink);
   }
   .year-btn:hover,
-  .year-toggle:hover {
+  .year-toggle:hover,
+  .filter-btn:hover {
     color: var(--color-ink);
   }
   .year-btn.is-active,
-  .year-btn[aria-pressed="true"] {
+  .filter-btn.is-active,
+  .year-btn[aria-pressed="true"],
+  .filter-btn[aria-pressed="true"] {
     color: var(--color-ink);
     border-bottom-color: var(--color-vermilion);
   }
 
-  /* Bande pleine largeur sans débordement horizontal */
+  /* Bande d’encre pleine largeur, sans débordement horizontal */
   .band {
-    background: var(--color-paper-deep);
-    box-shadow: 0 0 0 100vmax var(--color-paper-deep);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: 0 0 0 100vmax var(--color-paper);
     clip-path: inset(0 -100vmax);
   }
+}
+
+/* Textes longs (articles, traductions) */
+.site .prose {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-lead: var(--color-ink);
+  --tw-prose-links: var(--color-ink);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-soft-ink);
+  --tw-prose-bullets: var(--color-vermilion);
+  --tw-prose-hr: var(--color-warm-grey);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-vermilion);
+  --tw-prose-captions: var(--color-soft-ink);
+  --tw-prose-code: var(--color-ink);
+  --tw-prose-th-borders: var(--color-ink);
+  --tw-prose-td-borders: var(--color-warm-grey);
+}
+
+
+.site .prose :where(h1, h2, h3, h4) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.site .prose :where(blockquote) {
+  font-family: var(--font-serif);
+  border-inline-start-width: 2px;
+}
+.site .prose :where(a) {
+  text-decoration-color: var(--color-vermilion);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.site .prose :where(a):hover {
+  color: var(--color-vermilion);
 }
 
 /* Apparition discrète au défilement (activée seulement si JS actif) */
 .reveal-ready [data-reveal] {
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 0.9s var(--ease-ink), transform 0.9s var(--ease-ink);
+  transition: opacity 0.7s var(--ease-ink), transform 0.7s var(--ease-ink);
 }
 .reveal-ready [data-reveal].is-visible {
   opacity: 1;
   transform: none;
 }
 
-/* Images : légère révélation, survol très calme */
+/* Photographies : tirage noir et blanc, comme dans une publication d’art. */
 .ink-frame {
   overflow: hidden;
   background: var(--color-paper-deep);
 }
-.ink-frame img {
-  transition: transform 1.2s var(--ease-ink);
+.ink-frame img,
+.photo-mono {
+  filter: grayscale(1) contrast(1.05);
 }
-a:hover .ink-frame img,
-.ink-frame:hover img {
-  transform: scale(1.02);
+
+/* Œuvres : jamais recadrées ni désaturées, le rouge du sceau est d’origine.
+   Le fond reste blanc en mode sombre, comme un passe-partout. */
+.art-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid var(--color-warm-grey);
+  transition: border-color 0.2s var(--ease-ink);
+}
+a:hover > .art-frame {
+  border-color: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -866,8 +966,6 @@ a:hover .ink-frame img,
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  a:hover .ink-frame img,
-  .ink-frame:hover img,
   .link-arrow:hover .arrow {
     transform: none;
   }

@@ -18,7 +18,7 @@ Site officiel et espace de présentation des cours, ateliers, interventions et �
 ## Stack technique
 
 - **Framework** : [Astro 5](https://astro.build/) (mode hybride / SSR avec adaptateur `@astrojs/vercel`)
-- **Styles** : [Tailwind CSS v4](https://tailwindcss.com/) avec plugin `@tailwindcss/typography` et polices éditoriales (Cormorant Garamond)
+- **Styles** : [Tailwind CSS v4](https://tailwindcss.com/) avec plugin `@tailwindcss/typography` et polices auto-hébergées (Newsreader, Inter)
 - **Gestion des contenus** : Collections Astro (blog) et sources de données YAML (`src/data/*.yaml`)
 - **Espace d'administration** : Interface de gestion intégrée (`/admin/`) pour les tarifs, institutions, interventions, avis et pages
 - **Optimisations** : `@astrojs/sitemap`, `@astrojs/mdx`, `@vercel/analytics`, `@vercel/speed-insights`, optimisation d'images avec `sharp`

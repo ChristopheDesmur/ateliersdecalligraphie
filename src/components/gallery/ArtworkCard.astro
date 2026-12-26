@@ -20,7 +20,7 @@ const isSold = artwork.availability === "Vendue";
     class="block"
     aria-label={`Découvrir la calligraphie ${artwork.character} — ${artwork.frenchMeaning}`}>
     <!-- Fond papier : l’œuvre garde son format d’origine, sans recadrage -->
-    <div class="ink-frame flex items-center justify-center p-[8%] aspect-square">
+    <div class="art-frame p-[8%] aspect-square">
       <img
         src={artwork.src}
         alt={artwork.alt}
@@ -28,20 +28,20 @@ const isSold = artwork.availability === "Vendue";
         height={artwork.height}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
-        class="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal"
+        class="max-h-full max-w-full object-contain"
       />
     </div>
   </a>
 
   <!-- Informations sur l’œuvre -->
-  <div class="mt-5 flex flex-1 flex-col border-t border-warm-grey pt-4">
+  <div class="mt-5 flex flex-1 flex-col pt-1">
     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <p class="eyebrow">{artwork.category}</p>
       {artwork.style && <p class="meta text-xs">{artwork.style}</p>}
     </div>
 
     <h3 class="font-serif text-4xl leading-none text-ink mt-3" lang="zh-Hant">
-      <a href={`/galerie/${artwork.slug}`} class="hover:text-soft-ink transition-colors">
+      <a href={`/galerie/${artwork.slug}`} class="hover:text-vermilion transition-colors">
         {artwork.character}
       </a>
     </h3>
@@ -63,7 +63,7 @@ const isSold = artwork.availability === "Vendue";
       <a
         href={`/galerie/${artwork.slug}`}
         class="link-arrow text-sm"
-        aria-label={`Détails et acquisition de l’œuvre ${artwork.character}`}>
+        aria-label={`Détails & acquisition de l’œuvre ${artwork.character}`}>
         <span>Détails &amp; acquisition</span>
         <span class="arrow" aria-hidden="true">→</span>
       </a>

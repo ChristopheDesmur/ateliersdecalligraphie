@@ -34,18 +34,18 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     "mainEntityOfPage": "https://ateliersdecalligraphie.com/calligraphie-zen"
   })} />
 
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+  <div class="w-full py-4">
 
     <!-- ================================================================= -->
     <!-- FIL D’ARIANE                                                      -->
     <!-- ================================================================= -->
-    <nav aria-label="Fil d’Ariane" class="text-xs text-gray-500 dark:text-gray-400 mb-8">
+    <nav aria-label="Fil d’Ariane" class="text-xs text-soft-ink mb-8">
       <ol class="flex items-center gap-1.5 flex-wrap">
-        <li><a href="/" class="hover:underline hover:text-gray-900 dark:hover:text-gray-200 transition-colors">Accueil</a></li>
+        <li><a href="/" class="hover:underline hover:text-vermilion transition-colors">Accueil</a></li>
         <li aria-hidden="true">/</li>
-        <li><span class="text-gray-500 dark:text-gray-400">Découvrir</span></li>
+        <li><span class="text-soft-ink">Découvrir</span></li>
         <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-gray-900 dark:text-gray-100 font-medium">Calligraphie zen & pratique</li>
+        <li aria-current="page" class="text-ink font-medium">Calligraphie zen & pratique</li>
       </ol>
     </nav>
 
@@ -55,18 +55,18 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     <header class="py-6 sm:py-10 border-b border-warm-grey" aria-labelledby="hero-title">
       <div class="max-w-3xl">
         <!-- Eyebrow -->
-        <p class="eyebrow">
+        <p class="eyebrow block mb-4">
           Calligraphie zen
         </p>
 
         <!-- H1 -->
-        <h1 id="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium text-gray-950 dark:text-gray-100 leading-tight">
+        <h1 id="hero-title" class="h-section">
           Calligraphie zen à Lyon :<br class="hidden sm:inline" />
-          <span class="text-indigo-700 dark:text-indigo-400">le geste, la concentration et l’harmonie</span>
+          <span class="text-soft-ink">le geste, la concentration et l’harmonie</span>
         </h1>
 
         <!-- Supporting text -->
-        <p class="mt-5 text-base sm:text-lg text-gray-700 dark:text-gray-300 font-serif leading-relaxed">
+        <p class="lede mt-5">
           Dans la tradition ancestrale, la calligraphie chinoise s’accomplit avec tout son être, au-delà de la simple technique. L’attitude corporelle, la concentration sur la respiration et la recherche d’harmonie entre force et délicatesse font de cet art millénaire une pratique vivante du geste, de l’espace et de la sensibilité.
         </p>
 
@@ -74,13 +74,13 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
         <div class="mt-6 flex flex-wrap items-center gap-3">
           <a
             href="/cours-collectifs"
-            class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs sm:text-sm transition shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+            class="btn btn-ink">
             Découvrir les cours &rarr;
           </a>
 
           <a
             href={contactMailHref}
-            class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700 font-medium text-xs sm:text-sm border border-warm-grey transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+            class="btn btn-line">
             Me contacter
           </a>
         </div>
@@ -90,7 +90,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     <!-- ================================================================= -->
     <!-- 2. THE 4 PILLARS (SCANNABLE EDITORIAL SEQUENCE)                   -->
     <!-- ================================================================= -->
-    <section class="section border-t border-warm-grey" aria-labelledby="piliers-heading">
+    <section class="section border-t border-ink" aria-labelledby="piliers-heading">
       <h2 id="piliers-heading" class="sr-only">Les quatre piliers de la pratique</h2>
       <div role="list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6">
         
@@ -102,7 +102,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           <h3 class="font-serif text-xl leading-snug text-ink mt-1.5">
             L’attitude corporelle
           </h3>
-          <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mt-2">
+          <p class="text-xs text-soft-ink leading-relaxed mt-2">
             Le corps ancré, le bassin basculé pour ouvrir la cage thoracique, la colonne droite et l’axe vertical aligné avec la feuille.
           </p>
         </div>
@@ -115,7 +115,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           <h3 class="font-serif text-xl leading-snug text-ink mt-1.5">
             La concentration
           </h3>
-          <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mt-2">
+          <p class="text-xs text-soft-ink leading-relaxed mt-2">
             L’attention portée sur la respiration abdominale, le calme intérieur et la présence à chaque instant du tracé sans dispersion.
           </p>
         </div>
@@ -128,7 +128,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           <h3 class="font-serif text-xl leading-snug text-ink mt-1.5">
             Le geste au pinceau
           </h3>
-          <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mt-2">
+          <p class="text-xs text-soft-ink leading-relaxed mt-2">
             Le maniement du pinceau tenu verticalement, la justesse de l’appui, l’élan continu et la fluidité de l’encre sur le papier.
           </p>
         </div>
@@ -141,7 +141,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           <h3 class="font-serif text-xl leading-snug text-ink mt-1.5">
             L’harmonie & l’espace
           </h3>
-          <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mt-2">
+          <p class="text-xs text-soft-ink leading-relaxed mt-2">
             L’équilibre entre force et délicatesse, la balance des proportions et le dialogue entre le noir d’encre et le blanc de la page.
           </p>
         </div>
@@ -152,7 +152,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     <!-- ================================================================= -->
     <!-- 3. MAIN PRACTICE CONTENT & NARRATIVE HIERARCHY                    -->
     <!-- ================================================================= -->
-    <div class="py-10 sm:py-14 max-w-3xl mx-auto space-y-12 sm:space-y-16 text-gray-800 dark:text-gray-200">
+    <div class="py-10 sm:py-14 max-w-3xl space-y-12 sm:space-y-16 text-ink">
 
       <!-- Section : L’attitude, la concentration et l’expression -->
       <section aria-labelledby="attitude-heading" class="space-y-4">
@@ -160,17 +160,17 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           L’attitude, la concentration et l’expression
         </h2>
 
-        <p class="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+        <p class="text-base sm:text-lg leading-relaxed text-soft-ink">
           L’importance de l’attitude corporelle, la concentration sur la respiration et la recherche d’harmonie et d’équilibre font partie intégrante de l’art millénaire de la calligraphie chinoise. Vous y trouverez un moyen privilégié d’expression de votre sensibilité et de votre créativité.
         </p>
 
-        <p class="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+        <p class="text-base sm:text-lg leading-relaxed text-soft-ink">
           Dans les traditions ancestrales chinoise et japonaise, une calligraphie s’accomplit avec tout son être, au-delà de la technique. Maître Taisen Deshimaru expliquait que la calligraphie ne consiste pas seulement à aligner des traits selon un procédé mécanique : on calligraphie avec l’esprit (<em>shin</em>), le corps et l’esprit unifiés. L’acte d’écrire imprime cette présence vivante sur le papier.
         </p>
 
         <!-- Historical note -->
-        <div class="p-4 rounded-xl bg-gray-50/80 dark:bg-gray-800/40 border border-gray-200/70 dark:border-gray-700/60 text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
-          <strong class="text-gray-900 dark:text-gray-200">Une relation de quatorze siècles :</strong> La calligraphie a été intimement liée pendant des siècles à la pratique du zen — sept siècles en Chine puis sept siècles au Japon. La valeur des calligraphies des maîtres d’autrefois (comme maître Deshimaru ou maître Niwa Zenji) réside dans l’élan, la force d’éveil et l’énergie qui s’en dégagent.
+        <div class="note text-xs text-soft-ink leading-relaxed">
+          <strong class="text-ink">Une relation de quatorze siècles :</strong> La calligraphie a été intimement liée pendant des siècles à la pratique du zen — sept siècles en Chine puis sept siècles au Japon. La valeur des calligraphies des maîtres d’autrefois (comme maître Deshimaru ou maître Niwa Zenji) réside dans l’élan, la force d’éveil et l’énergie qui s’en dégagent.
         </div>
       </section>
 
@@ -181,11 +181,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
             L’espace, les proportions et le geste
           </h2>
 
-          <p class="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+          <p class="text-base sm:text-lg leading-relaxed text-soft-ink">
             Le travail sur l’horizontalité et la verticalité ainsi que sur les proportions et le rapport à l’espace permet de mieux se situer : la feuille de papier sur laquelle vous vous exercez devient une représentation en miniature de l’univers.
           </p>
 
-          <p class="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+          <p class="text-base sm:text-lg leading-relaxed text-soft-ink">
             L’apprentissage passe par la maîtrise du maniement du pinceau, le contrôle du geste dans le tracé des caractères, le travail minutieux sur les proportions et l’équilibre, ainsi que la recherche constante d’harmonie entre force et délicatesse.
           </p>
         </div>
@@ -202,15 +202,15 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
                 loading="lazy"
                 class="w-full h-auto object-cover max-h-80 mx-auto"
                decoding="async"/>
-              <figcaption class="p-3 text-[11px] text-gray-500 dark:text-gray-400 italic text-center border-t border-gray-100 dark:border-gray-700/60">
+              <figcaption class="p-3 text-[11px] text-soft-ink italic text-center border-t border-warm-grey">
                 La tenue verticale du pinceau et la justesse de l’appui d’encre.
               </figcaption>
             </figure>
           </div>
 
-          <div class="sm:col-span-7 space-y-3 text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          <div class="sm:col-span-7 space-y-3 text-xs sm:text-sm text-soft-ink leading-relaxed">
             <p>
-              <strong class="text-gray-900 dark:text-gray-100">Le souffle du trait :</strong> Contrairement au stylo ou à la plume occidentale, le pinceau traditionnel en poils souples réagit au moindre changement de pression et à l’inclinaison de la main.
+              <strong class="text-ink">Le souffle du trait :</strong> Contrairement au stylo ou à la plume occidentale, le pinceau traditionnel en poils souples réagit au moindre changement de pression et à l’inclinaison de la main.
             </p>
             <p>
               Chaque trait est irréversible : l’encre pénètre instantanément le papier absorbant. C’est cette impossibilité de corriger qui exige une présence totale et engage l’esprit dans le moment présent.
@@ -225,11 +225,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           Une pratique qui demande calme et concentration
         </h2>
 
-        <p class="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+        <p class="text-base sm:text-lg leading-relaxed text-soft-ink">
           Correctement pratiquée, la calligraphie chinoise favorise le calme, la sérénité et l’équilibre intérieur. Elle développe la créativité artistique et l’expression de la sensibilité par le tracé de caractères chinois, se rapprochant ainsi d’une pratique picturale complète.
         </p>
 
-        <p class="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+        <p class="text-base sm:text-lg leading-relaxed text-soft-ink">
           La pratique de la calligraphie est associée dans l’esprit traditionnel au calme, à la concentration ainsi qu’à l’expression de ce qu’il y a de plus posé et de plus raffiné dans une personnalité humaine.
         </p>
 
@@ -243,7 +243,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
             loading="lazy"
             class="w-full h-auto object-cover aspect-[3/2]"
            decoding="async"/>
-          <figcaption class="p-3.5 text-xs text-gray-500 dark:text-gray-400 italic text-center border-t border-gray-100 dark:border-gray-700/60">
+          <figcaption class="p-3.5 text-xs text-soft-ink italic text-center border-t border-warm-grey">
             Christophe Desmur, calligraphe, apposant son sceau traditionnel à l’encre rouge.
           </figcaption>
         </figure>
@@ -255,41 +255,41 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           <h2 id="progression-heading" class="h-section">
             Apprendre les caractères progressivement
           </h2>
-          <p class="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+          <p class="text-base sm:text-lg leading-relaxed text-soft-ink">
             Pour être pratiquée au mieux, vous vous approprierez un certain nombre de caractères que vous pourrez ensuite écrire spontanément au cours des séances. Cet apprentissage est un moment propice à la découverte d’une écriture millénaire à travers ses grandes étapes :
           </p>
         </div>
 
         <!-- 4-step typographical sequence -->
         <ol class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <li class="p-4 rounded-xl bg-white dark:bg-gray-800/70 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
+          <li class="note">
             <span class="link-arrow text-sm">Étape 01</span>
             <h3 class="font-serif text-xl leading-snug text-ink mt-1.5">Les pictogrammes</h3>
-            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
+            <p class="text-xs text-soft-ink mt-1 leading-relaxed">
               Représentation picturale directe des éléments du monde naturel (soleil, lune, montagne, eau, arbre).
             </p>
           </li>
 
-          <li class="p-4 rounded-xl bg-white dark:bg-gray-800/70 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
+          <li class="note">
             <span class="link-arrow text-sm">Étape 02</span>
             <h3 class="font-serif text-xl leading-snug text-ink mt-1.5">Les idéogrammes</h3>
-            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
+            <p class="text-xs text-soft-ink mt-1 leading-relaxed">
               Représentation d’idées, de relations ou de concepts abstraits (le haut, le bas, l’harmonie, le centre).
             </p>
           </li>
 
-          <li class="p-4 rounded-xl bg-white dark:bg-gray-800/70 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
+          <li class="note">
             <span class="link-arrow text-sm">Étape 03</span>
             <h3 class="font-serif text-xl leading-snug text-ink mt-1.5">Les phonogrammes</h3>
-            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
+            <p class="text-xs text-soft-ink mt-1 leading-relaxed">
               Élaboration de caractères associant une clé sémantique (sens) et un composant phonétique (sonorité).
             </p>
           </li>
 
-          <li class="p-4 rounded-xl bg-white dark:bg-gray-800/70 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
+          <li class="note">
             <span class="link-arrow text-sm">Étape 04</span>
             <h3 class="font-serif text-xl leading-snug text-ink mt-1.5">L’écriture progressive</h3>
-            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
+            <p class="text-xs text-soft-ink mt-1 leading-relaxed">
               Tracé fluide et spontané des sinogrammes complets, sans hésitation, dans le respect de l’ordre des traits.
             </p>
           </li>
@@ -304,26 +304,26 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div class="space-y-2">
-            <h3 class="font-serif font-medium text-lg text-gray-950 dark:text-gray-100">
+            <h3 class="font-serif text-xl text-ink">
               Faut-il connaître le chinois ?
             </h3>
-            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
               <strong>Non, aucune connaissance préalable n’est nécessaire.</strong> La calligraphie chinoise est avant tout un art du geste, de la respiration et de l’espace. Vous apprendrez progressivement à reconnaître et tracer les sinogrammes sans avoir besoin de parler ou lire le chinois.
             </p>
           </div>
 
           <div class="space-y-2">
-            <h3 class="font-serif font-medium text-lg text-gray-950 dark:text-gray-100">
+            <h3 class="font-serif text-xl text-ink">
               À qui s’adressent les ateliers ?
             </h3>
-            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
               Pratiquée traditionnellement par les grands comme par les petits, elle accueille aussi bien les enfants (dès l’école primaire), les collégiens, les lycéens, que les adultes de tous âges et les seniors. Tous niveaux bienvenus.
             </p>
           </div>
         </div>
 
-        <div class="p-4 rounded-xl bg-gray-50/80 dark:bg-gray-800/40 border border-gray-200/70 dark:border-gray-700/60 text-xs text-gray-600 dark:text-gray-300 flex items-start gap-2.5">
-          <span class="text-indigo-600 dark:text-indigo-400 font-bold text-sm" aria-hidden="true">ℹ</span>
+        <div class="note text-xs text-soft-ink flex items-start gap-2.5">
+          <span class="seal-mark" aria-hidden="true"></span>
           <span><strong>Matériel entièrement fourni :</strong> Pinceaux en poils naturels, bâtons d’encre de Chine, pierres à frotter et papiers absorbants sont mis à votre disposition lors de chaque séance.</span>
         </div>
       </section>
@@ -334,11 +334,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           Le geste et la posture
         </h2>
 
-        <p class="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+        <p class="text-base sm:text-lg leading-relaxed text-soft-ink">
           Dans la pratique du pinceau comme dans celle de l’assise, le corps n’est pas simplement un support du geste : posture, respiration et attention participent à la qualité de la pratique.
         </p>
 
-        <p class="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+        <p class="text-base sm:text-lg leading-relaxed text-soft-ink">
           Ces deux pratiques restent distinctes, mais peuvent se rejoindre par l’attention qu’elles portent au corps et à la concentration. Pour approfondir la question de l’assise, Myokan présente le rôle du zafu dans la pratique du zazen et dans la recherche d’une posture stable.
         </p>
 
@@ -347,7 +347,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
             href="https://myokan.fr/pratique-zazen/"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-indigo-700 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors">
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-ink hover:text-vermilion transition-colors">
             <span>Comprendre le rôle du zafu dans l’assise</span>
             <span aria-hidden="true">↗</span>
           </a>
@@ -361,16 +361,16 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
             <span class="eyebrow">
               Histoire & Culture asiatique
             </span>
-            <h3 id="approfondir-heading" class="font-serif font-medium text-lg text-gray-950 dark:text-gray-100 mt-1">
+            <h3 id="approfondir-heading" class="font-serif text-xl text-ink mt-1">
               Shodō : La voie du pinceau
             </h3>
-            <p class="text-xs text-gray-600 dark:text-gray-300 mt-1 max-w-lg">
+            <p class="text-xs text-soft-ink mt-1 max-w-lg">
               Découvrez l’essai complet sur la transmission de l’écrit chinois sous les Tang au Japon, en Corée et au Viêtnam.
             </p>
           </div>
           <a
             href="/shodo-voie-pinceau"
-            class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 font-medium text-xs hover:bg-indigo-50 dark:hover:bg-gray-700 transition whitespace-nowrap shadow-2xs">
+            class="btn btn-line">
             Lire l’article &rarr;
           </a>
         </div>
@@ -381,15 +381,15 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     <!-- ================================================================= -->
     <!-- 4. PRATIQUER À LYON (LIEUX & CRÉNEAUX)                            -->
     <!-- ================================================================= -->
-    <section class="section border-t border-warm-grey" aria-labelledby="pratique-lyon-heading">
+    <section class="section border-t border-ink" aria-labelledby="pratique-lyon-heading">
       <div class="max-w-3xl mb-8">
-        <p class="eyebrow">
+        <p class="eyebrow block mb-4">
           Cours hebdomadaires
         </p>
         <h2 id="pratique-lyon-heading" class="h-section">
           Pratiquer à Lyon
         </h2>
-        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300 mt-2 leading-relaxed">
+        <p class="text-sm sm:text-base text-soft-ink mt-2 leading-relaxed">
           Deux cadres dédiés à l’apprentissage et à la concentration sur le plateau de la Croix-Rousse (Lyon 4<sup>e</sup>) :
         </p>
       </div>
@@ -402,19 +402,19 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
             <span class="eyebrow">
               Lundi soir
             </span>
-            <h3 class="font-serif font-medium text-xl text-gray-950 dark:text-gray-100 mt-1 mb-2">
+            <h3 class="font-serif text-xl text-ink mt-1 mb-2">
               {dojo.name}
             </h3>
-            <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
+            <p class="text-xs text-soft-ink leading-relaxed mb-3">
               {dojo.address} ({dojo.district})<br />
               <strong>Horaire :</strong> {formatTimeTypographic(dojo.time_start)} à {formatTimeTypographic(dojo.time_end)}
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400 italic">
+            <p class="text-xs text-soft-ink italic">
               Cadre traditionnel, calme et sobre propice à l’attention et à la posture.
             </p>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-gray-100 dark:border-gray-700/60 flex flex-wrap items-center justify-between gap-2">
+          <div class="mt-6 pt-4 border-t border-warm-grey flex flex-wrap items-center justify-between gap-2">
             <a href="/cours-collectifs" class="link-arrow text-sm">
               Découvrir les cours collectifs &rarr;
             </a>
@@ -422,7 +422,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
               href="https://www.leprogres.fr/loisirs/2013/05/26/zazen-et-calligraphie-chinoise"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-xs text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-300 inline-flex items-center gap-0.5">
+              class="text-xs text-soft-ink hover:text-vermilion inline-flex items-center gap-0.5">
               <span>Archive Le Progrès</span>
               <span aria-hidden="true">↗</span>
             </a>
@@ -435,19 +435,19 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
             <span class="eyebrow">
               Mercredi matin
             </span>
-            <h3 class="font-serif font-medium text-xl text-gray-950 dark:text-gray-100 mt-1 mb-2">
+            <h3 class="font-serif text-xl text-ink mt-1 mb-2">
               {miroirs.name}
             </h3>
-            <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
+            <p class="text-xs text-soft-ink leading-relaxed mb-3">
               {miroirs.address} ({miroirs.district})<br />
               <strong>Horaire :</strong> {formatTimeTypographic(miroirs.time_start)} à {formatTimeTypographic(miroirs.time_end)}
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400 italic">
+            <p class="text-xs text-soft-ink italic">
               Atmosphère lumineuse au cœur d’une boutique dédiée aux arts d’Asie.
             </p>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-gray-100 dark:border-gray-700/60 flex flex-wrap items-center justify-between gap-2">
+          <div class="mt-6 pt-4 border-t border-warm-grey flex flex-wrap items-center justify-between gap-2">
             <a href="/cours-collectifs" class="link-arrow text-sm">
               Découvrir les cours collectifs &rarr;
             </a>
@@ -455,7 +455,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
               href="https://arts-martiaux-lyon.fr/calligraphie/"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-xs text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-300 inline-flex items-center gap-0.5">
+              class="text-xs text-soft-ink hover:text-vermilion inline-flex items-center gap-0.5">
               <span>Arts Martiaux Lyon</span>
               <span aria-hidden="true">↗</span>
             </a>
@@ -470,13 +470,13 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           <h3 class="font-serif text-xl leading-snug text-ink mt-1.5">
             Vous préférez un accompagnement individuel ?
           </h3>
-          <p class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+          <p class="text-xs text-soft-ink mt-0.5">
             Cours particuliers à votre domicile à Lyon ({prices.cours_individuel_domicile.ttc_heure}&nbsp;€ TTC/h • réduction d’impôt de {prices.cours_individuel_domicile.reduction_impot_pct}&nbsp;% Coop A Dom).
           </p>
         </div>
         <a
           href="/cours-individuel-a-domicile"
-          class="inline-flex items-center text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap">
+          class="inline-flex items-center text-xs font-semibold text-ink hover:underline whitespace-nowrap">
           Voir les cours à domicile &rarr;
         </a>
       </div>
@@ -485,9 +485,9 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     <!-- ================================================================= -->
     <!-- FOIRE AUX QUESTIONS : CALLIGRAPHIE ZEN                            -->
     <!-- ================================================================= -->
-    <section class="section border-t border-warm-grey" aria-labelledby="faq-zen-heading">
+    <section class="section border-t border-ink" aria-labelledby="faq-zen-heading">
       <div class="max-w-2xl mb-6">
-        <p class="eyebrow">
+        <p class="eyebrow block mb-4">
           Questions fréquentes
         </p>
         <h2 id="faq-zen-heading" class="h-section">
@@ -540,13 +540,13 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     <!-- ================================================================= -->
     <!-- 5. END CTA (QUIET & ACTIONABLE)                                   -->
     <!-- ================================================================= -->
-    <section class="section border-t border-warm-grey" aria-labelledby="end-cta-heading">
+    <section class="section border-t border-ink" aria-labelledby="end-cta-heading">
       <div class="band section flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div class="max-w-xl">
           <h2 id="end-cta-heading" class="h-section">
             Envie d’essayer ?
           </h2>
-          <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 mt-2 leading-relaxed">
+          <p class="text-xs sm:text-sm text-soft-ink mt-2 leading-relaxed">
             Venez faire l’expérience du tracé au pinceau lors d’une séance d’essai au Dojo Zen ou à Miroirs du Ciel, ou contactez directement Christophe Desmur pour toute question.
           </p>
         </div>
@@ -567,12 +567,12 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
       </div>
 
       <!-- Contact discret -->
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-500 dark:text-gray-400">
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-soft-ink">
         <span>Christophe Desmur • Calligraphe à Lyon</span>
         <div class="flex items-center gap-4 font-medium">
-          <a href={`tel:${telHref(contact.mobile)}`} class="text-ink tabular-nums hover:text-soft-ink inline-flex items-center min-h-10">{contact.mobile}</a>
-          <a href={`tel:${telHref(contact.landline)}`} class="text-ink tabular-nums hover:text-soft-ink inline-flex items-center min-h-10">{contact.landline}</a>
-          <a href={contactMailHref} class="text-ink underline decoration-warm-grey underline-offset-4 hover:decoration-current underline">{contact.email}</a>
+          <a href={`tel:${telHref(contact.mobile)}`} class="text-ink tabular-nums hover:text-vermilion inline-flex items-center min-h-10">{contact.mobile}</a>
+          <a href={`tel:${telHref(contact.landline)}`} class="text-ink tabular-nums hover:text-vermilion inline-flex items-center min-h-10">{contact.landline}</a>
+          <a href={contactMailHref} class="text-ink underline decoration-vermilion underline-offset-4 hover:text-vermilion underline">{contact.email}</a>
         </div>
       </div>
     </section>

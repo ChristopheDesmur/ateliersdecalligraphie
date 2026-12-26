@@ -31,7 +31,7 @@ const editorialLinks = [
 ].filter((p) => p.href !== current);
 ---
 
-<nav class="mt-16 pt-10 border-t border-warm-grey" aria-label="Pour aller plus loin">
+<nav class="mt-16 pt-10 border-t border-ink" aria-label="Pour aller plus loin">
   <h2 class="eyebrow mb-8">
     Pour aller plus loin
   </h2>
@@ -48,7 +48,7 @@ const editorialLinks = [
             <a
               href={link.href}
               class="related-link">
-              <span class="text-warm-grey select-none" aria-hidden="true">&rarr;</span>
+              <span class="text-ink select-none" aria-hidden="true">&rarr;</span>
               <span>{link.label}</span>
             </a>
           </li>
@@ -67,7 +67,7 @@ const editorialLinks = [
             <a
               href={link.href}
               class="related-link">
-              <span class="text-warm-grey select-none" aria-hidden="true">&rarr;</span>
+              <span class="text-ink select-none" aria-hidden="true">&rarr;</span>
               <span>{link.label}</span>
             </a>
           </li>
@@ -86,7 +86,7 @@ const editorialLinks = [
             <a
               href={link.href}
               class="related-link">
-              <span class="text-warm-grey select-none" aria-hidden="true">&rarr;</span>
+              <span class="text-ink select-none" aria-hidden="true">&rarr;</span>
               <span>{link.label}</span>
             </a>
           </li>
@@ -107,11 +107,11 @@ const editorialLinks = [
     transition: color 0.2s;
   }
   .related-link:hover {
-    color: var(--color-ink);
+    color: var(--color-vermilion);
   }
   .related-link:hover span:last-child {
     text-decoration: underline;
     text-underline-offset: 4px;
-    text-decoration-color: var(--color-warm-grey);
+    text-decoration-color: var(--color-vermilion);
   }
 </style>

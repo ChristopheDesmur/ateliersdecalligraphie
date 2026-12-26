@@ -18,7 +18,7 @@ const image = hero.image;
 const hasImage = Boolean(image?.src);
 ---
 
-<section class:list={["hero pt-6 pb-16 sm:pt-10 sm:pb-24", !hasImage && "hero--text"]} aria-labelledby="hero-title">
+<section class:list={["hero pt-2 pb-16 sm:pt-6 sm:pb-24", !hasImage && "hero--text"]} aria-labelledby="hero-title">
   <p class="hero-eyebrow eyebrow eyebrow-mark">{eyebrow}</p>
 
   <h1 id="hero-title" class="hero-title display">{title}</h1>
@@ -38,9 +38,9 @@ const hasImage = Boolean(image?.src);
         />
       </div>
       {(image!.caption || image!.location) && (
-        <figcaption class="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 font-serif italic text-[0.95rem] text-soft-ink">
+        <figcaption class="meta mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
           {image!.caption && <span>{image!.caption}</span>}
-          {image!.location && <span class="not-italic eyebrow">{image!.location}</span>}
+          {image!.location && <span class="text-ink">{image!.location}</span>}
         </figcaption>
       )}
     </figure>
@@ -58,7 +58,7 @@ const hasImage = Boolean(image?.src);
       )}
     </div>
 
-    <ul class="hero-facts meta mt-10 flex flex-wrap gap-x-3 gap-y-1 border-t border-warm-grey pt-5 tracking-wide" aria-label="En bref">
+    <ul class="hero-facts meta mt-10 flex flex-wrap gap-x-3 gap-y-1 border-t border-warm-grey pt-5" aria-label="En bref">
       <li>Débutants bienvenus</li>
       <li>Enfants &amp; adultes</li>
       <li>Lyon</li>
@@ -67,7 +67,9 @@ const hasImage = Boolean(image?.src);
 </section>
 
 <style>
-  /* Mobile : titre, image, puis texte et actions. Desktop : texte à gauche, grande image à droite. */
+  /* Mobile : titre, image, puis texte et actions.
+     Desktop : le titre occupe toute la largeur, comme sur une couverture ;
+     dessous, une colonne de texte et la photographie jusqu’au bord droit. */
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -80,41 +82,57 @@ const hasImage = Boolean(image?.src);
   }
   .hero-eyebrow { grid-area: eyebrow; }
   .hero-title { grid-area: title; }
-  .hero-media { grid-area: media; margin-top: 0.75rem; }
-  .hero-body { grid-area: body; margin-top: 0.5rem; }
+  .hero-media {
+    grid-area: media;
+    margin-top: 0.5rem;
+    margin-right: calc(-1 * var(--gutter));
+  }
+  .hero-media figcaption { padding-right: var(--gutter); }
+  .hero-body { grid-area: body; }
 
-  .hero-frame { aspect-ratio: 4 / 3; }
+  .hero-frame { position: relative; aspect-ratio: 4 / 3; }
   .hero-frame img { object-position: 72% 50%; }
+
+  /* Le sceau, apposé dans l’angle de l’image */
+  .hero-frame::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: clamp(2.75rem, 6vw, 5.5rem);
+    aspect-ratio: 1;
+    background: var(--color-seal);
+  }
 
   @media (min-width: 1024px) {
     .hero {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       grid-template-areas:
-        "eyebrow eyebrow eyebrow eyebrow eyebrow media media media media media media media"
-        "title   title   title   title   title   media media media media media media media"
-        "body    body    body    body    body    media media media media media media media";
-      grid-template-rows: auto auto 1fr;
-      column-gap: 3rem;
-      row-gap: 2rem;
-      align-items: start;
+        "eyebrow eyebrow eyebrow eyebrow eyebrow eyebrow eyebrow eyebrow eyebrow eyebrow eyebrow eyebrow"
+        "title   title   title   title   title   title   title   title   title   title   title   title"
+        "body    body    body    body    media   media   media   media   media   media   media   media";
+      column-gap: 2rem;
+      row-gap: 1.75rem;
     }
-    .hero-eyebrow { align-self: end; padding-top: 2rem; }
-    .hero-media { margin-top: 0; }
-    .hero-body { margin-top: 0; }
-    .hero-frame { aspect-ratio: 1 / 1; }
-    .hero-frame img { object-position: 80% 50%; }
+    .hero-media {
+      margin-top: 1rem;
+      /* jusqu’au bord de la fenêtre, y compris au-delà du conteneur */
+      margin-right: calc(-1 * max(var(--gutter), (100vw - var(--container-editorial)) / 2));
+    }
+    .hero-body { margin-top: 1rem; padding-right: 1.5rem; }
+    .hero-frame { aspect-ratio: 3 / 2; max-height: 44rem; width: 100%; }
+    .hero-frame img { object-position: 60% 40%; }
   }
 
   .hero-facts li { white-space: nowrap; }
   .hero-facts li:not(:last-child)::after {
     content: "·";
     margin-left: 0.75rem;
-    color: var(--color-warm-grey);
+    color: var(--color-vermilion);
   }
 
   .hero--text {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "eyebrow" "title" "body";
-    max-width: 48rem;
   }
 </style>

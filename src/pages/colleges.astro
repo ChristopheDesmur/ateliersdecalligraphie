@@ -150,15 +150,15 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     }
   })} />
 
-  <div class="max-w-5xl mx-auto">
+  <div class="w-full">
     <!-- Fil d’Ariane -->
-    <nav aria-label="Fil d’Ariane" class="text-xs text-gray-500 dark:text-gray-400 mb-6 sm:mb-8">
+    <nav aria-label="Fil d’Ariane" class="text-xs text-soft-ink mb-6 sm:mb-8">
       <ol class="flex items-center gap-1.5 flex-wrap">
         <li><a href="/" class="hover:underline">Accueil</a></li>
         <li aria-hidden="true">/</li>
-        <li><span class="text-gray-500">Pour les groupes</span></li>
+        <li><span class="text-soft-ink">Pour les groupes</span></li>
         <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-gray-800 dark:text-gray-200 font-medium">Collèges</li>
+        <li aria-current="page" class="text-ink font-medium">Collèges</li>
       </ol>
     </nav>
 
@@ -286,19 +286,19 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
 
       <ul role="list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 border-b border-warm-grey pb-12">
         <li class="card">
-          <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 font-medium leading-snug">
+          <p class="text-sm sm:text-base text-ink font-medium leading-snug">
             Découverte des pictogrammes et étymologie des sinogrammes
           </p>
         </li>
 
         <li class="card">
-          <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 font-medium leading-snug">
+          <p class="text-sm sm:text-base text-ink font-medium leading-snug">
             Maniement du pinceau, préparation de l’encre de Chine et posture
           </p>
         </li>
 
         <li class="card">
-          <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 font-medium leading-snug">
+          <p class="text-sm sm:text-base text-ink font-medium leading-snug">
             Sensibilisation à l’écriture, à la langue et à la culture asiatique
           </p>
         </li>
@@ -334,9 +334,9 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             <details id="older-years-details" class="relative inline-block">
               <summary class="year-toggle cursor-pointer list-none inline-flex items-center gap-1 select-none">
                 <span>Voir les années précédentes</span>
-                <span class="text-[10px] text-gray-500 dark:text-gray-400" aria-hidden="true">▼</span>
+                <span class="text-[10px] text-soft-ink" aria-hidden="true">▼</span>
               </summary>
-              <div class="absolute left-0 top-full mt-1.5 z-20 p-3 bg-paper border border-warm-grey shadow-xl flex flex-wrap gap-2 max-w-xs sm:max-w-md">
+              <div class="absolute left-0 top-full mt-1.5 z-20 p-3 bg-paper border border-warm-grey flex flex-wrap gap-2 max-w-xs sm:max-w-md">
                 {olderYears.map(([year]) => (
                   <button
                     type="button"
@@ -369,23 +369,23 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             </span>
           </div>
 
-          <ul class="divide-y divide-gray-100 dark:divide-gray-800">
+          <ul class="divide-y divide-warm-grey">
             {events.map((event) => (
               <li class="py-3.5 first:pt-0 last:pb-0">
                 <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                  <h4 class="font-semibold text-gray-900 dark:text-gray-100 text-sm sm:text-base" set:html={event.lieu} />
+                  <h4 class="font-semibold text-ink text-sm sm:text-base" set:html={event.lieu} />
                   {event.formattedDate && (
                     <span
-                      class="text-xs text-gray-500 dark:text-gray-400 sm:text-right shrink-0 font-medium"
+                      class="text-xs text-soft-ink sm:text-right shrink-0 font-medium"
                       set:html={event.formattedDate}
                     />
                   )}
                 </div>
-                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-0.5">
+                <p class="text-xs sm:text-sm text-soft-ink mt-0.5">
                   {event.titre}
                 </p>
                 {event.details && (
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 italic" set:html={event.details} />
+                  <p class="text-xs text-soft-ink mt-1 italic" set:html={event.details} />
                 )}
               </li>
             ))}

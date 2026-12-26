@@ -42,7 +42,7 @@ const { id, image, caption, reverse = false, aspect = "4 / 5", eager = false, cl
           style={image.position ? `object-position: ${image.position};` : undefined}
         />
       </div>
-      {caption && <figcaption class="meta mt-3 font-serif italic text-[0.95rem]">{caption}</figcaption>}
+      {caption && <figcaption class="meta mt-3">{caption}</figcaption>}
     </figure>
     <div
       data-reveal

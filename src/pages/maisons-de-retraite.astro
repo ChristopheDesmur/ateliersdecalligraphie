@@ -150,15 +150,15 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     }
   })} />
 
-  <div class="max-w-5xl mx-auto">
+  <div class="w-full">
     <!-- Fil d’Ariane -->
-    <nav aria-label="Fil d’Ariane" class="text-xs text-gray-500 dark:text-gray-400 mb-6 sm:mb-8">
+    <nav aria-label="Fil d’Ariane" class="text-xs text-soft-ink mb-6 sm:mb-8">
       <ol class="flex items-center gap-1.5 flex-wrap">
         <li><a href="/" class="hover:underline">Accueil</a></li>
         <li aria-hidden="true">/</li>
-        <li><span class="text-gray-500">Pour les groupes</span></li>
+        <li><span class="text-soft-ink">Pour les groupes</span></li>
         <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-gray-800 dark:text-gray-200 font-medium">Maisons de retraite & EHPAD</li>
+        <li aria-current="page" class="text-ink font-medium">Maisons de retraite & EHPAD</li>
       </ol>
     </nav>
 
@@ -185,7 +185,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             width="1536"
             height="1024"
             loading="eager"
-            class="w-full h-auto object-cover"
+            class="photo-mono w-full h-auto object-cover"
            decoding="async"/>
         </div>
 
@@ -193,8 +193,8 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
           Christophe Desmur se déplace directement dans vos établissements à Lyon et dans le Rhône avec tout le matériel adapté. La pratique de la calligraphie au pinceau offre aux résidents une parenthèse apaisante, valorisante et conviviale, stimulant en douceur la motricité fine et la mémoire des formes.
         </p>
 
-        <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-3 font-serif">
-          Intervenant régulier auprès de structures seniors, notamment pour l'<a href={institutions.ovpar.documents!.ateliers_2024} target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2 font-medium hover:text-indigo-800 dark:hover:text-indigo-300">{institutions.ovpar.short_name}</a> ({institutions.ovpar.name}, cycles réguliers depuis 2012 — consulter la <a href={institutions.ovpar.documents!.ateliers_2024} target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline hover:text-indigo-800">brochure des ateliers 2024-2025 ↗</a> et la <a href={institutions.ovpar.documents!.animation_2022} target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline hover:text-indigo-800">brochure d’animation ↗</a>).
+        <p class="text-xs sm:text-sm text-soft-ink mt-3 font-serif">
+          Intervenant régulier auprès de structures seniors, notamment pour l'<a href={institutions.ovpar.documents!.ateliers_2024} target="_blank" rel="noopener noreferrer" class="text-ink underline underline-offset-2 font-medium hover:text-vermilion">{institutions.ovpar.short_name}</a> ({institutions.ovpar.name}, cycles réguliers depuis 2012 — consulter la <a href={institutions.ovpar.documents!.ateliers_2024} target="_blank" rel="noopener noreferrer" class="text-ink underline hover:text-vermilion">brochure des ateliers 2024-2025 ↗</a> et la <a href={institutions.ovpar.documents!.animation_2022} target="_blank" rel="noopener noreferrer" class="text-ink underline hover:text-vermilion">brochure d’animation ↗</a>).
         </p>
 
         <!-- CTA Principal (visible sur desktop) -->
@@ -221,7 +221,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
           width="1536"
           height="1024"
           loading="eager"
-          class="w-full h-auto object-cover"
+          class="photo-mono w-full h-auto object-cover"
          decoding="async"/>
       </div>
 
@@ -290,19 +290,19 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
 
       <ul role="list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 border-b border-warm-grey pb-12">
         <li class="card">
-          <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 font-medium leading-snug">
+          <p class="text-sm sm:text-base text-ink font-medium leading-snug">
             Prise en main douce du pinceau et préparation de l’encre à la pierre
           </p>
         </li>
 
         <li class="card">
-          <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 font-medium leading-snug">
+          <p class="text-sm sm:text-base text-ink font-medium leading-snug">
             Tracé guidé de caractères simples et évocateurs (fleurs, nature, sérénité)
           </p>
         </li>
 
         <li class="card">
-          <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 font-medium leading-snug">
+          <p class="text-sm sm:text-base text-ink font-medium leading-snug">
             Échanges conviviaux, mémoire des formes et réalisation d’une feuille personnelle
           </p>
         </li>
@@ -338,9 +338,9 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             <details id="older-years-details" class="relative inline-block">
               <summary class="year-toggle cursor-pointer list-none inline-flex items-center gap-1 select-none">
                 <span>Voir les années précédentes</span>
-                <span class="text-[10px] text-gray-500 dark:text-gray-400" aria-hidden="true">▼</span>
+                <span class="text-[10px] text-soft-ink" aria-hidden="true">▼</span>
               </summary>
-              <div class="absolute left-0 top-full mt-1.5 z-20 p-3 bg-paper border border-warm-grey shadow-xl flex flex-wrap gap-2 max-w-xs sm:max-w-md">
+              <div class="absolute left-0 top-full mt-1.5 z-20 p-3 bg-paper border border-warm-grey flex flex-wrap gap-2 max-w-xs sm:max-w-md">
                 {olderYears.map(([year]) => (
                   <button
                     type="button"
@@ -373,23 +373,23 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             </span>
           </div>
 
-          <ul class="divide-y divide-gray-100 dark:divide-gray-800">
+          <ul class="divide-y divide-warm-grey">
             {events.map((event) => (
               <li class="py-3.5 first:pt-0 last:pb-0">
                 <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                  <h4 class="font-semibold text-gray-900 dark:text-gray-100 text-sm sm:text-base" set:html={event.lieu} />
+                  <h4 class="font-semibold text-ink text-sm sm:text-base" set:html={event.lieu} />
                   {event.formattedDate && (
                     <span
-                      class="text-xs text-gray-500 dark:text-gray-400 sm:text-right shrink-0 font-medium"
+                      class="text-xs text-soft-ink sm:text-right shrink-0 font-medium"
                       set:html={event.formattedDate}
                     />
                   )}
                 </div>
-                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-0.5">
+                <p class="text-xs sm:text-sm text-soft-ink mt-0.5">
                   {event.titre}
                 </p>
                 {event.details && (
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 italic" set:html={event.details} />
+                  <p class="text-xs text-soft-ink mt-1 italic" set:html={event.details} />
                 )}
               </li>
             ))}

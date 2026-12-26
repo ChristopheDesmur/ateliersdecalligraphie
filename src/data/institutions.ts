@@ -26,5 +26,5 @@ export function resolveLieu(lieu?: string): string {
   const url = documentKey ? institution.documents?.[documentKey] : undefined;
   if (!url) return institution.name;
   const label = institution.short_name ?? institution.name;
-  return `${institution.name} (<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline">${label}</a>)`;
+  return `${institution.name} (<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-ink hover:underline">${label}</a>)`;
 }

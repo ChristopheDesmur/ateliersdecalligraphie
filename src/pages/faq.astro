@@ -10,11 +10,11 @@ import FAQAccordion from "@/components/editorial/FAQAccordion.astro";
   description="Toutes les réponses à vos questions sur les cours collectifs, cours individuels, ateliers scolaires et d’entreprises, et l’acquisition d’œuvres originales à Lyon.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
-  <div class="max-w-4xl mx-auto py-4">
+  <div class="w-full py-4">
     <!-- Fil d’Ariane -->
     <nav aria-label="Fil d’Ariane" class="meta text-xs mb-8">
       <ol class="flex items-center gap-2 flex-wrap">
-        <li><a href="/" class="underline decoration-warm-grey underline-offset-4 hover:decoration-current">Accueil</a></li>
+        <li><a href="/" class="underline decoration-vermilion underline-offset-4 hover:text-vermilion">Accueil</a></li>
         <li aria-hidden="true" class="text-warm-grey">/</li>
         <li aria-current="page" class="text-ink">Questions fréquentes</li>
       </ol>
@@ -52,7 +52,7 @@ import FAQAccordion from "@/components/editorial/FAQAccordion.astro";
     </div>
 
     <!-- Contact direct si question supplémentaire -->
-    <div class="mt-16 border-t border-ink/80 pt-8 max-w-3xl">
+    <div class="mt-16 border-t border-ink pt-8 max-w-3xl">
       <h2 class="h-item">
         Une question particulière ?
       </h2>

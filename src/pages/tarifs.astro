@@ -163,7 +163,7 @@ const rates = [
   <Container>
     <nav aria-label="Fil d’Ariane" class="meta text-xs mb-8">
       <ol class="flex items-center gap-2 flex-wrap">
-        <li><a href="/" class="underline decoration-warm-grey underline-offset-4 hover:decoration-current">Accueil</a></li>
+        <li><a href="/" class="underline decoration-vermilion underline-offset-4 hover:text-vermilion">Accueil</a></li>
         <li aria-hidden="true" class="text-warm-grey">/</li>
         <li aria-current="page" class="text-ink">Tarifs</li>
       </ol>
@@ -182,11 +182,11 @@ const rates = [
     </div>
 
     <!-- Tarifs : liste éditoriale, prix toujours visibles -->
-    <ol class="mt-14 border-t border-ink/80">
+    <ol class="mt-14 border-t border-ink">
       {rates.map((rate) => (
         <li data-reveal class="grid gap-x-10 gap-y-5 border-b border-warm-grey py-8 sm:py-10 lg:grid-cols-12">
           <div class="lg:col-span-4">
-            <p class="eyebrow">{rate.badge}</p>
+            <p class="eyebrow block mb-4">{rate.badge}</p>
             <h2 class="h-item mt-2">{rate.title}</h2>
             <p class="meta mt-1.5" set:html={rate.subtitle} />
           </div>
@@ -202,7 +202,7 @@ const rates = [
           <ul class="lg:col-span-3 meta space-y-1.5">
             {rate.features.map((feature) => (
               <li class="flex items-baseline gap-2.5">
-                <span class="h-px w-3 shrink-0 translate-y-[-0.3em] bg-soft-ink" aria-hidden="true"></span>
+                <span class="h-1.5 w-1.5 shrink-0 translate-y-[-0.15em] bg-vermilion" aria-hidden="true"></span>
                 <span set:html={feature} />
               </li>
             ))}
