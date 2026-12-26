@@ -6,7 +6,7 @@ export interface Props {
 }
 const { current } = Astro.props;
 
-// Les pages d’ateliers de groupe présentent déjà les autres publics dans la page
+// Les pages d’ateliers collectifs présentent déjà les autres publics dans la page
 // (cartes de la vue d’ensemble, bloc « Autres formats d’ateliers ») : on ne les
 // répète pas ici.
 const showAudiences =
@@ -18,7 +18,7 @@ const generalLinks = [
   { href: "/cours-collectifs", label: "Cours collectifs hebdomadaires à Lyon" },
   { href: "/cours-individuel-a-domicile", label: "Cours individuels à domicile (Lyon)" },
   { href: "/tarifs", label: "Tarifs des cours et ateliers" },
-  { href: "/atelier-de-groupe", label: "Ateliers de groupe pour structures" },
+  { href: "/atelier-de-groupe", label: "Ateliers collectifs pour structures" },
 ].filter((p) => p.href !== current && (showAudiences || p.href !== "/atelier-de-groupe"));
 
 const editorialLinks = [
