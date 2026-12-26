@@ -1012,9 +1012,11 @@
 .photo-mono {
   filter: grayscale(1) contrast(1.05);
 }
-/* Déjà tirée en noir et blanc : seul le rouge de l’encre du sceau est conservé. */
+/* Déjà tirées en noir et blanc : seul le rouge de l’encre du sceau est conservé. */
 .ink-frame img[src*="christophe-desmur-calligraphie-dedicace"],
-.photo-mono[src*="christophe-desmur-calligraphie-dedicace"] {
+.photo-mono[src*="christophe-desmur-calligraphie-dedicace"],
+.ink-frame img[src*="christophe-desmur-calligraphie-zen-sceau"],
+.photo-mono[src*="christophe-desmur-calligraphie-zen-sceau"] {
   filter: none;
 }
 
