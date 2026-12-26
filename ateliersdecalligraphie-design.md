@@ -8,15 +8,13 @@ The current site already has strong content: Chinese calligraphy in Lyon, collec
 
 ## Design concept
 
-### "Ink, paper, gesture"
+### "Paper, ink, seal"
 
-A restrained editorial design inspired by:
+White paper, black ink, and one red: the seal stamped on a finished calligraphy. A restrained editorial design inspired by:
 
-- black Chinese ink on warm paper
+- contemporary art publications and Swiss graphic design
 - white space and deliberate rhythm
-- brush movement rather than decorative "Asian" motifs
 - traditional craft without looking folkloric
-- contemporary gallery/editorial typography
 - photography of the actual practice, rather than stock imagery
 
 Avoid:
@@ -25,34 +23,67 @@ Avoid:
 - decorative kanji used as ornaments
 - gradients
 - card-heavy SaaS aesthetics
-- excessive rounded corners
+- rounded corners and shadows
 - visual noise
 
 ## Colour system
 
-Use a very restrained palette:
+The public site uses one set of tokens, defined in the `@theme` block of `src/styles/global.css`. Templates use the tokens only (`bg-paper`, `text-ink`, `border-warm-grey`…), never raw colours or `dark:` variants.
 
-- **Paper:** `#F7F4EC`
-- **Ink:** `#171717`
-- **Soft ink:** `#5E5A52`
-- **Warm grey:** `#D8D3C8`
-- **Accent vermilion:** `#9D2B20`
+| Token | Light | Dark theme and black band | Role |
+|---|---|---|---|
+| `paper` | `#FFFFFF` | `#111111` | Main background |
+| `paper-deep` | `#F5F5F5` | `#1C1C1C` | Quiet background: notes, image placeholders |
+| `ink` | `#111111` | `#FFFFFF` | Text, strong rules, buttons |
+| `soft-ink` | `#555555` | `#BDBDBD` | Secondary text |
+| `warm-grey` | `#D6D6D6` | `#3D3D3D` | Hairlines |
+| `vermilion` | `#C62828` | `#F0605A` | Red for text, links, markers, focus and active states |
+| `seal` | `#C62828` | `#C62828` | Solid red fill, under white text |
 
-The vermilion should be used sparingly: active navigation, small markers, selected states, or one important CTA. It should never become the dominant colour.
+Red is an accent: links, hover and active states, list bullets, the seal, and at most one important button per page (`.btn-accent`). It must never become the dominant colour. No gradients.
+
+### Light and dark themes
+
+- White is the default. The dark theme applies only if the visitor chose it with the header button (saved in `localStorage` under `theme`) or, with no saved choice, if their system asks for dark. A saved choice always wins. Without JavaScript the site is white.
+- The dark theme only redefines the tokens, in `.dark .site`. The closing band (`.band`) and hovered clickable cards (`.card-interactive`) use the same inversion.
+- On a dark page, those two surfaces move to `#1C1C1C` (and `#2A2A2A` for `paper-deep`) so that they stay distinct from the background.
+- Both themes must meet WCAG AA contrast.
+
+### The seal
+
+The solid red square is the only graphic motif. It appears in the logo, on the corner of the homepage photograph, beside some section labels (`.eyebrow-mark`) and notes (`.seal-mark`). It is always square, flat and `#C62828`. Do not add other ornaments.
 
 ## Typography
 
-Keep the site's existing primary font choices unless the implementation already has a deliberate typographic system.
+- **Headings, introductions and quotations:** Cormorant Garamond, weight 500; italic at 400.
+- **Text, navigation, labels and buttons:** Inter, 400 to 600.
 
-Create hierarchy mainly through:
+| Class | Size | Use |
+|---|---|---|
+| `.display` | 2.9–7.25rem | Homepage title |
+| `h1.h-section` | 2.65–5.25rem | Page titles |
+| `.h-section` | 2.25–3.75rem | Section titles |
+| `.h-item`, `.card-title` | 1.6–2rem | Entries and cards |
+| `.lede` | 1.35–1.65rem | Introductions |
+| `.body-copy` | 1.0625rem | Running text |
+| `.meta` | 0.9375rem | Secondary information |
+| `.eyebrow` | 0.875rem | Section labels, in lower case |
 
-- large editorial headings
-- generous line-height
-- short text blocks
-- restrained uppercase metadata
-- Chinese characters displayed large where they are meaningful
+Cormorant is small on the body: do not use it below 1rem. Do not use decorative Asian fonts. Chinese characters are displayed large where they are meaningful, in the system's Chinese serif (Songti, Noto Serif CJK, Yu Mincho).
 
-Do not use decorative Asian fonts.
+### Font files
+
+The fonts are served from `src/assets/fonts`, with no request to Google Fonts. Each has a latin and a latin-ext file (the latter for pinyin), loaded only when a page needs it. Both families are under the SIL Open Font License 1.1; the licences are in the same folder and must stay with the files.
+
+`Cormorant Fallback` and `Inter Fallback` are Times New Roman and Arial adjusted to the same proportions, so that the text barely moves when the fonts arrive. Recalculate them if a font changes.
+
+## Geometry and spacing
+
+- **Square corners everywhere:** cards, buttons, images, notes, menus and dialogs. No shadows.
+- **Rules carry the structure:** 1px hairlines between entries, 2px ink above a numbered or listed entry (`.card`), a closed 1px ink frame for a clickable card (`.card-interactive`).
+- **Width:** `.wrap` centres content at 1240px, with side margins (`--gutter`) of 16 to 56px.
+- **Rhythm:** `.section` adds 4 to 7.5rem above and below. Running text stays under 36 to 38rem wide.
+- **Touch targets:** buttons are at least 48px high; text links with an arrow and filters, 44px.
 
 ## Homepage structure
 
@@ -61,14 +92,14 @@ Do not use decorative Asian fonts.
 Full-width editorial hero.
 
 Left:
-- small eyebrow: `CALLIGRAPHIE CHINOISE · LYON`
+- small eyebrow with the seal: `Calligraphie chinoise · Lyon`
 - H1: `Découvrez l’art de la calligraphie chinoise`
 - short introduction
 - primary CTA: `Découvrir les cours`
 - secondary CTA: `Voir les œuvres`
 
 Right:
-- large authentic photograph of Christophe writing with brush and ink
+- large authentic photograph of Christophe writing with brush and ink, running to the right edge of the screen, with the red seal on its lower left corner
 
 Below the hero image/text, show a quiet metadata line:
 
@@ -79,33 +110,31 @@ The hero should immediately communicate:
 
 ### 2. Four paths
 
-Replace the current visually equal card treatment with a more editorial four-row layout.
+Each entry:
 
-Each row:
-
-`01  ATELIERS COLLECTIFS`
+`ATELIERS COLLECTIFS`
 `Lyon 4e`
 short description
 `Voir les ateliers →`
 
 Then:
 
-`02  COURS INDIVIDUELS`
+`COURS INDIVIDUELS`
 `À domicile`
 short description
 `Découvrir →`
 
-`03  INTERVENTIONS`
+`INTERVENTIONS`
 `Écoles · entreprises · institutions`
 short description
 `Organiser une intervention →`
 
-`04  ŒUVRES ORIGINALES`
+`ŒUVRES ORIGINALES`
 `Pièces uniques`
 short description
 `Voir les œuvres →`
 
-Use typography and spacing to differentiate the rows, not four coloured cards.
+Implemented as four square, framed cards in two columns, without numbers or colour. Each turns black on hover.
 
 ### 3. The practice
 
@@ -121,7 +150,7 @@ Use the three existing ideas:
 
 Present them horizontally on desktop and vertically on mobile.
 
-Each item should have a small numeric marker and one concise sentence.
+Each item has a 2px ink rule and one concise sentence.
 
 Add a large brush/calligraphy detail photograph or artwork crop beside the text.
 
@@ -226,7 +255,7 @@ CTA:
 
 ### 8. Final CTA
 
-A quiet full-width paper section.
+A full-width black band (`.band`).
 
 Heading:
 
@@ -292,7 +321,7 @@ The mobile design should feel intentionally composed, not like a collapsed deskt
 - Hero image immediately visible
 - Large readable headings
 - No horizontal scrolling
-- Four paths become numbered editorial rows
+- Four paths stack in one column
 - Artwork images remain large enough to appreciate
 - CTAs remain easy to tap
 - Location information remains scannable
@@ -305,9 +334,9 @@ Use the same editorial system with more generous side margins.
 
 Use a centred content grid with generous margins.
 
-Suggested maximum content width:
+Maximum content width:
 
-`1200px`
+`1240px`
 
 Use asymmetry selectively: large image + narrower text column, rather than centred blocks everywhere.
 
@@ -316,7 +345,6 @@ Use asymmetry selectively: large image + narrower text column, rather than centr
 Keep animation subtle.
 
 Recommended:
-- image reveal on scroll
 - slight opacity/translation for section entrances
 - understated hover movement on links
 - no parallax
@@ -337,10 +365,15 @@ Prioritize authentic photographs:
 
 Use generous crops and natural light.
 
+### Treatment
+
+- **Photographs** are shown in black and white by CSS (`.ink-frame`, `.photo-mono`). The image files stay in colour.
+- **Artworks are the exception:** they are never desaturated or cropped, because the red of the seal belongs to the work. They sit in `.art-frame`, on a white mount that stays white in the dark theme.
+- Use `.art-frame` for a work presented as a work; use `.ink-frame` for a photograph of the practice or a decorative detail.
+
 Avoid:
 - stock photos
 - stereotypical Chinese decorations
-- excessive red
 - artificial HDR
 - heavy contrast
 - over-saturated images
@@ -371,3 +404,7 @@ rather than:
 The key visual idea is simple:
 
 > **A contemporary editorial gallery for the practice, teaching and original work of a Chinese calligrapher in Lyon.**
+
+## Administration
+
+The administration (`/admin`) has its own interface and palette, scoped by `.admin-shell`. This document does not apply to it.

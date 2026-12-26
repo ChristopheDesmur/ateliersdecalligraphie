@@ -420,7 +420,7 @@ const institutionalReferences = [
                       width="40"
                       height="40"
                       loading="lazy"
-                      class="w-10 h-10 rounded-full object-cover shrink-0"
+                      class="w-10 h-10 object-cover shrink-0"
                     />
                   )}
                   <div class="meta">
@@ -637,7 +637,7 @@ const institutionalReferences = [
             <div class="relative min-w-[200px]">
               <select
                 id="archive-year-select"
-                class="w-full appearance-none bg-paper-deep border border-warm-grey py-2.5 pl-3.5 pr-10 text-sm font-medium text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
+                class="w-full appearance-none bg-paper-deep border border-warm-grey py-2.5 pl-3.5 pr-10 text-sm font-medium text-ink cursor-pointer"
                 aria-label="Sélectionner l’année d’intervention">
                 {sortedYears.map((annee) => (
                   <option value={annee}>
@@ -675,7 +675,7 @@ const institutionalReferences = [
                       <div class="flex flex-wrap items-center gap-2 mb-1">
                         <strong class="eyebrow" set:html={event.displayDate} />
                         {event.multiYear && (
-                          <span class="meta text-xs italic font-serif">Cycle régulier</span>
+                          <span class="text-base text-soft-ink italic font-serif">Cycle régulier</span>
                         )}
                       </div>
                       <div class="font-serif text-lg text-ink">

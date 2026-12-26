@@ -199,13 +199,13 @@ if (artwork.availability === "Disponible") {
         <nav aria-label="Navigation entre œuvres" class="pt-2 flex items-center justify-between text-xs text-soft-ink">
           <a
             href={`/galerie/${prev.slug}`}
-            class="hover:text-vermilion transition-colors flex items-center gap-1 py-1 inline-flex items-center min-h-11">
+            class="hover:text-vermilion transition-colors inline-flex items-center gap-1 py-1 min-h-11">
             <span>&larr; {prev.character}</span>
           </a>
           <span class="text-warm-grey">|</span>
           <a
             href={`/galerie/${next.slug}`}
-            class="hover:text-vermilion transition-colors flex items-center gap-1 py-1 inline-flex items-center min-h-11">
+            class="hover:text-vermilion transition-colors inline-flex items-center gap-1 py-1 min-h-11">
             <span>{next.character} &rarr;</span>
           </a>
         </nav>
@@ -281,7 +281,7 @@ if (artwork.availability === "Disponible") {
         <h3 class="font-serif text-xl text-ink">
           {artwork.title}
         </h3>
-        <p class="text-xs font-serif italic text-soft-ink mt-1">
+        <p class="text-base font-serif italic text-soft-ink mt-1">
           {artwork.frenchMeaning} • {artwork.technique}
         </p>
       </div>
