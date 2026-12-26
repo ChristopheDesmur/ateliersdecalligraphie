@@ -126,13 +126,13 @@ const { session } = authenticateRequest(Astro.request);
                       Variables dynamiques (remplacées automatiquement à l'affichage) :
                     </p>
                     <div class="flex flex-wrap gap-1.5">
-                      <button type="button" data-insert="{{prices.cours_collectifs.trimestre}}" class="var-btn" title="Tarif trimestre cours collectifs">trimestre (cours)</button>
+                      <button type="button" data-insert="{{prices.cours_collectifs.trimestre}}" class="var-btn" title="Tarif trimestre ateliers de groupe">trimestre (ateliers)</button>
                       <button type="button" data-insert="{{prices.cours_collectifs.seances}}" class="var-btn" title="Nombre de séances par trimestre">séances (trimestre)</button>
                       <button type="button" data-insert="{{prices.cours_individuel_domicile.ttc_heure}}" class="var-btn" title="Tarif horaire TTC domicile">tarif TTC domicile</button>
                       <button type="button" data-insert="{{prices.cours_individuel_domicile.reduction_impot_pct}}" class="var-btn" title="Taux de réduction d'impôt">taux crédit d'impôt (%)</button>
                       <button type="button" data-insert="{{prices.cours_individuel_domicile.net_heure}}" class="var-btn" title="Tarif horaire net après crédit d'impôt">tarif net domicile</button>
-                      <button type="button" data-insert="{{interventions.scolaires.tarif}}" class="var-btn" title="Tarif horaire standard interventions scolaires">tarif scolaire HT/h</button>
-                      <button type="button" data-insert="{{interventions.entreprises.tarif}}" class="var-btn" title="Tarif horaire entreprises">tarif entreprise HT/h</button>
+                      <button type="button" data-insert="{{interventions.scolaires.tarif}}" class="var-btn" title="Tarif horaire affecté aux publics scolaires (une fourchette s'ils diffèrent)">tarif scolaire HT/h</button>
+                      <button type="button" data-insert="{{interventions.entreprises.tarif}}" class="var-btn" title="Tarif horaire affecté aux entreprises">tarif entreprise HT/h</button>
                       <button type="button" data-insert="{{contact.coop_a_dom_agrement}}" class="var-btn" title="Numéro d'agrément Coop A Dom">agrément Coop A Dom</button>
                       <button type="button" data-insert="{{contact.mobile}}" class="var-btn" title="Téléphone portable">mobile</button>
                       <button type="button" data-insert="{{contact.email}}" class="var-btn" title="E-mail">e-mail</button>

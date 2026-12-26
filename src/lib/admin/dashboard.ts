@@ -516,7 +516,7 @@ export function getDashboardData(): DashboardData {
     quickActions.push({
       id: "edit-prices",
       label: "Modifier les tarifs",
-      description: "Ajuster la grille des cours collectifs et interventions",
+      description: "Ajuster la grille des ateliers de groupe et des cours collectifs",
       href: "/admin/prices",
     });
   }
