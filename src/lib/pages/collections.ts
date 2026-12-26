@@ -33,6 +33,10 @@ export function stripExt(entryId: string): string {
 export const DEDICATED_PAGE_SLUGS = new Set<string>([
   'formats-atelier-pour-les-lycees',
   'universites-et-grandes-ecoles',
+  // Pages des offres de groupe, puis leurs anciennes URL (redirigées dans vercel.json)
+  'ateliers-de-groupe',
+  'cours-collectifs-structures',
+  'cours-collectifs',
   'atelier-de-groupe',
   'traductions',
   'cours-de-chinois',

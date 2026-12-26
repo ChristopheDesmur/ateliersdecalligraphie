@@ -231,6 +231,7 @@ const { csrfToken, collection, slug } = Astro.props;
   function showAlert(message: string, type: 'success' | 'error') {
     if (!statusWrap) return;
     statusWrap.innerHTML = `<div class="astro-notice astro-notice-${type} text-xs">${message}</div>`;
+    if (type === 'error') statusWrap.scrollIntoView({ block: 'center' });
   }
   function clearAlert() {
     if (statusWrap) statusWrap.innerHTML = '';

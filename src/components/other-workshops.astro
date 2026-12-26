@@ -1,5 +1,5 @@
 ---
-// other-workshops.astro - « Autres formats d’ateliers », en bas des pages de chaque
+// other-workshops.astro - « Cours collectifs pour d’autres publics », en bas des pages de chaque
 // public : les autres publics, puis le retour à la vue d’ensemble.
 import { interventions } from "@/data/interventions";
 
@@ -13,7 +13,7 @@ const others = interventions.filter((item) => item.href !== current);
 
 <nav class="mt-16 pt-10 section-rule" aria-labelledby="other-workshops-heading">
   <h2 id="other-workshops-heading" class="h-item mb-6">
-    Autres formats d’ateliers
+    Cours collectifs pour d’autres publics
   </h2>
 
   <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 border-b border-warm-grey">
@@ -26,8 +26,8 @@ const others = interventions.filter((item) => item.href !== current);
       </li>
     ))}
     <li class="border-t border-warm-grey">
-      <a href="/atelier-de-groupe" class="workshop-link workshop-link--all">
-        <span class="workshop-link__title">Tous les ateliers collectifs</span>
+      <a href="/cours-collectifs-structures" class="workshop-link workshop-link--all">
+        <span class="workshop-link__title">Tous les cours collectifs</span>
         <span class="arrow" aria-hidden="true">&rarr;</span>
       </a>
     </li>

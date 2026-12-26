@@ -4,6 +4,7 @@ import Container from "@/components/container.astro";
 import Cta from "@/components/cta.astro";
 import RelatedPages from "@/components/related-pages.astro";
 import EditorialSection from "@/components/editorial/EditorialSection.astro";
+import OfferFacts from "@/components/editorial/OfferFacts.astro";
 import EditorialLink from "@/components/editorial/EditorialLink.astro";
 import FAQAccordion from "@/components/editorial/FAQAccordion.astro";
 import { prices } from "@/data/prices";
@@ -53,7 +54,7 @@ const courseFaqs = [
     answer: "Non, absolument aucun prérequis de langue ou d’écriture n’est nécessaire. La calligraphie chinoise est d’abord un art du geste, de la posture et du souffle. Le sens, l’histoire et l’ordre des traits de chaque caractère sont expliqués pas à pas au fur et à mesure de votre progression.",
   },
   {
-    question: "Peut-on intégrer les cours en cours d’année ?",
+    question: "Peut-on intégrer les ateliers en cours d’année ?",
     answer: "Oui, les inscriptions sont possibles tout au long de l’année selon les places disponibles. Comme les groupes sont restreints (2 à 8 personnes), Christophe Desmur accompagne chaque participant selon son propre niveau, qu’il s’agisse d’une initiation complète ou d’un perfectionnement.",
   },
   {
@@ -66,11 +67,11 @@ const courseFaqs = [
   },
   {
     question: `Comment fonctionne le tarif de ${prices.cours_collectifs.trimestre} € par trimestre ?`,
-    answer: `La cotisation trimestrielle de ${prices.cours_collectifs.trimestre} € couvre ${prices.cours_collectifs.seances} cours hebdomadaires avec le matériel inclus. Ce tarif ne bénéficie pas de crédit d’impôt, celui-ci étant réservé aux cours particuliers dispensés à domicile via Coop A Dom. Un tarif adapté et accessible pour une pratique artistique et culturelle de qualité à Lyon.`,
+    answer: `La cotisation trimestrielle de ${prices.cours_collectifs.trimestre} € couvre ${prices.cours_collectifs.seances} séances hebdomadaires avec le matériel inclus. Ce tarif ne bénéficie pas de crédit d’impôt, celui-ci étant réservé aux cours particuliers dispensés à domicile via Coop A Dom. Un tarif adapté et accessible pour une pratique artistique et culturelle de qualité à Lyon.`,
   },
   {
-    question: "Quel est l’âge minimum pour participer aux cours collectifs ?",
-    answer: "Les cours hebdomadaires adultes accueillent les jeunes dès l’âge de 14 à 15 ans. Pour les enfants plus jeunes (écoles primaires et collèges), des ateliers spécifiques adaptés au rythme scolaire sont organisés tout au long de l’année.",
+    question: "Quel est l’âge minimum pour participer aux ateliers de groupe ?",
+    answer: "Les ateliers hebdomadaires adultes accueillent les jeunes dès l’âge de 14 à 15 ans. Pour les enfants plus jeunes (écoles primaires et collèges), des cours collectifs spécifiques adaptés au rythme scolaire sont organisés tout au long de l’année.",
   },
 ];
 
@@ -101,16 +102,16 @@ const practicalFacts = [
 ---
 
 <Layout
-  title="Cours collectifs de calligraphie chinoise à Lyon"
-  description={`Cours hebdomadaires de calligraphie chinoise à Lyon (Croix-Rousse). Dojo Zen (lundi soir) et Miroirs du Ciel (mercredi matin). Débutants bienvenus, matériel fourni. ${prices.cours_collectifs.trimestre} €/trimestre (${prices.cours_collectifs.seances} cours).`}>
+  title="Ateliers de groupe de calligraphie chinoise à Lyon"
+  description={`Ateliers de groupe de calligraphie chinoise à Lyon (Croix-Rousse) : Dojo Zen (lundi soir) et Miroirs du Ciel (mercredi matin). Débutants bienvenus, matériel fourni. ${prices.cours_collectifs.trimestre} €/trimestre (${prices.cours_collectifs.seances} séances).`}>
 
   <script slot="head" type="application/ld+json" set:html={JSON.stringify([
     {
       "@context": "https://schema.org",
       "@type": "Course",
-      "name": "Cours collectifs de calligraphie chinoise à Lyon",
-      "description": "Cours réguliers hebdomadaires de calligraphie chinoise au Dojo Zen de Lyon et à la boutique Miroirs du Ciel. Apprentissage du maniement du pinceau, des sinogrammes, de la posture et des styles traditionnels.",
-      "url": "https://ateliersdecalligraphie.com/cours-collectifs",
+      "name": "Ateliers de groupe de calligraphie chinoise à Lyon",
+      "description": "Ateliers réguliers hebdomadaires de calligraphie chinoise au Dojo Zen de Lyon et à la boutique Miroirs du Ciel. Apprentissage du maniement du pinceau, des sinogrammes, de la posture et des styles traditionnels.",
+      "url": "https://ateliersdecalligraphie.com/ateliers-de-groupe",
       "provider": {
         "@type": "Person",
         "name": "Christophe Desmur",
@@ -120,11 +121,11 @@ const practicalFacts = [
       "inLanguage": "fr",
       "offers": {
         "@type": "Offer",
-        "price": "200",
+        "price": String(prices.cours_collectifs.trimestre),
         "priceCurrency": "EUR",
         "priceSpecification": {
           "@type": "UnitPriceSpecification",
-          "price": "200",
+          "price": String(prices.cours_collectifs.trimestre),
           "priceCurrency": "EUR",
           "unitText": "trimestre"
         }
@@ -168,7 +169,7 @@ const practicalFacts = [
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Faut-il savoir parler ou lire le chinois pour participer aux cours ?",
+          "name": "Faut-il savoir parler ou lire le chinois pour participer aux ateliers ?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Non, aucun prérequis de langue ou de calligraphie n’est nécessaire. On apprend le geste, la respiration, la tenue verticale du pinceau et l’équilibre des traits directement lors des séances."
@@ -176,7 +177,7 @@ const practicalFacts = [
         },
         {
           "@type": "Question",
-          "name": "Peut-on intégrer les cours en cours d’année ?",
+          "name": "Peut-on intégrer les ateliers en cours d’année ?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Oui, les inscriptions restent ouvertes toute l’année selon les places disponibles. Les effectifs réduits (2 à 8 personnes) permettent un accompagnement personnalisé adapté à chacun."
@@ -203,7 +204,7 @@ const practicalFacts = [
           "name": `Comment fonctionne le tarif de ${prices.cours_collectifs.trimestre} € par trimestre ?`,
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": `La cotisation trimestrielle de ${prices.cours_collectifs.trimestre} € couvre ${prices.cours_collectifs.seances} cours hebdomadaires ainsi que le matériel mis à disposition. Ce tarif n’ouvre pas droit à un crédit d’impôt, celui-ci étant réservé aux cours particuliers à domicile.`
+            "text": `La cotisation trimestrielle de ${prices.cours_collectifs.trimestre} € couvre ${prices.cours_collectifs.seances} séances hebdomadaires ainsi que le matériel mis à disposition. Ce tarif n’ouvre pas droit à un crédit d’impôt, celui-ci étant réservé aux cours particuliers à domicile.`
           }
         }
       ]
@@ -218,17 +219,18 @@ const practicalFacts = [
         <li aria-hidden="true" class="text-warm-grey">/</li>
         <li>Calligraphie chinoise</li>
         <li aria-hidden="true" class="text-warm-grey">/</li>
-        <li aria-current="page" class="text-ink">Cours collectifs à Lyon</li>
+        <li aria-current="page" class="text-ink">Ateliers de groupe à Lyon</li>
       </ol>
     </nav>
 
     <!-- En-tête de page -->
-    <header class="max-w-3xl pb-14 sm:pb-20">
+    <header class="grid items-center gap-10 pb-10 sm:pb-14 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-7">
       <p class="eyebrow eyebrow-mark mb-5">
         Pratique hebdomadaire à Lyon 4<sup>e</sup>
       </p>
       <h1 class="h-section">
-        Cours collectifs de calligraphie chinoise à Lyon
+        Ateliers de groupe de calligraphie chinoise à Lyon
       </h1>
       <p class="lede mt-6">
         Chaque semaine à la Croix-Rousse, Christophe Desmur vous guide dans l’apprentissage du pinceau, du souffle et du tracé des caractères chinois traditionnels. Un atelier à taille humaine, ouvert à tous.
@@ -237,7 +239,30 @@ const practicalFacts = [
         <a href="#trial-heading" class="btn btn-accent">Séance d’essai sans engagement</a>
         <a href="#schedule-heading" class="btn btn-line">Voir les créneaux &amp; lieux</a>
       </div>
+      </div>
+      <div class="ink-frame aspect-[3/2] lg:col-span-5 lg:aspect-[4/5]">
+        <img
+          src="/assets/christophe-desmur-calligraphie-zen-sceau.webp"
+          alt="Christophe Desmur en tenue zen, appliquant son sceau sur une calligraphie"
+          width="1536"
+          height="1024"
+          loading="eager"
+          decoding="async"
+          class="h-full w-full object-cover object-[55%_50%]"
+        />
+      </div>
     </header>
+
+    <OfferFacts
+      tone="wash"
+      label="Ateliers de groupe en bref"
+      facts={[
+        { label: "Lundi soir", value: dojo.name, note: `${dojo.address} (${dojo.district})` },
+        { label: "Mercredi matin", value: miroirs.name, note: `${miroirs.address} (${miroirs.district})` },
+        { label: "Pour qui", value: "Particuliers, tous niveaux", note: "Débutants bienvenus, en petit groupe" },
+      ]}
+      other={{ question: "Vous représentez une école, une entreprise ou une association ?", label: "Voir les cours collectifs dans vos locaux", href: "/cours-collectifs-structures" }}
+    />
 
     <!-- Lieux & horaires : entrées éditoriales -->
     <section class="section section-rule scroll-mt-24" aria-labelledby="schedule-heading">
@@ -281,7 +306,7 @@ const practicalFacts = [
 
             <div class="mt-5">
               <a
-                href={`mailto:${contact.email}?subject=Demande%20d’inscription%20cours%20collectif`}
+                href={`mailto:${contact.email}?subject=Demande%20d’inscription%20atelier%20de%20groupe`}
                 class="btn btn-line w-full">
                 Réserver une séance ({loc.day.toLowerCase()})
               </a>
@@ -299,13 +324,13 @@ const practicalFacts = [
 
       <div data-reveal class="grid gap-x-10 gap-y-6 border-t border-ink py-8 lg:grid-cols-12">
         <div class="lg:col-span-4">
-          <h3 class="card-title">Cours collectif hebdomadaire</h3>
+          <h3 class="card-title">Atelier de groupe hebdomadaire</h3>
           <p class="font-serif text-2xl text-soft-ink mt-1.5">Lyon 4<sup>e</sup> · séance de 2 heures</p>
         </div>
         <div class="lg:col-span-4">
           <p class="font-serif text-5xl leading-none text-ink">{prices.cours_collectifs.trimestre}&nbsp;€</p>
           <p class="meta mt-2">
-            Par trimestre, pour {prices.cours_collectifs.seances} cours hebdomadaires (matériel inclus).
+            Par trimestre, pour {prices.cours_collectifs.seances} séances hebdomadaires (matériel inclus).
           </p>
           <p class="meta mt-1">
             Ce tarif n’ouvre pas droit au crédit d’impôt, réservé aux cours à domicile.
@@ -398,7 +423,7 @@ const practicalFacts = [
         </div>
         <div data-reveal class="lg:col-span-7">
           <p class="body-copy">
-            Il est tout à fait possible de venir participer à un premier cours sans engagement pour faire l’expérience du maniement du pinceau et rencontrer Christophe Desmur.
+            Il est tout à fait possible de venir participer à un premier atelier sans engagement pour faire l’expérience du maniement du pinceau et rencontrer Christophe Desmur.
           </p>
           <ul class="mt-6 border-t border-warm-grey">
             <li class="flex items-baseline gap-3 border-b border-warm-grey py-3.5">
@@ -429,17 +454,17 @@ const practicalFacts = [
       </div>
     </section>
 
-    <!-- Foire aux questions : cours collectifs -->
+    <!-- Foire aux questions : ateliers de groupe -->
     <EditorialSection
       id="faq"
       eyebrow="Questions fréquentes"
-      title="Tout savoir avant de rejoindre nos cours"
+      title="Tout savoir avant de rejoindre nos ateliers"
       layout="split"
       class="border-t border-warm-grey">
       <FAQAccordion items={courseFaqs} openFirst />
     </EditorialSection>
 
-    <RelatedPages current="/cours-collectifs" />
+    <RelatedPages current="/ateliers-de-groupe" />
 
     <Cta />
   </Container>

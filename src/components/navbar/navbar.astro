@@ -9,12 +9,12 @@ const menuitems = [
     title: "Calligraphie",
     path: "#",
     children: [
-      { title: "Ateliers", path: "/cours-collectifs" },
-      { title: "Cours individuels", path: "/cours-individuel-a-domicile" },
+      { title: "Ateliers de groupe", hint: "Dojo Zen & boutique, Lyon 4ᵉ", path: "/ateliers-de-groupe" },
       {
-        title: "Ateliers collectifs",
-        path: "/atelier-de-groupe",
-        // Pages de la rubrique dont l’URL n’est pas sous /atelier-de-groupe.
+        title: "Cours collectifs",
+        hint: "Écoles, entreprises, associations",
+        path: "/cours-collectifs-structures",
+        // Pages de la rubrique dont l’URL n’est pas sous /cours-collectifs-structures.
         // Liste en dur : l’en-tête est aussi rendu à la demande (/admin), où
         // interventions.yaml ne peut pas être lu au chargement du module.
         section: [
@@ -26,6 +26,7 @@ const menuitems = [
           "/maisons-de-retraite",
         ],
       },
+      { title: "Cours individuels", hint: "À domicile", path: "/cours-individuel-a-domicile" },
       { title: "Œuvres", path: "/galerie" },
     ],
   },
@@ -62,8 +63,8 @@ const isInSection = (item: { path: string; section?: string[] }) =>
           <span class="hidden sm:inline text-sm leading-none text-soft-ink translate-y-[0.2em]">chinoise · Lyon</span>
         </a>
         <div class="flex items-center gap-1 lg:hidden">
-          <a href="/cours-collectifs#trial-heading" class="btn btn-accent min-h-11 px-3 py-2 text-[0.8rem] whitespace-nowrap">
-            Essayer un cours
+          <a href="/ateliers-de-groupe#trial-heading" class="btn btn-accent min-h-11 px-2 min-[360px]:px-3 py-2 text-[0.8rem] whitespace-nowrap">
+            Essayez un cours
           </a>
           <button
             id="mobile-menu-toggle"
@@ -112,8 +113,8 @@ const isInSection = (item: { path: string; section?: string[] }) =>
           }
         </ul>
         <div class="lg:ml-5 mt-5 lg:mt-0 flex items-center gap-2 pb-4 lg:pb-0">
-          <a href="/cours-collectifs#trial-heading" class="btn btn-accent hidden lg:inline-flex min-h-11 py-2 px-5 text-sm whitespace-nowrap">
-            Essayer un cours
+          <a href="/ateliers-de-groupe#trial-heading" class="btn btn-accent hidden lg:inline-flex min-h-11 py-2 px-5 text-sm whitespace-nowrap">
+            Essayez un cours
           </a>
           <button
             id="theme-toggle"

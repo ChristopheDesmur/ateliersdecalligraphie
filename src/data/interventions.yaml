@@ -1,5 +1,7 @@
-# Formats d’ateliers par public, affichés sur /atelier-de-groupe et dans le bloc
-# « Autres formats d’ateliers » des pages de chaque public. price_ref
+# Source unique de l’affectation public → tarif : cartes, pages de chaque public,
+# /tarifs, FAQ et données structurées la suivent.
+# Cours collectifs par public, affichés sur /cours-collectifs-structures et dans le bloc
+# « Cours collectifs pour d’autres publics » des pages de chaque public. price_ref
 # pointe vers src/data/prices.yaml (groupe "interventions"), comme le
 # price_ref des œuvres de la galerie pointe vers ses propres tarifs.
 ecoles-primaires:

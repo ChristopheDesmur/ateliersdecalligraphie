@@ -5,35 +5,13 @@
  * two admins (or an admin and a direct GitHub edit) can't silently clobber
  * one another's changes.
  */
-import crypto from 'node:crypto';
-import { loadTextFile, saveTextFile, deleteTextFile } from '../admin/store';
+import { FileExistsError, computeVersion, gitBlobSha, listFiles, loadTextFile, saveTextFile, deleteTextFile } from '../admin/store';
 
-export function computeVersion(content: string): string {
-  return crypto.createHash('sha256').update(content, 'utf8').digest('hex').slice(0, 12);
-}
+export { computeVersion };
 
 export async function loadPageFile(relativePath: string): Promise<{ content: string; version: string }> {
   const content = await loadTextFile(relativePath);
   return { content, version: computeVersion(content) };
-}
-
-/** True if a file already exists at this path. loadTextFile throws on a missing file. */
-export async function pageFileExists(relativePath: string): Promise<boolean> {
-  try {
-    await loadTextFile(relativePath);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export class PageConflictError extends Error {
-  latestContent: string;
-  constructor(message: string, latestContent: string) {
-    super(message);
-    this.name = 'PageConflictError';
-    this.latestContent = latestContent;
-  }
 }
 
 export class PageAlreadyExistsError extends Error {
@@ -43,58 +21,64 @@ export class PageAlreadyExistsError extends Error {
   }
 }
 
-/**
- * Re-reads the file right before writing and refuses to overwrite it if its
- * content has changed since the editor loaded `expectedVersion` — closing
- * (for all practical admin-UI purposes) the race between "load" and "save".
- */
-export async function savePageFile(
-  relativePath: string,
-  newContent: string,
-  expectedVersion: string,
-  commitMessage: string
-): Promise<{ commitSha?: string; commitUrl?: string; version: string }> {
-  const { content: currentContent } = await loadPageFile(relativePath);
-  const currentVersion = computeVersion(currentContent);
-  if (currentVersion !== expectedVersion) {
-    throw new PageConflictError(
-      "Cette page a été modifiée sur GitHub depuis que vous l'avez ouverte. Rechargez la dernière version avant d'enregistrer.",
-      currentContent
-    );
-  }
+type PageSaveResult = { commitSha?: string; commitUrl?: string; version?: string };
 
-  const result = await saveTextFile(relativePath, newContent, commitMessage);
-  return { commitSha: result.commitSha, commitUrl: result.commitUrl, version: computeVersion(newContent) };
+/** Refuses (ContentConflictError) if the file changed since the editor loaded `expectedVersion`; the store checks it on the commit it builds upon. */
+export async function savePageFile(relativePath: string, newContent: string, expectedVersion: string, commitMessage: string): Promise<PageSaveResult> {
+  return saveTextFile(relativePath, newContent, commitMessage, expectedVersion);
 }
 
 /** Creates a brand-new file. Refuses to clobber one that already exists there. */
-export async function createPageFile(
-  relativePath: string,
-  content: string,
-  commitMessage: string
-): Promise<{ commitSha?: string; commitUrl?: string; version: string }> {
-  if (await pageFileExists(relativePath)) {
-    throw new PageAlreadyExistsError(relativePath);
+export async function createPageFile(relativePath: string, content: string, commitMessage: string): Promise<PageSaveResult> {
+  try {
+    return await saveTextFile(relativePath, content, commitMessage, null);
+  } catch (err) {
+    if (err instanceof FileExistsError) throw new PageAlreadyExistsError(relativePath);
+    throw err;
   }
-  const result = await saveTextFile(relativePath, content, commitMessage);
-  return { commitSha: result.commitSha, commitUrl: result.commitUrl, version: computeVersion(content) };
 }
 
 /** Same conflict check as savePageFile, but removes the file instead of writing it. */
-export async function deletePageFile(
-  relativePath: string,
-  expectedVersion: string,
-  commitMessage: string
-): Promise<{ commitSha?: string; commitUrl?: string }> {
-  const { content: currentContent } = await loadPageFile(relativePath);
-  const currentVersion = computeVersion(currentContent);
-  if (currentVersion !== expectedVersion) {
-    throw new PageConflictError(
-      "Cette page a été modifiée sur GitHub depuis que vous l'avez ouverte. Rechargez la dernière version avant de la supprimer.",
-      currentContent
-    );
+export async function deletePageFile(relativePath: string, expectedVersion: string, commitMessage: string): Promise<PageSaveResult> {
+  return deleteTextFile(relativePath, commitMessage, expectedVersion);
+}
+
+export interface LivePage {
+  file: string;
+  content: string;
+  version: string;
+}
+
+/**
+ * The pages of a directory as they are on GitHub now, each with the version a delete must
+ * present. `deployed` (file → content bundled in this build) only saves requests: it is used
+ * where GitHub reports the very same bytes; edited, new or removed pages always come from GitHub.
+ * If GitHub can't be listed, the deployed pages are returned with a warning; deleting stays
+ * safe, since the store compares the version with GitHub again.
+ */
+export async function loadLivePages(dir: string, deployed: Record<string, string>): Promise<{ pages: LivePage[]; errors: string[] }> {
+  const toPage = (file: string, content: string): LivePage => ({ file, content, version: computeVersion(content) });
+  const isPage = (file: string) => /\.mdx?$/.test(file);
+  let live: Record<string, string>;
+  try {
+    live = await listFiles(dir);
+  } catch (err: any) {
+    const pages = Object.entries(deployed).filter(([file]) => file.startsWith(`${dir}/`) && isPage(file)).map(([file, content]) => toPage(file, content));
+    return { pages, errors: [`GitHub n’a pas répondu : cette liste date du dernier déploiement. Une page modifiée depuis ne pourra pas être supprimée d’ici. (${err.message})`] };
   }
 
-  const result = await deleteTextFile(relativePath, commitMessage);
-  return { commitSha: result.commitSha, commitUrl: result.commitUrl };
+  const errors: string[] = [];
+  const pages = await Promise.all(
+    Object.entries(live).filter(([file]) => isPage(file)).map(async ([file, sha]) => {
+      const known = deployed[file];
+      if (known !== undefined && gitBlobSha(known) === sha) return toPage(file, known);
+      try {
+        return toPage(file, await loadTextFile(file));
+      } catch (err: any) {
+        errors.push(`${file} : ${err.message}`);
+        return null;
+      }
+    })
+  );
+  return { pages: pages.filter((page) => page !== null), errors };
 }

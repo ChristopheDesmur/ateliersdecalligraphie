@@ -141,9 +141,14 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { versionAfterOwnChange } from "@/lib/admin/form-version";
   import { INSTITUTION_CATEGORIES, institutionCategoryFor } from "@/lib/admin/institution-categories";
 
   let csrfToken = "";
+  // Version du fichier affiché : le serveur refuse l’enregistrement si elle a changé.
+  let version = "";
+  // Version au moment où le formulaire a été ouvert : la liste peut être relue entre-temps.
+  let formVersion = "";
   let testimonials: Record<string, any> = {};
   let institutionNames: string[] = [];
 
@@ -248,6 +253,7 @@ const { session } = authenticateRequest(Astro.request);
     statusEl.className =
       "astro-notice mb-4 " +
       (kind === "success" ? "astro-notice-success" : "astro-notice-error");
+    if (kind === "error") statusEl.scrollIntoView({ block: "center" });
   }
 
   function renderList() {
@@ -307,6 +313,7 @@ const { session } = authenticateRequest(Astro.request);
 
   function openForm(id: string | null, t: any | null) {
     if (!form || !formContainer || !formTitle) return;
+    formVersion = version;
     formDirty = false;
     form.reset();
     (form.elements.namedItem("originalId") as HTMLInputElement).value = id ?? "";
@@ -343,14 +350,17 @@ const { session } = authenticateRequest(Astro.request);
 
   async function deleteTestimonial(id: string, t: any) {
     if (!confirm(`Supprimer définitivement le témoignage de « ${t.author} » ?`)) return;
+    const sent = version;
     try {
       const res = await fetch("/api/admin/testimonials", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify({ action: "delete", id }),
+        body: JSON.stringify({ action: "delete", id, expectedVersion: sent }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
+      formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === id);
       showStatus("Témoignage supprimé et site republié.", "success");
       await load();
     } catch (err: any) {
@@ -376,6 +386,7 @@ const { session } = authenticateRequest(Astro.request);
 
     populateAuthorSelect(institutionsData.institutions || {});
     testimonials = data.testimonials;
+    version = data.version || "";
     renderList();
   }
 
@@ -406,7 +417,7 @@ const { session } = authenticateRequest(Astro.request);
       const res = await fetch("/api/admin/testimonials", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify(originalId ? { action: "update", originalId, testimonial } : { action: "create", testimonial }),
+        body: JSON.stringify({ ...(originalId ? { action: "update", originalId, testimonial } : { action: "create", testimonial }), expectedVersion: formVersion }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);

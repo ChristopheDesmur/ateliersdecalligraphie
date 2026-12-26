@@ -11,9 +11,9 @@ const { hero = defaultHero } = Astro.props;
 
 const eyebrow = hero.eyebrow || "Calligraphie chinoise · Lyon";
 const title = hero.title || "Découvrez l’art de la calligraphie chinoise";
-const intro = hero.intro || "Christophe Desmur vous accompagne dans la découverte du pinceau, du geste et des caractères chinois, à travers des ateliers collectifs et des cours individuels.";
-const primaryCta = hero.primary_cta || { label: "Découvrir les cours", url: "/cours-collectifs" };
-const secondaryCta = hero.secondary_cta || { label: "Voir les œuvres", url: "/galerie" };
+const intro = hero.intro || "Christophe Desmur vous accompagne dans la découverte du pinceau, du geste et des caractères chinois, à travers des ateliers de groupe et des cours individuels.";
+const primaryCta = hero.primary_cta || { label: "Découvrez les cours", url: "/ateliers-de-groupe" };
+const secondaryCta = hero.secondary_cta || { label: "Visualisez les œuvres", url: "/galerie" };
 // Les mots « calligraphie chinoise » du titre, s’ils y figurent, sont en vermillon.
 const titleParts = title.split(/(calligraphie chinoise)/i);
 const image = hero.image;
@@ -53,7 +53,7 @@ const hasImage = Boolean(image?.src);
 
     <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
       {primaryCta.label && (
-        <a href={primaryCta.url || "/cours-collectifs"} class="btn btn-accent">{primaryCta.label}</a>
+        <a href={primaryCta.url || "/ateliers-de-groupe"} class="btn btn-accent">{primaryCta.label}</a>
       )}
       {secondaryCta.label && (
         <a href={secondaryCta.url || "/galerie"} class="btn btn-line">{secondaryCta.label}</a>

@@ -616,6 +616,7 @@
 
 .dark .site,
 .site .band,
+.site .ink-panel,
 .site .card-interactive:hover {
   --color-paper: #111111;
   --color-paper-deep: #1C1C1C;
@@ -631,6 +632,7 @@
 
 /* Sur fond noir, ces mêmes surfaces se détachent par un gris d’encre */
 .dark .site .band,
+.dark .site .ink-panel,
 .dark .site .card-interactive:hover {
   --color-paper: #1C1C1C;
   --color-paper-deep: #2A2A2A;
@@ -942,6 +944,12 @@
     color: var(--color-ink);
     box-shadow: 0 0 0 100vmax var(--color-paper);
     clip-path: inset(0 -100vmax);
+  }
+
+  /* Même inversion que .band, limitée à un panneau */
+  .ink-panel {
+    background: var(--color-paper);
+    color: var(--color-ink);
   }
 
   /* Lavis vermillon pleine largeur : une section par page, pour le rythme */

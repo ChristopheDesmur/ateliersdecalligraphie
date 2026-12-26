@@ -4,6 +4,7 @@ import type { APIRoute } from "astro";
 import sharp from "sharp";
 import { authenticateRequest, verifyCsrfToken } from "@/lib/admin/auth";
 import { saveBinaryFile } from "@/lib/admin/store";
+import { describeSaveError } from "@/lib/admin/save-errors";
 import { artworkWebp } from "@/lib/artwork-webp";
 
 const NO_CACHE_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" };
@@ -78,6 +79,7 @@ export const POST: APIRoute = async ({ request }) => {
       { status: 200, headers: NO_CACHE_HEADERS }
     );
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message || "Erreur lors du téléversement." }), { status: 400, headers: NO_CACHE_HEADERS });
+    const { status, body } = describeSaveError(err);
+    return new Response(JSON.stringify(body), { status, headers: NO_CACHE_HEADERS });
   }
 };

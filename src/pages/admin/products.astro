@@ -195,7 +195,13 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { versionAfterOwnChange } from "@/lib/admin/form-version";
+
   let csrfToken = "";
+  // Version du fichier affiché : le serveur refuse l’enregistrement si elle a changé.
+  let version = "";
+  // Version au moment où le formulaire a été ouvert : la liste peut être relue entre-temps.
+  let formVersion = "";
   let products: any[] = [];
   let priceRefs: string[] = [];
 
@@ -273,6 +279,7 @@ const { session } = authenticateRequest(Astro.request);
       (kind === "success"
         ? "astro-notice-success text-[#00a32a] dark:text-[#4ac26b]"
         : "astro-notice-error text-[#d63638] dark:text-[#ff8585]");
+    if (kind === "error") statusEl.scrollIntoView({ block: "center" });
   }
 
   function normalize(s: string): string {
@@ -355,6 +362,7 @@ const { session } = authenticateRequest(Astro.request);
 
   function openForm(product: any | null) {
     if (!form || !formContainer || !formTitle) return;
+    formVersion = version;
     formDirty = false;
     form.reset();
     (form.elements.namedItem("originalId") as HTMLInputElement).value = product?.id || "";
@@ -400,14 +408,17 @@ const { session } = authenticateRequest(Astro.request);
 
   async function deleteProduct(product: any) {
     if (!confirm(`Supprimer définitivement « ${product.title} » ?`)) return;
+    const sent = version;
     try {
       const res = await fetch("/api/admin/products", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify({ action: "delete", id: product.id }),
+        body: JSON.stringify({ action: "delete", id: product.id, expectedVersion: sent }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
+      formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === product.id);
       showStatus("Œuvre supprimée et site republié.", "success");
       await load();
     } catch (err: any) {
@@ -422,11 +433,12 @@ const { session } = authenticateRequest(Astro.request);
     csrfToken = authData.csrfToken || "";
 
     if (!productsRes.ok) {
-      if (listEl) listEl.innerHTML = `<p class="text-sm text-rose-500">${data.error}</p>`;
+      if (tableBody) tableBody.innerHTML = `<tr><td colspan="7" class="p-4 text-sm text-rose-500">${data.error}</td></tr>`;
       return;
     }
 
     products = data.products;
+    version = data.version || "";
     priceRefs = data.priceRefs;
     const datalist = document.getElementById("price-refs");
     if (datalist) datalist.innerHTML = priceRefs.map((r) => `<option value="${r}"></option>`).join("");
@@ -467,7 +479,7 @@ const { session } = authenticateRequest(Astro.request);
       const res = await fetch("/api/admin/products", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify(originalId ? { action: "update", originalId, product } : { action: "create", product }),
+        body: JSON.stringify({ ...(originalId ? { action: "update", originalId, product } : { action: "create", product }), expectedVersion: formVersion }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);

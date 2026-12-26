@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import yaml from "js-yaml";
 import { prices, netHeureDomicile } from "./prices";
+import { audienceRates, schoolRates } from "./interventions";
 import { contact } from "./contact";
 import { venues, formatTimeCompact, formatTimeCompactShort } from "./venues";
 
@@ -41,6 +42,10 @@ export function resolveFaqPlaceholders(text: string): string {
         return String(prices.interventions.ht_heure_standard);
       case "prices.interventions.ht_heure_entreprises":
         return String(prices.interventions.ht_heure_entreprises);
+      case "interventions.scolaires.tarif":
+        return schoolRates;
+      case "interventions.entreprises.tarif":
+        return String(audienceRates.entreprises);
       case "contact.coop_a_dom_agrement":
         return String(contact.coop_a_dom_agrement);
       case "contact.mobile":

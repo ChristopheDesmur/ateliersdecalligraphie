@@ -6,6 +6,7 @@ import { Document, Scalar } from 'yaml';
 import { authenticateRequest, verifyCsrfToken } from '@/lib/admin/auth';
 import { getPageCollection, DEDICATED_PAGE_SLUGS } from '@/lib/pages/collections';
 import { createPageFile, PageAlreadyExistsError } from '@/lib/pages/store';
+import { describeSaveError } from '@/lib/admin/save-errors';
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
@@ -104,6 +105,7 @@ export const POST: APIRoute = async ({ request }) => {
     if (err instanceof PageAlreadyExistsError) {
       return json({ error: err.message }, 409);
     }
-    return json({ error: err.message || 'Erreur lors de la création de la page.' }, 500);
+    const { status, body } = describeSaveError(err);
+    return json(body, status);
   }
 };

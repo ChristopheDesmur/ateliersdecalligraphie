@@ -1,6 +1,8 @@
 import { getCollection } from 'astro:content';
 import { PAGE_COLLECTIONS, getPageCollection, DEDICATED_PAGE_SLUGS, type PageCollectionConfig } from './collections.ts';
-import { loadPageFile } from './store.ts';
+import { loadLivePages, loadPageFile } from './store.ts';
+import { splitFrontmatter } from './frontmatter.ts';
+import { parseDocument } from 'yaml';
 
 export interface DiscoveredPage {
   collection: string;
@@ -13,6 +15,8 @@ export interface DiscoveredPage {
   draft: boolean;
   publishDate: string;
   url: string;
+  /** Version of the live file this row was built from, required to delete it. */
+  version: string;
 }
 
 /**
@@ -40,41 +44,48 @@ function slugFromFilePath(filePath: string): string {
   return basename.replace(/\.(md|mdx)$/, '');
 }
 
+/** Exact file contents this build was made from, bundled at build time. */
+const DEPLOYED: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('/src/content/**/*.{md,mdx}', { query: '?raw', import: 'default', eager: true })).map(([file, content]) => [file.slice(1), content])
+);
+
 /**
- * Lists every editable page across the configured content collections, via
- * Astro's own content layer cache — no GitHub calls, safe to call on every
- * admin Pages list render. Entries whose slug is in DEDICATED_PAGE_SLUGS
- * are skipped (see that constant for why). A single broken collection is
- * skipped rather than failing the whole list.
+ * Lists every editable page as it is on GitHub now, not as last deployed: a page
+ * edited, created or deleted since then shows its current state, and each row
+ * carries the version of what it shows. Entries whose slug is in
+ * DEDICATED_PAGE_SLUGS are skipped (see that constant for why).
  */
 export async function listPages(): Promise<{ pages: DiscoveredPage[]; errors: string[] }> {
   const pages: DiscoveredPage[] = [];
   const errors: string[] = [];
 
   for (const col of PAGE_COLLECTIONS) {
-    try {
-      const entries = await getCollection(col.id as any);
-      for (const entry of entries as any[]) {
-        const filePath = resolveFilePath(col, entry);
-        const slug = slugFromFilePath(filePath);
-        if (DEDICATED_PAGE_SLUGS.has(slug)) continue;
+    const live = await loadLivePages(col.dir, DEPLOYED);
+    errors.push(...live.errors);
+    for (const { file, content, version } of live.pages) {
+      const slug = slugFromFilePath(file);
+      if (DEDICATED_PAGE_SLUGS.has(slug)) continue;
 
-        const publishDate = entry.data.publishDate;
-        pages.push({
-          collection: col.id,
-          collectionLabel: col.label,
-          slug,
-          file: filePath,
-          title: entry.data.title || slug,
-          snippet: entry.data.snippet || '',
-          category: entry.data.category || '',
-          draft: Boolean(entry.data.draft),
-          publishDate: publishDate instanceof Date ? publishDate.toISOString() : String(publishDate || ''),
-          url: `/${slug}/`,
-        });
+      let data: Record<string, any> = {};
+      try {
+        data = parseDocument(splitFrontmatter(content).frontmatterText).toJS() || {};
+      } catch (err: any) {
+        errors.push(`${file} : ${err.message}`);
       }
-    } catch (err: any) {
-      errors.push(`${col.label} : ${err.message || 'erreur de chargement'}`);
+      const date = new Date(data.publishDate);
+      pages.push({
+        collection: col.id,
+        collectionLabel: col.label,
+        slug,
+        file,
+        title: String(data.title || slug),
+        snippet: String(data.snippet || ''),
+        category: String(data.category || ''),
+        draft: Boolean(data.draft),
+        publishDate: Number.isNaN(date.getTime()) ? String(data.publishDate || '') : date.toISOString(),
+        url: `/${slug}/`,
+        version,
+      });
     }
   }
 
@@ -135,8 +146,10 @@ export async function resolvePageLive(collectionId: string, slug: string): Promi
   const filePath = `${col.dir}/${slug}.md`;
   try {
     await loadPageFile(filePath);
-  } catch {
-    return null;
+  } catch (err: any) {
+    // Only a missing file means "no such page"; a GitHub failure must be reported as one.
+    if (err.status === 404 || err.message?.startsWith('Fichier introuvable')) return null;
+    throw err;
   }
 
   return { col, entry: { id: `${slug}.md`, data: {}, filePath }, filePath };

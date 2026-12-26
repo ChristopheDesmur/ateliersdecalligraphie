@@ -126,13 +126,13 @@ const { session } = authenticateRequest(Astro.request);
                       Variables dynamiques (remplacées automatiquement à l'affichage) :
                     </p>
                     <div class="flex flex-wrap gap-1.5">
-                      <button type="button" data-insert="{{prices.cours_collectifs.trimestre}}" class="var-btn" title="Tarif trimestre cours collectifs">trimestre (cours)</button>
+                      <button type="button" data-insert="{{prices.cours_collectifs.trimestre}}" class="var-btn" title="Tarif trimestre ateliers de groupe">trimestre (ateliers)</button>
                       <button type="button" data-insert="{{prices.cours_collectifs.seances}}" class="var-btn" title="Nombre de séances par trimestre">séances (trimestre)</button>
                       <button type="button" data-insert="{{prices.cours_individuel_domicile.ttc_heure}}" class="var-btn" title="Tarif horaire TTC domicile">tarif TTC domicile</button>
                       <button type="button" data-insert="{{prices.cours_individuel_domicile.reduction_impot_pct}}" class="var-btn" title="Taux de réduction d'impôt">taux crédit d'impôt (%)</button>
                       <button type="button" data-insert="{{prices.cours_individuel_domicile.net_heure}}" class="var-btn" title="Tarif horaire net après crédit d'impôt">tarif net domicile</button>
-                      <button type="button" data-insert="{{prices.interventions.ht_heure_standard}}" class="var-btn" title="Tarif horaire standard interventions scolaires">tarif scolaire HT/h</button>
-                      <button type="button" data-insert="{{prices.interventions.ht_heure_entreprises}}" class="var-btn" title="Tarif horaire entreprises">tarif entreprise HT/h</button>
+                      <button type="button" data-insert="{{interventions.scolaires.tarif}}" class="var-btn" title="Tarif horaire affecté aux publics scolaires (une fourchette s'ils diffèrent)">tarif scolaire HT/h</button>
+                      <button type="button" data-insert="{{interventions.entreprises.tarif}}" class="var-btn" title="Tarif horaire affecté aux entreprises">tarif entreprise HT/h</button>
                       <button type="button" data-insert="{{contact.coop_a_dom_agrement}}" class="var-btn" title="Numéro d'agrément Coop A Dom">agrément Coop A Dom</button>
                       <button type="button" data-insert="{{contact.mobile}}" class="var-btn" title="Téléphone portable">mobile</button>
                       <button type="button" data-insert="{{contact.email}}" class="var-btn" title="E-mail">e-mail</button>
@@ -239,7 +239,13 @@ const { session } = authenticateRequest(Astro.request);
 </style>
 
 <script>
+  import { versionAfterOwnChange } from "@/lib/admin/form-version";
+
   let csrfToken = "";
+  // Version du fichier affiché : le serveur refuse l’enregistrement si elle a changé.
+  let version = "";
+  // Version au moment où le formulaire a été ouvert : la liste peut être relue entre-temps.
+  let formVersion = "";
   let faqs: Record<string, any> = {};
   let categories: string[] = [];
   let selectedCategoryFilter = "all";
@@ -351,6 +357,7 @@ const { session } = authenticateRequest(Astro.request);
     statusEl.className =
       "astro-notice mb-4 " +
       (kind === "success" ? "astro-notice-success" : "astro-notice-error");
+    if (kind === "error") statusEl.scrollIntoView({ block: "center" });
   }
 
   function renderCategoryFilters() {
@@ -581,14 +588,17 @@ const { session } = authenticateRequest(Astro.request);
       { id: itemsInCat[targetIndex].id, order: currentOrder },
     ];
 
+    const sent = version;
     try {
       const res = await fetch("/api/admin/faq", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify({ action: "reorder", items: updates }),
+        body: JSON.stringify({ action: "reorder", items: updates, expectedVersion: sent }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
+      formVersion = versionAfterOwnChange(formVersion, sent, data.version, updates.some((u) => u.id === editing));
       await load();
     } catch (err: any) {
       showStatus(err.message, "error");
@@ -597,6 +607,7 @@ const { session } = authenticateRequest(Astro.request);
 
   function openForm(id: string | null, f: any | null) {
     if (!form || !formContainer || !formTitle) return;
+    formVersion = version;
     formDirty = false;
     form.reset();
     (form.elements.namedItem("originalId") as HTMLInputElement).value = id ?? "";
@@ -640,14 +651,17 @@ const { session } = authenticateRequest(Astro.request);
 
   async function deleteFaq(id: string, f: any) {
     if (!confirm(`Supprimer définitivement la question :\n« ${f.question} » ?`)) return;
+    const sent = version;
     try {
       const res = await fetch("/api/admin/faq", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify({ action: "delete", id }),
+        body: JSON.stringify({ action: "delete", id, expectedVersion: sent }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
+      formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === id);
       showStatus("Question supprimée et site republié.", "success");
       await load();
     } catch (err: any) {
@@ -670,6 +684,7 @@ const { session } = authenticateRequest(Astro.request);
     }
 
     faqs = data.faqs || {};
+    version = data.version || "";
     categories = data.categories || [];
     renderCategoryFilters();
     renderList();
@@ -724,7 +739,7 @@ const { session } = authenticateRequest(Astro.request);
       const res = await fetch("/api/admin/faq", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify(originalId ? { action: "update", originalId, faq } : { action: "create", faq }),
+        body: JSON.stringify({ ...(originalId ? { action: "update", originalId, faq } : { action: "create", faq }), expectedVersion: formVersion }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);

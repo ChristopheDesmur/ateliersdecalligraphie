@@ -109,9 +109,14 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { indexAfterDelete, versionAfterOwnChange } from "@/lib/admin/form-version";
   import { INSTITUTION_CATEGORIES, institutionCategoryFor } from "@/lib/admin/institution-categories";
 
   let csrfToken = "";
+  // Version du fichier affiché : le serveur refuse l’enregistrement si elle a changé.
+  let version = "";
+  // Version au moment où le formulaire a été ouvert : la liste peut être relue entre-temps.
+  let formVersion = "";
   let years: Record<string, any[]> = {};
   let institutions: Record<string, any> = {};
 
@@ -208,6 +213,7 @@ const { session } = authenticateRequest(Astro.request);
       (kind === "success"
         ? "astro-notice-success text-[#00a32a] dark:text-[#4ac26b]"
         : "astro-notice-error text-[#d63638] dark:text-[#ff8585]");
+    if (kind === "error") statusEl.scrollIntoView({ block: "center" });
   }
 
   function parseEventDate(dateStr: string): number {
@@ -372,6 +378,7 @@ const { session } = authenticateRequest(Astro.request);
 
   function openForm(year: string | null, index: number | null, event: any | null) {
     if (!form || !formContainer || !formTitle) return;
+    formVersion = version;
     formDirty = false;
     form.reset();
     (form.elements.namedItem("originalYear") as HTMLInputElement).value = year ?? "";
@@ -402,14 +409,21 @@ const { session } = authenticateRequest(Astro.request);
 
   async function deleteEvent(year: string, index: number, event: any) {
     if (!confirm(`Supprimer définitivement « ${event.titre} » ?`)) return;
+    const sent = version;
     try {
       const res = await fetch("/api/admin/events", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify({ action: "delete", year, index }),
+        body: JSON.stringify({ action: "delete", year, index, expectedVersion: sent }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      const field = (name: string) => form?.elements.namedItem(name) as HTMLInputElement | null;
+      const editing = field("originalIndex");
+      const sameYear = field("originalYear")?.value === year;
+      const next = versionAfterOwnChange(formVersion, sent, data.version, sameYear && Number(editing?.value) === index);
+      if (editing && sameYear && next !== formVersion) editing.value = String(indexAfterDelete(Number(editing.value), index));
+      formVersion = next;
       showStatus("Cours supprimé et site republié.", "success");
       await load();
     } catch (err: any) {
@@ -434,8 +448,12 @@ const { session } = authenticateRequest(Astro.request);
     }
 
     institutions = institutionsData.institutions || {};
+    // Refaire la liste des lieux vide le champ : garder le choix d’un formulaire ouvert.
+    const lieu = lieuSelect?.value;
     populateLieuSelect(institutions);
+    if (lieuSelect && lieu) lieuSelect.value = lieu;
     years = data.years;
+    version = data.version || "";
     renderList();
   }
 
@@ -464,11 +482,10 @@ const { session } = authenticateRequest(Astro.request);
       const res = await fetch("/api/admin/events", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify(
-          originalYear && originalIndex !== ""
-            ? { action: "update", originalYear, originalIndex: Number(originalIndex), event }
-            : { action: "create", event }
-        ),
+        body: JSON.stringify({
+          ...(originalYear && originalIndex !== "" ? { action: "update", originalYear, originalIndex: Number(originalIndex), event } : { action: "create", event }),
+          expectedVersion: formVersion,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);

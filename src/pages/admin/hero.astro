@@ -61,7 +61,7 @@ const { session } = authenticateRequest(Astro.request);
                 required
                 rows="3"
                 class="field-input"
-                placeholder="Christophe Desmur vous accompagne dans la découverte du pinceau, du geste et des caractères chinois, à travers des ateliers collectifs et des cours individuels."
+                placeholder="Christophe Desmur vous accompagne dans la découverte du pinceau, du geste et des caractères chinois, à travers des ateliers de groupe et des cours individuels."
               ></textarea>
             </div>
           </div>
@@ -86,7 +86,7 @@ const { session } = authenticateRequest(Astro.request);
                       name="primary_cta_label"
                       type="text"
                       class="field-input"
-                      placeholder="Découvrir les cours"
+                      placeholder="Découvrir les ateliers"
                     />
                   </div>
                   <div>
@@ -96,7 +96,7 @@ const { session } = authenticateRequest(Astro.request);
                       name="primary_cta_url"
                       type="text"
                       class="field-input"
-                      placeholder="/cours-collectifs"
+                      placeholder="/ateliers-de-groupe"
                     />
                   </div>
                 </div>
@@ -260,11 +260,11 @@ const { session } = authenticateRequest(Astro.request);
                   Découvrez l’art de la calligraphie chinoise
                 </h3>
                 <p id="preview-intro" class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 font-serif leading-relaxed mb-5">
-                  Christophe Desmur vous accompagne dans la découverte du pinceau, du geste et des caractères chinois, à travers des ateliers collectifs et des cours individuels.
+                  Christophe Desmur vous accompagne dans la découverte du pinceau, du geste et des caractères chinois, à travers des ateliers de groupe et des cours individuels.
                 </p>
                 <div id="preview-ctas" class="flex flex-wrap items-center gap-2.5 mb-4">
                   <span id="preview-primary-btn" class="px-4 py-2 rounded-lg bg-gray-950 text-white dark:bg-gray-100 dark:text-gray-950 text-xs font-medium">
-                    Découvrir les cours
+                    Découvrir les ateliers
                   </span>
                   <span id="preview-secondary-btn" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-gray-200 text-xs font-medium">
                     Voir les œuvres disponibles
@@ -332,6 +332,8 @@ const { session } = authenticateRequest(Astro.request);
   const previewImgLocation = document.getElementById("preview-img-location");
 
   let csrfToken = "";
+  // Version du fichier affiché : le serveur refuse l’enregistrement si elle a changé.
+  let version = "";
   let isDirty = false;
   let savedSnapshot = "";
   let currentImageWidth = 1536;
@@ -346,6 +348,7 @@ const { session } = authenticateRequest(Astro.request);
       (kind === "success"
         ? "astro-notice-success text-[#00a32a] dark:text-[#4ac26b]"
         : "astro-notice-error text-[#d63638] dark:text-[#ff8585]");
+    if (kind === "error") statusEl.scrollIntoView({ block: "center" });
   }
 
   function clearStatus() {
@@ -526,6 +529,7 @@ const { session } = authenticateRequest(Astro.request);
         return;
       }
 
+      version = heroData.version || "";
       const h = heroData.hero || {};
       setFieldValue("eyebrow", h.eyebrow);
       setFieldValue("title", h.title);
@@ -600,11 +604,12 @@ const { session } = authenticateRequest(Astro.request);
           "Content-Type": "application/json",
           "x-csrf-token": csrfToken,
         },
-        body: JSON.stringify({ hero: heroPayload }),
+        body: JSON.stringify({ hero: heroPayload, expectedVersion: version }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
 
+      version = data.version || version;
       savedSnapshot = formSnapshot();
       isDirty = false;
       saveStatus.dataset.state = "saved";

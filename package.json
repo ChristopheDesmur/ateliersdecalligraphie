@@ -7,7 +7,9 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build && npm test",
-    "test": "node --test tests/artwork-ink.test.mjs",
+    "test": "node --test tests/artwork-ink.test.mjs tests/prices.test.mjs tests/enregistrement.test.mjs",
+    "test:mutations": "node --test tests/mutations.test.mjs",
+    "test:contenu": "node --test tests/contenu.test.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import yaml from "js-yaml";
 import { prices } from "./prices";
+import { assertProductPrices, resolveProductPrice } from "./product-prices";
 
 export interface Artwork {
   slug: string;
@@ -41,19 +42,11 @@ interface ProductEntry {
   artist: string;
 }
 
-function resolvePriceRef(ref: string): string {
-  const value = ref
-    .split(".")
-    .reduce<unknown>((node, key) => (node as Record<string, unknown>)?.[key], prices);
-  if (typeof value !== "string") {
-    throw new Error(`price_ref introuvable dans prices.yaml : "${ref}"`);
-  }
-  return value;
-}
-
 const products = yaml.load(
   fs.readFileSync("./src/data/products.yaml", "utf8")
 ) as ProductEntry[];
+
+assertProductPrices(products, prices);
 
 export const artworks: Artwork[] = products.map((p) => ({
   slug: p.id,
@@ -69,7 +62,7 @@ export const artworks: Artwork[] = products.map((p) => ({
   alt: p.photo.alt,
   description: p.description,
   extendedDescription: p.extendedDescription,
-  price: resolvePriceRef(p.price_ref),
+  price: resolveProductPrice(p, prices),
   availability: p.availability,
   technique: p.technique,
   medium: p.medium,

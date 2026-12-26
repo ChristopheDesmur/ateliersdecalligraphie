@@ -136,6 +136,8 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
 <script id="initial-pages-errors" type="application/json" set:html={JSON.stringify(initialErrors)}></script>
 
 <script>
+  import { deletePages } from '@/lib/pages/bulk-delete';
+
   interface PageRow {
     collection: string;
     collectionLabel: string;
@@ -147,6 +149,7 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
     draft: boolean;
     publishDate: string;
     url: string;
+    version: string;
   }
 
   const PAGE_SIZE = 25;
@@ -158,14 +161,14 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
     pages = [];
   }
 
-  function showErrors(errors: string[]) {
+  function showErrors(errors: string[], title = "Certaines rubriques n'ont pas pu être chargées :") {
     const wrap = document.getElementById('pages-errors-wrap');
     if (!wrap) return;
     if (!errors || errors.length === 0) {
       wrap.innerHTML = '';
       return;
     }
-    wrap.innerHTML = `<div class="astro-notice astro-notice-warning text-xs"><p class="font-semibold mb-1">⚠️ Certaines rubriques n'ont pas pu être chargées :</p><ul class="list-disc pl-4">${errors.map((e) => `<li>${e}</li>`).join('')}</ul></div>`;
+    wrap.innerHTML = `<div class="astro-notice astro-notice-warning text-xs"><p class="font-semibold mb-1">⚠️ ${escapeHtml(title)}</p><ul class="list-disc pl-4">${errors.map((e) => `<li>${escapeHtml(e)}</li>`).join('')}</ul></div>`;
   }
   try {
     showErrors(JSON.parse(document.getElementById('initial-pages-errors')?.textContent || '[]'));
@@ -472,6 +475,7 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || "Erreur lors de l'actualisation.");
       pages = data.pages || [];
+      for (const key of [...selected]) if (!pages.some((p) => rowKey(p) === key)) selected.delete(key);
       showErrors(data.errors || []);
       populateCategoryFilter();
       render();
@@ -524,36 +528,24 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
     if (!bulkDeleteConfirm) return;
     bulkDeleteConfirm.disabled = true;
     bulkDeleteError?.classList.add('hidden');
-    const keys = [...selected];
-    let done = 0;
-    let failed = 0;
+    const rows = pages.filter((p) => selected.has(rowKey(p)));
+    bulkDeleteProgress?.classList.remove('hidden');
 
-    for (const key of keys) {
-      const [collection, slug] = key.split(':');
-      if (bulkDeleteProgress) {
-        bulkDeleteProgress.textContent = `Suppression ${done + 1} / ${keys.length}…`;
-        bulkDeleteProgress.classList.remove('hidden');
-      }
-      try {
-        const fileRes = await fetch(`/api/admin/pages/file?collection=${encodeURIComponent(collection)}&slug=${encodeURIComponent(slug)}`, { cache: 'no-store' });
-        const fileData = await fileRes.json();
-        if (!fileRes.ok || fileData.error) throw new Error(fileData.error || 'lecture impossible');
-
-        const delRes = await fetch('/api/admin/pages/file', {
+    // Version affichée dans la liste, jamais relue ici : c’est au serveur de dire si la page a changé.
+    const { deleted, skipped } = await deletePages(
+      rows,
+      (row) =>
+        fetch('/api/admin/pages/file', {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
-          body: JSON.stringify({ collection, slug, expectedVersion: fileData.version }),
-        });
-        const delData = await delRes.json();
-        if (!delRes.ok || delData.error) throw new Error(delData.error || 'suppression impossible');
-
-        pages = pages.filter((p) => rowKey(p) !== key);
-        selected.delete(key);
-        done++;
-      } catch {
-        failed++;
+          body: JSON.stringify({ collection: row.collection, slug: row.slug, expectedVersion: row.version }),
+        }),
+      (position) => {
+        if (bulkDeleteProgress) bulkDeleteProgress.textContent = `Suppression ${position} / ${rows.length}…`;
       }
-    }
+    );
+    pages = pages.filter((p) => !deleted.includes(p));
+    for (const row of deleted) selected.delete(rowKey(row));
 
     bulkDeleteProgress?.classList.add('hidden');
     bulkDeleteModal?.classList.add('hidden');
@@ -561,8 +553,9 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
     populateCategoryFilter();
     render();
 
-    if (failed > 0) {
-      showErrors([`${done} page(s) supprimée(s), ${failed} échec(s). Rechargez et réessayez si nécessaire.`]);
+    if (skipped.length > 0) {
+      showErrors(skipped, `${deleted.length} page(s) supprimée(s), ${skipped.length} non supprimée(s). Actualisez la liste avant de réessayer.`);
+      document.getElementById('pages-errors-wrap')?.scrollIntoView({ block: 'center' });
     }
   });
 

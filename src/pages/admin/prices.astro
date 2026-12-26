@@ -14,7 +14,7 @@ const { session } = authenticateRequest(Astro.request);
       <div>
         <AdminPageHeader
           title="Tarifs"
-          description="Gestion globale des prix (cours collectifs, stages, interventions et galerie)."
+          description="Gestion globale des prix (ateliers de groupe, cours collectifs, cours individuels et galerie)."
           active="prices"
         />
 
@@ -109,6 +109,8 @@ const { session } = authenticateRequest(Astro.request);
   const priceDialog = document.getElementById("price-change-dialog") as HTMLDialogElement | null;
 
   let csrfToken = "";
+  // Version du fichier affiché : le serveur refuse l’enregistrement si elle a changé.
+  let version = "";
   let isDirty = false;
   let savedSnapshot = "";
 
@@ -116,6 +118,7 @@ const { session } = authenticateRequest(Astro.request);
     if (!errorEl) return;
     errorEl.textContent = message;
     errorEl.classList.remove("hidden");
+    errorEl.scrollIntoView({ block: "center" });
   }
 
   function clearError() {
@@ -185,6 +188,7 @@ const { session } = authenticateRequest(Astro.request);
     }
     if (!fieldsContainer) return;
 
+    version = pricesData.version || "";
     const values = pricesData.values as Record<string, unknown>;
     const byGroup: Record<string, any[]> = {};
     const groupOrder: string[] = [];
@@ -200,7 +204,7 @@ const { session } = authenticateRequest(Astro.request);
     const sectionHeader = (title: string) =>
       `<h2 class="text-xs font-bold uppercase tracking-wider text-[#50575e] dark:text-[#a7aaad] mb-2">${title}</h2>`;
 
-    // "Cours collectifs" et "Interventions" sont deux paires de champs
+    // "Ateliers de groupe" et "Cours collectifs" sont deux paires de champs
     // associés : affichés côte à côte sur desktop, empilés sur mobile.
     function pairedGrid(fields: any[]) {
       const cells = fields
@@ -212,12 +216,12 @@ const { session } = authenticateRequest(Astro.request);
       return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${cells}</div>`;
     }
 
-    const coursCollectifsSection = byGroup["Cours collectifs"]
-      ? `<div>${sectionHeader("Cours collectifs")}${pairedGrid(byGroup["Cours collectifs"])}</div>`
+    const ateliersDeGroupeSection = byGroup["Ateliers de groupe"]
+      ? `<div>${sectionHeader("Ateliers de groupe")}${pairedGrid(byGroup["Ateliers de groupe"])}</div>`
       : "";
 
-    const interventionsSection = byGroup["Interventions"]
-      ? `<div class="pt-5 border-t border-gray-100 dark:border-gray-800">${sectionHeader("Interventions")}${pairedGrid(byGroup["Interventions"])}</div>`
+    const coursCollectifsSection = byGroup["Cours collectifs"]
+      ? `<div class="pt-5 border-t border-gray-100 dark:border-gray-800">${sectionHeader("Cours collectifs")}${pairedGrid(byGroup["Cours collectifs"])}</div>`
       : "";
 
     // "Cours individuel à domicile" : le prix réel s'édite, la réduction
@@ -267,7 +271,7 @@ const { session } = authenticateRequest(Astro.request);
     `
       : "";
 
-    fieldsContainer.innerHTML = coursCollectifsSection + domicileSection + interventionsSection + galerieSection;
+    fieldsContainer.innerHTML = ateliersDeGroupeSection + domicileSection + coursCollectifsSection + galerieSection;
 
     function updateNetPricePreview() {
       const ttcInput = form?.querySelector<HTMLInputElement>(`input[name="${ttcKey}"]`);
@@ -314,7 +318,7 @@ const { session } = authenticateRequest(Astro.request);
     return fetch("/api/admin/prices", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-      body: JSON.stringify({ values, confirmedPriceChange }),
+      body: JSON.stringify({ values, confirmedPriceChange, expectedVersion: version }),
     });
   }
 
@@ -347,6 +351,7 @@ const { session } = authenticateRequest(Astro.request);
         data = await res.json();
       }
       if (!res.ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
+      version = data.version || version;
       savedSnapshot = formSnapshot();
       isDirty = false;
       saveStatus.dataset.state = "saved";

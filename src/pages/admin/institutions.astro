@@ -133,9 +133,14 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { versionAfterOwnChange } from "@/lib/admin/form-version";
   import { INSTITUTION_CATEGORIES, institutionCategoryFor } from "@/lib/admin/institution-categories";
 
   let csrfToken = "";
+  // Version du fichier affiché : le serveur refuse l’enregistrement si elle a changé.
+  let version = "";
+  // Version au moment où le formulaire a été ouvert : la liste peut être relue entre-temps.
+  let formVersion = "";
   let institutions: Record<string, any> = {};
   let activeCategory: string = INSTITUTION_CATEGORIES[0].label;
   let confirmingDeleteId: string | null = null;
@@ -174,6 +179,7 @@ const { session } = authenticateRequest(Astro.request);
     statusEl.className =
       "astro-notice mb-4 " +
       (kind === "success" ? "astro-notice-success" : "astro-notice-error");
+    if (kind === "error") statusEl.scrollIntoView({ block: "center" });
   }
 
   function addDocumentRow(key = "", url = "") {
@@ -373,6 +379,7 @@ const { session } = authenticateRequest(Astro.request);
 
   function openForm(id: string | null, inst: any | null) {
     if (!form || !formContainer || !formTitle || !documentsRows) return;
+    formVersion = version;
     formDirty = false;
     form.reset();
     documentsRows.innerHTML = "";
@@ -402,14 +409,17 @@ const { session } = authenticateRequest(Astro.request);
 
   async function deleteInstitution(id: string) {
     const inst = institutions[id];
+    const sent = version;
     try {
       const res = await fetch("/api/admin/institutions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify({ action: "delete", id }),
+        body: JSON.stringify({ action: "delete", id, expectedVersion: sent }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
+      formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === id);
       confirmingDeleteId = null;
       showStatus(`« ${inst.name} » supprimée et site republié.`, "success");
       await load();
@@ -432,6 +442,7 @@ const { session } = authenticateRequest(Astro.request);
     }
 
     institutions = data.institutions;
+    version = data.version || "";
     renderSidebar();
     renderPanel();
   }
@@ -461,7 +472,7 @@ const { session } = authenticateRequest(Astro.request);
       const res = await fetch("/api/admin/institutions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify(originalId ? { action: "update", originalId, institution } : { action: "create", institution }),
+        body: JSON.stringify({ ...(originalId ? { action: "update", originalId, institution } : { action: "create", institution }), expectedVersion: formVersion }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);

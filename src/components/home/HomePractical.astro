@@ -30,15 +30,15 @@ const locations = Object.values(venues).map((v) => ({
 
     <div data-reveal class="lg:col-span-5">
       <p class="eyebrow mb-4">Lyon 4<sup>e</sup> · Croix-Rousse</p>
-      <h2 id="locations-heading" class="h-section mb-8">Ateliers à Lyon</h2>
+      <h2 id="locations-heading" class="h-section mb-8">Ateliers de groupe à Lyon</h2>
       <LocationBlock locations={locations} />
 
       <p class="meta mt-5">
-        {prices.cours_collectifs.trimestre} € par trimestre pour {prices.cours_collectifs.seances} cours · matériel fourni · tous niveaux
+        {prices.cours_collectifs.trimestre} € par trimestre pour {prices.cours_collectifs.seances} séances · matériel fourni · tous niveaux
       </p>
 
       <div class="mt-4 flex flex-col items-start">
-        <EditorialLink href="/cours-collectifs" label="Voir les horaires et modalités" />
+        <EditorialLink href="/ateliers-de-groupe" label="Voir les horaires et modalités" />
         <EditorialLink href="/tarifs" label="Tous les tarifs" />
       </div>
 

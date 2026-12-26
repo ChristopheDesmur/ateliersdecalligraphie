@@ -14,7 +14,7 @@ const { session } = authenticateRequest(Astro.request);
       <div>
         <AdminPageHeader
           title="Lieux des cours"
-          description="Adresse et créneau des cours collectifs hebdomadaires, affichés sur plusieurs pages du site."
+          description="Adresse et créneau des ateliers de groupe hebdomadaires, affichés sur plusieurs pages du site."
           active="venues"
         >
           <div slot="actions">
@@ -120,7 +120,13 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { versionAfterOwnChange } from "@/lib/admin/form-version";
+
   let csrfToken = "";
+  // Version du fichier affiché : le serveur refuse l’enregistrement si elle a changé.
+  let version = "";
+  // Version au moment où le formulaire a été ouvert : la liste peut être relue entre-temps.
+  let formVersion = "";
   let venues: Record<string, any> = {};
 
   const tableBody = document.getElementById("venues-table-body");
@@ -146,6 +152,7 @@ const { session } = authenticateRequest(Astro.request);
       (kind === "success"
         ? "astro-notice-success text-[#00a32a] dark:text-[#4ac26b]"
         : "astro-notice-error text-[#d63638] dark:text-[#ff8585]");
+    if (kind === "error") statusEl.scrollIntoView({ block: "center" });
   }
 
   function renderList() {
@@ -196,6 +203,7 @@ const { session } = authenticateRequest(Astro.request);
 
   function openForm(id: string | null, v: any | null) {
     if (!form || !formContainer || !formTitle) return;
+    formVersion = version;
     formDirty = false;
     form.reset();
     (form.elements.namedItem("originalId") as HTMLInputElement).value = id ?? "";
@@ -227,14 +235,17 @@ const { session } = authenticateRequest(Astro.request);
 
   async function deleteVenue(id: string, v: any) {
     if (!confirm(`Supprimer définitivement « ${v.name} » ?`)) return;
+    const sent = version;
     try {
       const res = await fetch("/api/admin/venues", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify({ action: "delete", id }),
+        body: JSON.stringify({ action: "delete", id, expectedVersion: sent }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
+      formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === id);
       showStatus("Lieu supprimé et site republié.", "success");
       await load();
     } catch (err: any) {
@@ -249,11 +260,12 @@ const { session } = authenticateRequest(Astro.request);
     csrfToken = authData.csrfToken || "";
 
     if (!venuesRes.ok) {
-      if (listEl) listEl.innerHTML = `<p class="text-sm text-rose-500">${data.error}</p>`;
+      if (tableBody) tableBody.innerHTML = `<tr><td colspan="5" class="p-4 text-sm text-rose-500">${data.error}</td></tr>`;
       return;
     }
 
     venues = data.venues;
+    version = data.version || "";
     renderList();
   }
 
@@ -283,7 +295,7 @@ const { session } = authenticateRequest(Astro.request);
       const res = await fetch("/api/admin/venues", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify(originalId ? { action: "update", originalId, venue } : { action: "create", venue }),
+        body: JSON.stringify({ ...(originalId ? { action: "update", originalId, venue } : { action: "create", venue }), expectedVersion: formVersion }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);

@@ -4,7 +4,9 @@ import type { APIRoute } from 'astro';
 import { parseDocument, Scalar } from 'yaml';
 import { authenticateRequest, verifyCsrfToken } from '@/lib/admin/auth';
 import { resolvePage, resolvePageLive } from '@/lib/pages/discover';
-import { loadPageFile, savePageFile, deletePageFile, PageConflictError } from '@/lib/pages/store';
+import { loadPageFile, savePageFile, deletePageFile } from '@/lib/pages/store';
+import { assertSameVersion } from '@/lib/admin/store';
+import { describeSaveError } from '@/lib/admin/save-errors';
 import { splitFrontmatter, rebuildFile } from '@/lib/pages/frontmatter';
 
 function json(data: unknown, status = 200): Response {
@@ -21,10 +23,10 @@ export const GET: APIRoute = async ({ request, url }) => {
     return json({ error: 'Paramètres invalides.' }, 400);
   }
 
-  const resolved = (await resolvePage(collection, slug)) || (await resolvePageLive(collection, slug));
-  if (!resolved) return json({ error: 'Page introuvable.' }, 404);
-
   try {
+    const resolved = (await resolvePage(collection, slug)) || (await resolvePageLive(collection, slug));
+    if (!resolved) return json({ error: 'Page introuvable.' }, 404);
+
     const { content, version } = await loadPageFile(resolved.filePath);
 
     let frontmatterText: string;
@@ -109,10 +111,10 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: "Version manquante. Rechargez la page avant d'enregistrer." }, 400);
   }
 
-  const resolved = (await resolvePage(collection, slug)) || (await resolvePageLive(collection, slug));
-  if (!resolved) return json({ error: 'Page introuvable.' }, 404);
-
   try {
+    const resolved = (await resolvePage(collection, slug)) || (await resolvePageLive(collection, slug));
+    if (!resolved) return json({ error: 'Page introuvable.' }, 404);
+
     // Re-read the live file and mutate its parsed frontmatter document in
     // place: every key this editor doesn't know about (and any comment or
     // ordering around it) survives untouched, because we only ever call
@@ -123,6 +125,10 @@ export const POST: APIRoute = async ({ request }) => {
     // that field's own formatting (quote style, line wrapping) to the
     // library's defaults even when the value is identical.
     const { content: currentContent } = await loadPageFile(resolved.filePath);
+    // The copy we build on must itself be the version the admin opened: the store
+    // only checks the live file, so building on an outdated read would republish
+    // old values of every key this editor doesn't show.
+    assertSameVersion(currentContent, expectedVersion);
     const { frontmatterText } = splitFrontmatter(currentContent);
     const doc = parseDocument(frontmatterText);
     const before: any = doc.toJS() || {};
@@ -194,10 +200,8 @@ export const POST: APIRoute = async ({ request }) => {
       version: result.version,
     });
   } catch (err: any) {
-    if (err instanceof PageConflictError) {
-      return json({ error: err.message, conflict: true }, 409);
-    }
-    return json({ error: err.message || "Erreur lors de l'enregistrement de la page." }, 500);
+    const { status, body } = describeSaveError(err);
+    return json(body, status);
   }
 };
 
@@ -227,10 +231,10 @@ export const DELETE: APIRoute = async ({ request }) => {
     return json({ error: 'Version manquante. Rechargez la page avant de la supprimer.' }, 400);
   }
 
-  const resolved = (await resolvePage(collection, slug)) || (await resolvePageLive(collection, slug));
-  if (!resolved) return json({ error: 'Page introuvable.' }, 404);
-
   try {
+    const resolved = (await resolvePage(collection, slug)) || (await resolvePageLive(collection, slug));
+    if (!resolved) return json({ error: 'Page introuvable.' }, 404);
+
     const title = String(resolved.entry.data.title || slug);
     const commitMessage = `content(pages): suppression de « ${title} » (${resolved.filePath})`;
 
@@ -243,9 +247,7 @@ export const DELETE: APIRoute = async ({ request }) => {
       commitUrl: result.commitUrl,
     });
   } catch (err: any) {
-    if (err instanceof PageConflictError) {
-      return json({ error: err.message, conflict: true }, 409);
-    }
-    return json({ error: err.message || 'Erreur lors de la suppression de la page.' }, 500);
+    const { status, body } = describeSaveError(err);
+    return json(body, status);
   }
 };

@@ -35,7 +35,7 @@ if (!noindex) {
   const { contact, telHref } = await import("@/data/contact");
   contactJsonLd = { telephone: [telHref(contact.mobile), telHref(contact.landline)], email: contact.email };
 }
-const metaDescription = description ?? "Cours de calligraphie chinoise à Lyon avec Christophe Desmur. Ateliers collectifs au Dojo Zen et Miroirs du Ciel, cours particuliers et interventions en écoles et entreprises.";
+const metaDescription = description ?? "Cours de calligraphie chinoise à Lyon avec Christophe Desmur. Ateliers de groupe au Dojo Zen et chez Miroirs du Ciel, cours particuliers et cours collectifs en écoles et entreprises.";
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
 const resolvedImageWithDomain = new URL(ogImage || "/assets/opengraph.webp", Astro.site).toString();
@@ -229,7 +229,7 @@ const makeTitle = !title
         "@type": ["LocalBusiness", "EducationalOrganization"],
         "name": "Christophe Desmur — Calligraphie chinoise Lyon",
         "alternateName": "Ateliers de calligraphie chinoise à Lyon",
-        "description": "Cours hebdomadaires de calligraphie chinoise, cours particuliers et ateliers sur mesure à Lyon avec Christophe Desmur. Pratique au pinceau, encre de Chine et philosophie.",
+        "description": "Ateliers de groupe hebdomadaires de calligraphie chinoise, cours particuliers et cours collectifs sur mesure à Lyon avec Christophe Desmur. Pratique au pinceau, encre de Chine et philosophie.",
         "url": "https://ateliersdecalligraphie.com",
         "telephone": contactJsonLd!.telephone,
         "email": contactJsonLd!.email,
@@ -275,7 +275,7 @@ const makeTitle = !title
       "location": [
         {
           "@type": "Place",
-          "name": "Dojo zen de Lyon",
+          "name": "Dojo Zen de Lyon",
           "address": {
             "@type": "PostalAddress",
             "streetAddress": "11, rue Dumenge",

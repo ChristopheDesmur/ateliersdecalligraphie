@@ -6,20 +6,20 @@ export interface Props {
 }
 const { current } = Astro.props;
 
-// Les pages d’ateliers collectifs présentent déjà les autres publics dans la page
-// (cartes de la vue d’ensemble, bloc « Autres formats d’ateliers ») : on ne les
+// Les pages de cours collectifs présentent déjà les autres publics dans la page
+// (cartes de la vue d’ensemble, bloc « Cours collectifs pour d’autres publics ») : on ne les
 // répète pas ici.
 const showAudiences =
-  current !== "/atelier-de-groupe" && !interventions.some((item) => item.href === current);
+  current !== "/cours-collectifs-structures" && !interventions.some((item) => item.href === current);
 
 const audienceLinks = interventions.map(({ href, title }) => ({ href, label: title }));
 
 const generalLinks = [
-  { href: "/cours-collectifs", label: "Cours collectifs hebdomadaires à Lyon" },
+  { href: "/ateliers-de-groupe", label: "Ateliers de groupe hebdomadaires à Lyon" },
   { href: "/cours-individuel-a-domicile", label: "Cours individuels à domicile (Lyon)" },
   { href: "/tarifs", label: "Tarifs des cours et ateliers" },
-  { href: "/atelier-de-groupe", label: "Ateliers collectifs pour structures" },
-].filter((p) => p.href !== current && (showAudiences || p.href !== "/atelier-de-groupe"));
+  { href: "/cours-collectifs-structures", label: "Cours collectifs pour structures" },
+].filter((p) => p.href !== current && (showAudiences || p.href !== "/cours-collectifs-structures"));
 
 const editorialLinks = [
   { href: "/debuter-calligraphie-chinoise", label: "Guide : débuter la calligraphie chinoise" },

@@ -68,6 +68,8 @@ const { session } = authenticateRequest(Astro.request);
   const errorEl = document.getElementById("contact-error");
 
   let csrfToken = "";
+  // Version du fichier affiché : le serveur refuse l’enregistrement si elle a changé.
+  let version = "";
   let isDirty = false;
   let savedSnapshot = "";
 
@@ -76,6 +78,7 @@ const { session } = authenticateRequest(Astro.request);
     errorEl.textContent = message;
     errorEl.classList.remove("hidden");
     errorEl.className = "astro-notice astro-notice-error mb-4";
+    errorEl.scrollIntoView({ block: "center" });
   }
   function clearError() {
     errorEl?.classList.add("hidden");
@@ -133,6 +136,7 @@ const { session } = authenticateRequest(Astro.request);
     }
     if (!fieldsContainer) return;
 
+    version = contactData.version || "";
     fieldsContainer.innerHTML = contactData.fields
       .map((f: any) => {
         const value = contactData.values[f.key];
@@ -167,10 +171,11 @@ const { session } = authenticateRequest(Astro.request);
       const res = await fetch("/api/admin/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify({ values }),
+        body: JSON.stringify({ values, expectedVersion: version }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
+      version = data.version || version;
       savedSnapshot = formSnapshot();
       isDirty = false;
       saveStatus.dataset.state = "saved";

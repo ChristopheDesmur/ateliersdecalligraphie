@@ -3,16 +3,11 @@ export const prerender = false;
 import type { APIRoute } from "astro";
 import { parseDocument } from "yaml";
 import { authenticateRequest, verifyCsrfToken } from "@/lib/admin/auth";
-import { loadTextFile, saveTextFile } from "@/lib/admin/store";
+import { assertSameVersion, computeVersion, loadTextFile, saveTextFile } from "@/lib/admin/store";
+import { describeSaveError } from "@/lib/admin/save-errors";
+import { CONTACT_FIELDS, applyContactUpdate } from "@/lib/admin/contact";
 
 const CONTACT_PATH = "src/data/contact.yaml";
-
-export const CONTACT_FIELDS = [
-  { key: "mobile", label: "Téléphone mobile" },
-  { key: "landline", label: "Téléphone fixe" },
-  { key: "email", label: "E-mail" },
-  { key: "coop_a_dom_agrement", label: "Numéro d'agrément Coop A Dom" },
-] as const;
 
 const NO_CACHE_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 
@@ -31,7 +26,7 @@ export const GET: APIRoute = async ({ request }) => {
     for (const field of CONTACT_FIELDS) {
       values[field.key] = doc.get(field.key);
     }
-    return new Response(JSON.stringify({ fields: CONTACT_FIELDS, values }), { status: 200, headers: NO_CACHE_HEADERS });
+    return new Response(JSON.stringify({ fields: CONTACT_FIELDS, values, version: computeVersion(yamlContent) }), { status: 200, headers: NO_CACHE_HEADERS });
   } catch (err: any) {
     return new Response(JSON.stringify({ error: err.message || "Erreur de lecture." }), { status: 500, headers: NO_CACHE_HEADERS });
   }
@@ -48,24 +43,14 @@ export const POST: APIRoute = async ({ request }) => {
 
   try {
     const body = await request.json();
-    const values = body?.values || {};
+    const current = await loadTextFile(CONTACT_PATH);
+    assertSameVersion(current, body?.expectedVersion);
+    const { yaml, commitMessage } = applyContactUpdate(body, current);
 
-    const yamlContent = await loadTextFile(CONTACT_PATH);
-    const doc = parseDocument(yamlContent);
-
-    for (const field of CONTACT_FIELDS) {
-      if (!(field.key in values)) continue;
-      const value = String(values[field.key] ?? "").trim();
-      if (!value) throw new Error(`Le champ "${field.label}" ne peut pas être vide.`);
-      if (field.key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-        throw new Error("L'adresse e-mail n'est pas valide.");
-      }
-      doc.set(field.key, value);
-    }
-
-    const result = await saveTextFile(CONTACT_PATH, doc.toString(), "Mise à jour des coordonnées de contact (admin)");
+    const result = await saveTextFile(CONTACT_PATH, yaml, commitMessage, body.expectedVersion);
     return new Response(JSON.stringify({ success: true, ...result }), { status: 200, headers: NO_CACHE_HEADERS });
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message || "Erreur lors de l'enregistrement." }), { status: 400, headers: NO_CACHE_HEADERS });
+    const { status, body } = describeSaveError(err);
+    return new Response(JSON.stringify(body), { status, headers: NO_CACHE_HEADERS });
   }
 };
