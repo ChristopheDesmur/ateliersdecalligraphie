@@ -240,6 +240,7 @@ const { session } = authenticateRequest(Astro.request);
     const fd = new FormData();
     fd.append("file", file);
     fd.append("nameHint", nameHint);
+    fd.append("usage", "artwork");
 
     try {
       const res = await fetch("/api/admin/upload-image", {

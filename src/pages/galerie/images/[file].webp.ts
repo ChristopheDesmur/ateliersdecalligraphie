@@ -2,6 +2,7 @@ import type { APIRoute, GetStaticPaths } from "astro";
 import sharp from "sharp";
 import { getAllArtworks } from "@/data/artworks";
 import { VARIANTS, needsVariant, type Variant } from "@/data/artwork-images";
+import { artworkWebp } from "@/lib/artwork-webp";
 
 export const prerender = true;
 
@@ -16,10 +17,9 @@ export const getStaticPaths: GetStaticPaths = () =>
   );
 
 export const GET: APIRoute = async ({ props }) => {
-  const { max, webp } = VARIANTS[props.variant as Variant];
-  const image = await sharp(`./public${props.src}`)
-    .resize({ width: max, height: max, fit: "inside", withoutEnlargement: true })
-    .webp(webp)
-    .toBuffer();
+  const { max } = VARIANTS[props.variant as Variant];
+  const image = await artworkWebp(
+    sharp(`./public${props.src}`).resize({ width: max, height: max, fit: "inside", withoutEnlargement: true })
+  );
   return new Response(new Uint8Array(image), { headers: { "Content-Type": "image/webp" } });
 };

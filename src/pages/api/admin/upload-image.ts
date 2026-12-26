@@ -4,10 +4,12 @@ import type { APIRoute } from "astro";
 import sharp from "sharp";
 import { authenticateRequest, verifyCsrfToken } from "@/lib/admin/auth";
 import { saveBinaryFile } from "@/lib/admin/store";
+import { artworkWebp } from "@/lib/artwork-webp";
 
 const NO_CACHE_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 Mo avant traitement
-const MAX_DIMENSION = 2400; // px, plus grand côté — jamais agrandi, seulement réduit
+const MAX_DIMENSION = 2400; // px, plus grand côté — jamais agrandi, seulement réduit (hors œuvres)
+const WEBP_MAX_DIMENSION = 16383; // px, limite du format WebP
 
 function unauthorized() {
   return new Response(JSON.stringify({ error: "Accès non autorisé." }), { status: 401, headers: NO_CACHE_HEADERS });
@@ -36,6 +38,8 @@ export const POST: APIRoute = async ({ request }) => {
     const formData = await request.formData();
     const file = formData.get("file");
     const nameHint = String(formData.get("nameHint") || "photo");
+    // Œuvre de la galerie : dimensions d’origine et encodage sans perte.
+    const isArtwork = formData.get("usage") === "artwork";
 
     if (!(file instanceof File)) throw new Error("Aucun fichier reçu.");
     if (!file.type.startsWith("image/")) throw new Error("Le fichier doit être une image.");
@@ -43,16 +47,23 @@ export const POST: APIRoute = async ({ request }) => {
 
     const inputBuffer = Buffer.from(await file.arrayBuffer());
 
-    const image = sharp(inputBuffer, { failOn: "none" }).rotate(); // rotate() applique l'orientation EXIF
+    // Une œuvre tronquée est refusée : la partie manquante serait publiée en gris.
+    const image = sharp(inputBuffer, { failOn: isArtwork ? "truncated" : "none" }).rotate(); // rotate() applique l'orientation EXIF
     const metadata = await image.metadata();
     if (!metadata.width || !metadata.height) throw new Error("Image illisible ou corrompue.");
 
+    if (isArtwork && Math.max(metadata.width, metadata.height) > WEBP_MAX_DIMENSION) {
+      throw new Error(`Image trop grande (${WEBP_MAX_DIMENSION} px maximum par côté).`);
+    }
+
     const resized =
-      metadata.width > MAX_DIMENSION || metadata.height > MAX_DIMENSION
+      !isArtwork && (metadata.width > MAX_DIMENSION || metadata.height > MAX_DIMENSION)
         ? image.resize({ width: MAX_DIMENSION, height: MAX_DIMENSION, fit: "inside", withoutEnlargement: true })
         : image;
 
-    const webpBuffer = await resized.webp({ quality: 82 }).toBuffer();
+    const webpBuffer = isArtwork
+      ? await artworkWebp(resized)
+      : await resized.webp({ quality: 82 }).toBuffer();
     const finalMeta = await sharp(webpBuffer).metadata();
 
     const slug = slugify(nameHint) || "photo";
