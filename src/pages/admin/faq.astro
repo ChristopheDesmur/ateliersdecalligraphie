@@ -239,6 +239,7 @@ const { session } = authenticateRequest(Astro.request);
 </style>
 
 <script>
+  import { readData, refreshList, sendChange } from "@/lib/admin/client";
   import { versionAfterOwnChange } from "@/lib/admin/form-version";
 
   let csrfToken = "";
@@ -590,16 +591,15 @@ const { session } = authenticateRequest(Astro.request);
 
     const sent = version;
     try {
-      const res = await fetch("/api/admin/faq", {
+      const { ok, data } = await sendChange("/api/admin/faq", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ action: "reorder", items: updates, expectedVersion: sent }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error);
       const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
       formVersion = versionAfterOwnChange(formVersion, sent, data.version, updates.some((u) => u.id === editing));
-      await load();
+      await refreshList(load, statusEl, "Ordre enregistré et site republié.");
     } catch (err: any) {
       showStatus(err.message, "error");
     }
@@ -653,35 +653,25 @@ const { session } = authenticateRequest(Astro.request);
     if (!confirm(`Supprimer définitivement la question :\n« ${f.question} » ?`)) return;
     const sent = version;
     try {
-      const res = await fetch("/api/admin/faq", {
+      const { ok, data } = await sendChange("/api/admin/faq", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ action: "delete", id, expectedVersion: sent }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error);
       const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
       formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === id);
-      showStatus("Question supprimée et site republié.", "success");
-      await load();
+      const done = "Question supprimée et site republié.";
+      showStatus(done, "success");
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     }
   }
 
   async function load() {
-    const [faqRes, authRes] = await Promise.all([
-      fetch("/api/admin/faq"),
-      fetch("/api/admin/auth"),
-    ]);
-    const data = await faqRes.json();
-    const authData = await authRes.json();
+    const [data, authData] = await Promise.all([readData("/api/admin/faq"), readData("/api/admin/auth")]);
     csrfToken = authData.csrfToken || "";
-
-    if (!faqRes.ok) {
-      if (listEl) listEl.innerHTML = `<div class="astro-panel p-4 text-xs text-rose-500">${data.error}</div>`;
-      return;
-    }
 
     faqs = data.faqs || {};
     version = data.version || "";
@@ -736,16 +726,16 @@ const { session } = authenticateRequest(Astro.request);
     };
 
     try {
-      const res = await fetch("/api/admin/faq", {
+      const { ok, data } = await sendChange("/api/admin/faq", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ ...(originalId ? { action: "update", originalId, faq } : { action: "create", faq }), expectedVersion: formVersion }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      showStatus("Question enregistrée et site republié.", "success");
+      if (!ok) throw new Error(data.error);
+      const done = "Question enregistrée et site republié.";
+      showStatus(done, "success");
       closeForm();
-      await load();
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     } finally {
@@ -754,5 +744,5 @@ const { session } = authenticateRequest(Astro.request);
     }
   });
 
-  load();
+  refreshList(load, statusEl, "", listEl);
 </script>

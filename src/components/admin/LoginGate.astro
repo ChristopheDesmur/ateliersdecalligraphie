@@ -69,9 +69,11 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password: passwordInput.value }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.error || "Mot de passe incorrect.");
+      }).catch(() => null);
+      const data = await res?.json().catch(() => null);
+      if (!res?.ok || !data?.success) {
+        throw new Error(typeof data?.error === "string" ? data.error : "Connexion impossible : le serveur n’a pas répondu correctement. Réessayez dans quelques minutes.");
+      }
       window.location.reload();
     } catch (err: any) {
       if (loginError) {

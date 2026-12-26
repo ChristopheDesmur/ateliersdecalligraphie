@@ -31,7 +31,7 @@ const { applyProductAction } = await import("../src/lib/admin/products.ts");
 const { createPageFile, deletePageFile, loadLivePages, savePageFile } = await import("../src/lib/pages/store.ts");
 const { deletePages } = await import("../src/lib/pages/bulk-delete.ts");
 const { listProductPriceRefs } = await import("../src/data/product-prices.ts");
-const { openEditor, openRoutes, openScreen } = await import("./aide-ecran.mjs");
+const { openEditor, openPagesList, openRoutes, openScreen, openSettings } = await import("./aide-ecran.mjs");
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const PRICES = "src/data/prices.yaml";
@@ -118,7 +118,8 @@ function fakeGitHub(files) {
 const saved = {};
 let gh;
 beforeEach(() => {
-  Object.assign(saved, { cwd: process.cwd(), fetch: globalThis.fetch, token: process.env.GITHUB_TOKEN });
+  Object.assign(saved, { cwd: process.cwd(), fetch: globalThis.fetch, token: process.env.GITHUB_TOKEN, vercel: process.env.VERCEL });
+  delete process.env.VERCEL; // défini pendant la construction sur Vercel : les tests choisissent eux-mêmes
   saved.tmp = fs.mkdtempSync(path.join(os.tmpdir(), "admin-"));
   process.chdir(saved.tmp); // jamais dans le dépôt, même si un test se trompe
   process.env.GITHUB_TOKEN = "factice";
@@ -129,6 +130,8 @@ afterEach(() => {
   globalThis.fetch = saved.fetch;
   if (saved.token === undefined) delete process.env.GITHUB_TOKEN;
   else process.env.GITHUB_TOKEN = saved.token;
+  if (saved.vercel === undefined) delete process.env.VERCEL;
+  else process.env.VERCEL = saved.vercel;
   process.chdir(saved.cwd);
   fs.rmSync(saved.tmp, { recursive: true, force: true });
 });
@@ -579,9 +582,9 @@ test("pages : un changement d’un seul champ, quel qu’il soit, empêche la su
     const newer = pageText({ [field]: value });
     assert.notEqual(newer, pageText(), field);
     gh.push({ [PAGE]: newer });
-    const { deleted, skipped } = await deletePages(rows, removePage);
+    const { deleted, kept } = await deletePages(rows, removePage);
     assert.deepEqual(deleted, [], field);
-    assert.match(skipped[0], /« page-test\.md » \(page-test\), non supprimée : Ce contenu a été modifié/, field);
+    assert.match(kept[0], /« page-test\.md » \(page-test\), non supprimée : Ce contenu a été modifié/, field);
     assert.equal(gh.files()[PAGE], newer, field);
   }
 });
@@ -605,10 +608,10 @@ test("pages : la liste vient de GitHub, pas du dernier déploiement", async () =
     const offline = await loadLivePages(BLOG, deployed);
     assert.match(offline.errors[0], /date du dernier déploiement/);
     globalThis.fetch = gh.fetch;
-    const { deleted, skipped } = await deletePages(rowsOf(offline), removePage);
+    const { deleted, kept } = await deletePages(rowsOf(offline), removePage);
     assert.deepEqual(deleted.map((p) => p.file), [a]);
-    assert.equal(skipped.length, 2);
-    assert.match(skipped[1], /« c\.md ».*a été supprimé depuis/);
+    assert.equal(kept.length, 2);
+    assert.match(kept[1], /« c\.md ».*a été supprimé depuis/);
   } finally {
     delete process.env.VERCEL;
   }
@@ -623,17 +626,18 @@ test("pages : suppression groupée mêlant pages intactes, modifiées, supprimé
   gh.push({ [`${BLOG}/b.md`]: newer });
   await deletePageFile(`${BLOG}/c.md`, computeVersion(files[`${BLOG}/c.md`]), "test");
   const during = pageText({ title: "d", publishDate: "2024-01-01" });
-  const { deleted, skipped } = await deletePages(rows, async (row) => {
+  const { deleted, kept, unsure } = await deletePages(rows, async (row) => {
     if (row.slug === "e") throw new TypeError("Failed to fetch");
     // d : modifiée pendant la publication de sa propre suppression.
     gh.hook = (method) => { if (row.slug === "d" && method === "PATCH" && gh.files()[row.file] === files[row.file]) gh.push({ [row.file]: during }); };
     return removePage(row);
   });
   assert.deepEqual(deleted.map((p) => p.slug), ["a", "f"]);
-  assert.match(skipped[0], /« b\.md ».*modifié depuis/);
-  assert.match(skipped[1], /« c\.md ».*supprimé depuis/);
-  assert.match(skipped[2], /« d\.md ».*modifié depuis/);
-  assert.match(skipped[3], /« e\.md ».*pas de réponse du serveur/);
+  assert.match(kept[0], /« b\.md ».*modifié depuis/);
+  assert.match(kept[1], /« c\.md ».*supprimé depuis/);
+  assert.match(kept[2], /« d\.md ».*modifié depuis/);
+  assert.equal(kept.length, 3);
+  assert.match(unsure[0], /« e\.md ».*on ne sait pas si elle a été supprimée/);
   assert.deepEqual(gh.files(), { [`${BLOG}/b.md`]: newer, [`${BLOG}/d.md`]: during, [`${BLOG}/e.md`]: files[`${BLOG}/e.md`] });
 
   for (const [method, status] of [["PATCH", 403], ["POST", 500], ["PATCH", 500]]) {
@@ -642,7 +646,7 @@ test("pages : suppression groupée mêlant pages intactes, modifiées, supprimé
     gh.hook = (m) => (m === method ? Response.json({ message: "panne" }, { status }) : undefined);
     const failed = await deletePages(rows, removePage);
     assert.deepEqual(failed.deleted, []);
-    assert.equal(failed.skipped.length, 6);
+    assert.equal(failed[method === "PATCH" && status === 500 ? "unsure" : "kept"].length, 6);
     assert.deepEqual(gh.files(), files);
   }
 });
@@ -775,6 +779,451 @@ test("routes des pages : accès, version obligatoire, création et suppression",
   assert.equal(gh.files()[file], undefined);
 });
 
+// --- Messages : dire ce qui a été enregistré, ce qui ne l’a pas été, et ce que l’on ignore.
+
+const TECHNICAL = /Unexpected token|not valid JSON|Failed to fetch|fetch failed|object Object|undefined|GitHub API|\/repos\/|\/contents\/|Bad credentials/;
+const page504 = () => new Response("<!DOCTYPE html><html>504</html>", { status: 504, headers: { "Content-Type": "text/html" } });
+const LOST = {
+  "réseau coupé": () => { throw new TypeError("Failed to fetch"); },
+  "page HTML": page504,
+  "page HTML en 200": () => new Response("<html></html>"),
+  "erreur JSON de l’hébergeur": () => Response.json({ error: { code: "504", message: "FUNCTION_INVOCATION_TIMEOUT" } }, { status: 504 }),
+};
+
+for (const s of SCREENS) {
+  for (const [what, fail] of Object.entries({ ...LOST, "erreur du serveur": () => Response.json({ error: "GitHub est en panne." }, { status: 500 }) })) {
+    test(`écran ${s.name} : enregistré ou supprimé, mais liste non relue (${what}) : le succès reste affiché`, async () => {
+      for (const action of ["submit", "remove"]) {
+        gh = fakeGitHub({ ...original });
+        globalThis.fetch = gh.fetch;
+        let broken = false;
+        const screen = await openScreen(s.name, (method, name, body) => (method === "GET" && broken ? (async () => fail())() : serve(method, name, body)));
+        const rows = clone(s.rows(yaml.load(gh.files()[s.file])));
+        s.open(screen, rows[s.edited]);
+        screen.field(s.field).value = "saisie en cours";
+        broken = true;
+        await (action === "submit" ? screen.submit() : s.remove(screen, rows[s.removed]));
+        const where = `${action} : ${screen.status()}`;
+        assert.equal(gh.publications, 1, where);
+        assert.match(screen.status(), /(enregistré|supprimé)e? et site republié.*ne (le|la) refaites pas.*liste n’a pas pu être/, where);
+        assert.doesNotMatch(screen.status(), TECHNICAL, where);
+        // Le bouton relit seulement la liste : rien n’est renvoyé, et la saisie en cours reste.
+        await screen.reloadButton().listeners.click();
+        assert.match(screen.status(), /ne (le|la) refaites pas/, "toujours en panne");
+        broken = false;
+        await screen.reloadButton().listeners.click();
+        assert.match(screen.status(), /^[^.]*et site republié\.$/);
+        assert.equal(gh.publications, 1);
+        if (action === "submit") continue;
+        assert.equal(screen.field(s.field).value, "saisie en cours");
+        await screen.submit();
+        assert.equal(gh.publications, 2, screen.status());
+      }
+    });
+  }
+
+  test(`écran ${s.name} : une réponse illisible n’est annoncée ni comme un succès, ni comme un échec`, async () => {
+    for (const [what, fail] of Object.entries(LOST)) {
+      for (const published of [true, false]) {
+        gh = fakeGitHub({ ...original });
+        globalThis.fetch = gh.fetch;
+        const screen = await openScreen(s.name, async (method, name, body) => {
+          if (method === "GET") return serve(method, name, body);
+          if (published) await serve(method, name, body);
+          return fail();
+        });
+        const rows = clone(s.rows(yaml.load(gh.files()[s.file])));
+        s.open(screen, rows[s.edited]);
+        screen.field(s.field).value = "saisie en cours";
+        for (const action of [() => screen.submit(), () => s.remove(screen, rows[s.removed])]) {
+          await action();
+          assert.match(screen.status(), /On ne sait pas si l’opération a abouti.*rechargez la page/, what);
+          assert.doesNotMatch(screen.status(), TECHNICAL, what);
+          assert.doesNotMatch(screen.status(), /Rien n’a été|republié/, what);
+          assert.ok(screen.isOpen(), "le formulaire reste ouvert");
+          assert.equal(screen.field(s.field).value, "saisie en cours");
+        }
+        assert.equal(gh.publications, published ? 1 : 0, "renvoyer la même saisie ne publie pas deux fois");
+      }
+    }
+  });
+
+  test(`écran ${s.name} : une demande refusée avant d’arriver est annoncée comme non enregistrée`, async () => {
+    const screen = await openScreen(s.name, (method, name, body) => (method === "GET" ? serve(method, name, body) : new Response("<html>", { status: 403 })));
+    s.open(screen, clone(s.rows(yaml.load(gh.files()[s.file])))[s.edited]);
+    await screen.submit();
+    assert.match(screen.status(), /Rien n’a été enregistré/);
+    assert.ok(screen.isOpen());
+  });
+
+  test(`écran ${s.name} : une première lecture impossible propose de recharger`, async () => {
+    let broken = true;
+    const screen = await openScreen(s.name, (method, name, body) => (broken ? page504() : serve(method, name, body))).catch((err) => assert.fail(`erreur non traitée : ${err.message}`));
+    assert.match(screen.status(), /liste n’a pas pu être chargée/);
+    assert.doesNotMatch(screen.status(), TECHNICAL);
+    broken = false;
+    await screen.reloadButton().listeners.click();
+    assert.equal(screen.status(), "");
+  });
+}
+
+test("écran faq : un déplacement enregistré n’est pas annoncé en échec si la liste n’est pas relue", async () => {
+  let broken = false;
+  const screen = await openScreen("faq", (method, name, body) => (method === "GET" && broken ? page504() : serve(method, name, body)));
+  const list = Object.values(Object.groupBy(Object.entries(data[FAQ]), ([, f]) => f.category)).find((l) => l.length >= 2).toSorted((a, b) => a[1].order - b[1].order);
+  broken = true;
+  await screen.moveItem(list[1][0], -1);
+  assert.equal(gh.publications, 1);
+  assert.match(screen.status(), /^Ordre enregistré.*ne le refaites pas/);
+});
+
+test("jeton GitHub sans accès : le message parle de l’accès, jamais d’une suppression, et rien n’est perdu", async (t) => {
+  process.env.VERCEL = "1"; // comme en ligne : aucun repli sur le disque
+  const logged = [];
+  t.mock.method(console, "error", (...args) => logged.push(args.join(" ")));
+  t.after(() => { delete process.env.VERCEL; });
+  const denied = {
+    "expiré": () => Response.json({ message: "Bad credentials" }, { status: 401 }),
+    "sans droit": () => Response.json({ message: "Resource not accessible by personal access token" }, { status: 403 }),
+    "dépôt invisible": () => Response.json({ message: "Not Found" }, { status: 404 }),
+  };
+  for (const [what, answer] of Object.entries(denied)) {
+    for (const when of ["dès la lecture", "à la publication"]) {
+      const where = `${what}, ${when}`;
+      const blocked = (method, route) => (when === "dès la lecture" ? true : method === "PATCH" || route === "/git/trees");
+      const check = (message) => {
+        assert.match(message, /accès/, where);
+        assert.match(message, /GITHUB_TOKEN/, where);
+        assert.match(message, /Rien n’a été publié/, where);
+        assert.doesNotMatch(message, /supprimé|n’existe/, where);
+        assert.doesNotMatch(message, TECHNICAL, where);
+      };
+      gh = fakeGitHub({ ...original });
+      globalThis.fetch = gh.fetch;
+      const screen = await openScreen("venues", serve);
+      screen.openForm(...clone(Object.entries(data[VENUES])[0]));
+      screen.field("name").value = "saisie en cours";
+      gh.hook = (method, route) => (blocked(method, route) ? answer() : undefined);
+      await screen.submit();
+      check(screen.status());
+      assert.ok(screen.isOpen(), where);
+      assert.equal(screen.field("name").value, "saisie en cours");
+      assert.equal(gh.publications, 0);
+
+      const session = await editPage();
+      gh.hook = (method, route) => (blocked(method, route) ? answer() : undefined);
+      await session.editor.handleSave();
+      if (when === "à la publication") check(session.editor.message());
+      assertRefused(session, HIDDEN("actuel"), /accès/);
+      assert.doesNotMatch(session.editor.message(), /supprimé/);
+    }
+  }
+  assert.ok(logged.some((line) => /401.*\/contents\/.*Bad credentials/.test(line)), "le détail technique reste dans les journaux");
+  assert.ok(logged.some((line) => /404.*\/git\/ref/.test(line)));
+
+  // À l’inverse, un fichier vraiment absent d’un dépôt accessible est bien dit introuvable.
+  gh = fakeGitHub({});
+  globalThis.fetch = gh.fetch;
+  await assert.rejects(loadTextFile(VENUES), (err) => err.status === 404 && !/accès/.test(err.message));
+  // Une limite de débit n’est pas un problème de jeton.
+  gh.hook = () => Response.json({ message: "You have exceeded a secondary rate limit" }, { status: 403 });
+  await assert.rejects(loadTextFile(VENUES), (err) => /quelques minutes/.test(err.message) && !/GITHUB_TOKEN/.test(err.message));
+});
+
+test("GitHub qui répond autre chose que du JSON n’est jamais cité tel quel", async (t) => {
+  t.mock.method(console, "error", () => {});
+  process.env.VERCEL = "1";
+  t.after(() => { delete process.env.VERCEL; });
+  for (const at of ["GET", "POST", "PATCH"]) {
+    for (const status of [200, 502]) {
+      gh = fakeGitHub({ ...original });
+      globalThis.fetch = gh.fetch;
+      const expectedVersion = await open(VENUES);
+      gh.hook = (method) => (method === at ? new Response("<html>", { status }) : undefined);
+      const { status: answer, body } = await submit(VENUES, { ...EDITS[VENUES][0], expectedVersion }).then(() => assert.fail(), describeSaveError);
+      assert.equal(answer, 502);
+      assert.doesNotMatch(body.error, TECHNICAL);
+      assert.match(body.error, at === "PATCH" ? /n’a pas confirmé/ : /Rien n’a été publié/);
+      assert.equal(body.uncertain, at === "PATCH" ? true : undefined);
+    }
+  }
+});
+
+// --- Suppression groupée : vrai script de la liste, vraies routes, faux GitHub.
+
+const openBulk = async (intercept) => {
+  const files = Object.fromEntries(["a", "b", "c", "d"].map((n) => [`${BLOG}/${n}.md`, pageText({ title: n.toUpperCase() })]));
+  gh = fakeGitHub({ ...files });
+  globalThis.fetch = gh.fetch;
+  const rows = Object.entries(files).map(([file, text]) => ({ collection: "blog", slug: path.basename(file, ".md"), file, title: path.basename(file, ".md").toUpperCase(), url: "/x", category: "C", publishDate: "", version: computeVersion(text) }));
+  const panel = await openPagesList(await openRoutes(), rows, intercept);
+  return { panel, left: () => Object.keys(gh.files()).map((f) => path.basename(f, ".md")).join("") };
+};
+
+test("suppression groupée : annuler avant de confirmer ne supprime rien", async () => {
+  const { panel, left } = await openBulk();
+  panel.cancel();
+  assert.equal(panel.isOpen(), false);
+  assert.deepEqual([panel.sent, left()], [[], "abcd"]);
+});
+
+test("suppression groupée : annuler pendant une suppression n’en lance plus aucune, et dit ce qui est fait", async () => {
+  for (const how of ["cancel", "cancel deux fois"]) {
+    let panel;
+    const session = await openBulk(async (next, body) => {
+      if (body?.slug === "b") {
+        panel.cancel(); // la demande pour « b » est déjà partie
+        if (how !== "cancel") panel.cancel();
+        assert.ok(panel.isOpen(), "la fenêtre reste ouverte tant qu’une suppression est en cours");
+        assert.match(panel.progress(), /Arrêt demandé.*déjà envoyée/);
+      }
+      return next();
+    });
+    panel = session.panel;
+    await panel.confirm();
+    assert.deepEqual(panel.sent, ["a", "b"], "c et d ne sont jamais envoyées");
+    assert.equal(session.left(), "cd");
+    assert.equal(panel.isOpen(), false);
+    assert.match(panel.report(), /arrêtée.*2 page\(s\) supprimée\(s\).*2 page\(s\) non traitée\(s\)/);
+    assert.match(panel.report(), /« A » \(a\) : supprimée.*« B » \(b\) : supprimée.*« C » \(c\) : conservée.*« D » \(d\) : conservée/s);
+    assert.match(panel.report(), /ne sont pas annulées/);
+    assert.deepEqual([...panel.selected], ["blog:c", "blog:d"]);
+  }
+});
+
+test("suppression groupée : annuler entre deux suppressions, ou pendant la dernière", async () => {
+  let panel;
+  let session = await openBulk(async (next, body) => {
+    const res = await next();
+    if (body?.slug === "a") panel.cancel(); // « a » est faite, « b » pas encore partie
+    return res;
+  });
+  panel = session.panel;
+  await panel.confirm();
+  assert.deepEqual([panel.sent, session.left()], [["a"], "bcd"]);
+
+  session = await openBulk((next, body) => { if (body?.slug === "d") panel.cancel(); return next(); });
+  panel = session.panel;
+  await panel.confirm();
+  assert.equal(session.left(), "");
+  assert.match(panel.report(), /4 page\(s\) supprimée\(s\)/);
+  assert.doesNotMatch(panel.report(), /non traitée|conservée/);
+});
+
+test("suppression groupée : annuler pendant une demande dont la réponse se perd reste honnête", async () => {
+  let panel;
+  const session = await openBulk(async (next, body) => {
+    if (body?.slug !== "b") return next();
+    panel.cancel();
+    await next(); // supprimée, mais la réponse n’arrive pas
+    return page504();
+  });
+  panel = session.panel;
+  await panel.confirm();
+  assert.equal(session.left(), "cd");
+  assert.match(panel.report(), /1 page\(s\) supprimée\(s\).*1 page\(s\) à vérifier.*2 page\(s\) non traitée\(s\)/);
+  assert.match(panel.report(), /« B » \(b\) : on ne sait pas si elle a été supprimée/);
+  assert.doesNotMatch(panel.report(), TECHNICAL);
+});
+
+test("suppression groupée : ni double envoi, ni fermeture par erreur pendant la suppression", async () => {
+  let panel;
+  const session = await openBulk((next, body) => {
+    if (body?.slug === "a") {
+      panel.type("SUPPRIMER"); // réactivait le bouton
+      panel.confirm();
+      panel.clickOutside();
+      assert.ok(panel.isOpen());
+      assert.equal(panel.get("bulk-delete-confirm").disabled, true);
+    }
+    return next();
+  });
+  panel = session.panel;
+  await panel.confirm();
+  assert.deepEqual(panel.sent, ["a", "b", "c", "d"]);
+  assert.equal(session.left(), "");
+  assert.equal(panel.report(), "", "tout est supprimé : rien à signaler");
+});
+
+test("suppression groupée : une suppression que GitHub n’a pas confirmée n’est pas dite « non supprimée »", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const { panel } = await openBulk();
+  gh.hook = (method) => (method === "PATCH" && gh.publications === 1 ? Response.json({ message: "panne" }, { status: 500 }) : undefined);
+  await panel.confirm();
+  assert.match(panel.report(), /1 page\(s\) supprimée\(s\).*3 page\(s\) à vérifier/);
+  assert.doesNotMatch(panel.report(), /non supprimée/);
+});
+
+// --- Saisie pendant un enregistrement : seule la version envoyée est enregistrée.
+
+const SETTINGS = [
+  { name: "contact", file: CONTACT, field: "mobile", values: ["01 01 01 01 01", "02 02 02 02 02"], saved: () => yaml.load(gh.files()[CONTACT]).mobile },
+  { name: "prices", file: PRICES, field: "interventions.ht_heure_standard", values: ["71", "72"], saved: () => String(yaml.load(gh.files()[PRICES]).interventions.ht_heure_standard) },
+  { name: "hero", file: HERO, field: "title", values: ["Un", "Deux"], saved: () => yaml.load(gh.files()[HERO]).title },
+];
+/** Les trois routes de réglages, sans leur authentification. `during` s’exécute quand la demande est partie. */
+const serveSettings = (s, during = () => {}) => async (method, name, body) => {
+  if (name === "auth") return Response.json({ csrfToken: "factice" });
+  if (method === "GET") return settingsReply(s, await loadTextFile(s.file));
+  const early = await during(body);
+  if (early) return early;
+  try {
+    return Response.json({ success: true, ...(await submit(s.file, body)) });
+  } catch (err) {
+    const { status, body: answer } = describeSaveError(err);
+    return Response.json(answer, { status });
+  }
+};
+const settingsReply = (s, text) => {
+  const content = yaml.load(text);
+  const version = computeVersion(text);
+  if (s.name === "hero") return Response.json({ hero: content, version });
+  if (s.name === "contact") return Response.json({ fields: Object.keys(content).filter((k) => typeof content[k] !== "object").map((key) => ({ key, label: key })), values: content, version });
+  return Response.json({ fields: [{ path: ["interventions", "ht_heure_standard"], label: "Standard", group: "Cours collectifs" }], values: { "interventions.ht_heure_standard": content.interventions.ht_heure_standard }, version });
+};
+
+for (const s of SETTINGS) {
+  const [first, second] = s.values;
+
+  test(`écran ${s.name} : ce qui est saisi pendant l’enregistrement reste « non enregistré », puis s’enregistre`, async () => {
+    let screen;
+    let sends = 0;
+    screen = await openSettings(s.name, serveSettings(s, async () => {
+      if (++sends > 1) return;
+      assert.equal(screen.canSave(), false);
+      screen.type(s.field, second);
+      assert.equal(screen.canSave(), false, "pas de second envoi tant que le premier est en cours");
+      assert.equal(screen.canCancel(), false, "« Annuler » ne laisse pas croire que l’envoi s’arrête");
+      assert.match(screen.saveStatus(), /Enregistrement…/);
+      assert.ok(screen.warnsBeforeLeaving());
+      await screen.submit(); // touche Entrée
+    }));
+    const before = screen.values()[s.field];
+    assert.equal(screen.warnsBeforeLeaving(), false);
+    screen.type(s.field, first);
+    assert.match(screen.saveStatus(), /non enregistrées/);
+    await screen.submit();
+    assert.equal(sends, 1);
+    assert.equal(s.saved(), first, "seule la version envoyée est enregistrée");
+    assert.equal(screen.values()[s.field], second, "la saisie reste");
+    assert.match(screen.saveStatus(), /Enregistré.*pas encore enregistrées/);
+    assert.ok(screen.canSave());
+    assert.ok(screen.warnsBeforeLeaving());
+
+    await screen.submit();
+    assert.equal(s.saved(), second, screen.message());
+    assert.match(screen.saveStatus(), /^Enregistré ✓$/);
+    assert.equal(screen.canSave(), false);
+    assert.equal(screen.warnsBeforeLeaving(), false);
+
+    // Juste après : une nouvelle saisie est signalée, et « Annuler » revient à la dernière version enregistrée.
+    screen.type(s.field, first);
+    assert.match(screen.saveStatus(), /non enregistrées/);
+    screen.cancel();
+    assert.equal(screen.values()[s.field], second);
+    assert.notEqual(before, second);
+  });
+
+  test(`écran ${s.name} : revenir à l’ancienne valeur pendant l’enregistrement n’est pas « à jour »`, async () => {
+    let screen;
+    let old;
+    screen = await openSettings(s.name, serveSettings(s, () => {
+      screen.type(s.field, old);
+      assert.match(screen.saveStatus(), /Enregistrement…/);
+      assert.ok(screen.warnsBeforeLeaving());
+    }));
+    old = screen.values()[s.field];
+    screen.type(s.field, first);
+    await screen.submit();
+    assert.equal(s.saved(), first);
+    assert.match(screen.saveStatus(), /Enregistré.*pas encore enregistrées/);
+    assert.ok(screen.canSave());
+  });
+
+  test(`écran ${s.name} : un échec ou une réponse illisible garde la saisie, et le changement d’un autre est refusé`, async () => {
+    for (const [what, answer] of Object.entries({ ...LOST, "refus": () => Response.json({ error: "Rien n’a été publié. Refus." }, { status: 502 }) })) {
+      let screen;
+      screen = await openSettings(s.name, serveSettings(s, async () => { screen.type(s.field, second); return answer(); }));
+      screen.type(s.field, first);
+      await screen.submit();
+      assert.equal(screen.values()[s.field], second, what);
+      assert.match(screen.message(), what === "refus" ? /Rien n’a été publié/ : /On ne sait pas si/, what);
+      assert.doesNotMatch(screen.message(), TECHNICAL, what);
+      assert.doesNotMatch(screen.saveStatus(), /Enregistré ✓|…/, what);
+      assert.ok(screen.canSave(), what);
+    }
+    const screen = await openSettings(s.name, serveSettings(s));
+    screen.type(s.field, first);
+    const newer = `${gh.files()[s.file]}\n# autre administrateur\n`;
+    gh.push({ [s.file]: newer });
+    for (let i = 0; i < 2; i++) await screen.submit();
+    assert.equal(gh.files()[s.file], newer);
+    assert.match(screen.message(), /Rien n’a été enregistré/);
+    assert.equal(screen.values()[s.field], first);
+  });
+
+  test(`écran ${s.name} : une première lecture impossible est dite clairement`, async () => {
+    const screen = await openSettings(s.name, () => page504()).catch((err) => assert.fail(`erreur non traitée : ${err.message}`));
+    assert.equal(screen.canSave() && screen.warnsBeforeLeaving(), false);
+  });
+}
+
+test("écran prices : refuser la confirmation d’un gros écart rend la main sans rien publier, l’accepter enregistre", async () => {
+  const s = SETTINGS[1];
+  const change = { previousTtc: 90, nextTtc: 45, previousNet: 45, nextNet: 23 };
+  let screen;
+  screen = await openSettings("prices", serveSettings(s, (body) => {
+    if (body.confirmedPriceChange) return;
+    setTimeout(() => screen.dialog().close(answer));
+    return Response.json({ error: "à confirmer", priceChange: change }, { status: 409 });
+  }));
+  let answer = "";
+  screen.type(s.field, "71");
+  await screen.submit();
+  assert.equal(gh.publications, 0);
+  assert.ok(screen.canSave());
+  assert.match(screen.saveStatus(), /^Modifications non enregistrées$/);
+  answer = "confirm";
+  await screen.submit();
+  assert.equal(gh.publications, 1, screen.message());
+  assert.equal(screen.saveStatus(), "Enregistré ✓");
+});
+
+test("éditeur de pages : saisie pendant l’enregistrement gardée comme non enregistrée ; annuler revient à la version enregistrée", async () => {
+  const { editor } = await editPage();
+  const get = globalThis.fetch;
+  globalThis.fetch = (url, init) => {
+    if (init?.method === "POST" && url === "/api/admin/pages/file") editor.field("body").value = "Tapé pendant.\n";
+    return get(url, init);
+  };
+  await editor.handleSave();
+  globalThis.fetch = get;
+  assert.match(gh.files()[PAGE], /Texte saisi\./);
+  assert.equal(editor.field("body").value, "Tapé pendant.\n");
+  assert.ok(editor.canSave(), "la suite reste à enregistrer");
+  editor.reset();
+  assert.match(editor.field("body").value, /Texte saisi\./, "annuler revient à ce qui vient d’être enregistré");
+  assert.equal(editor.canSave(), false);
+  editor.field("body").value = "Suite.\n";
+  await editor.handleSave();
+  assert.match(gh.files()[PAGE], /reglage_cache: "actuel"[\s\S]*Suite\./);
+});
+
+test("éditeur de pages : une réponse illisible n’est annoncée ni comme un succès, ni comme un échec", async () => {
+  for (const [what, fail] of Object.entries(LOST)) {
+    const { editor, typed } = await editPage();
+    const get = globalThis.fetch;
+    globalThis.fetch = async (url, init) => (init?.method === "POST" && url === "/api/admin/pages/file" ? (await get(url, init), fail()) : get(url, init));
+    for (let i = 0; i < 2; i++) await editor.handleSave();
+    assert.equal(gh.publications, 1, "renvoyer la même saisie ne publie pas deux fois");
+    globalThis.fetch = get;
+    assert.match(editor.message(), /On ne sait pas si l’opération a abouti/, what);
+    assert.doesNotMatch(editor.message(), TECHNICAL, what);
+    assert.deepEqual(editor.currentState(), typed);
+    assert.ok(editor.canSave());
+  }
+});
+
 // --- Code des routes et des écrans : lu, faute de pouvoir les exécuter sans session.
 
 const read = (file) => fs.readFileSync(path.join(SRC, file), "utf8");
@@ -811,7 +1260,7 @@ for (const route of ROUTES) {
 
   test(`écran ${route} : chaque envoi porte la version ouverte, et un refus garde la saisie`, () => {
     const code = read(`pages/admin/${route}.astro`);
-    const sends = [...code.matchAll(new RegExp(`fetch\\("/api/admin/${route}", \\{[\\s\\S]*?\\n      \\}\\)|fetch\\("/api/admin/${route}", \\{[\\s\\S]*?\\n    \\}\\)`, "g"))].map((m) => m[0]);
+    const sends = [...code.matchAll(new RegExp(`sendChange\\("/api/admin/${route}", \\{[\\s\\S]*?\\n      \\}\\)|sendChange\\("/api/admin/${route}", \\{[\\s\\S]*?\\n    \\}\\)`, "g"))].map((m) => m[0]);
     assert.ok(sends.length > 0);
     for (const send of sends) assert.match(send, /expectedVersion: (version|formVersion|sent)\b/);
     assert.match(code, /version = \w+\.version \|\| ""/);
@@ -827,7 +1276,7 @@ for (const route of ROUTES) {
     assert.match(code, /scrollIntoView\(\{ block: "center" \}\)/);
     const refusals = [...code.matchAll(/catch \(err: any\) \{([\s\S]*?)\n    \}/g)].map((m) => m[1]);
     assert.ok(refusals.some((c) => /show(Status|Error)\(err\.message/.test(c)));
-    for (const c of refusals) assert.doesNotMatch(c, /closeForm|load\(|loadFields|\.reset\(|restoreSaved|location\.reload/);
+    for (const c of refusals) assert.doesNotMatch(c, /closeForm|load\(|refreshList|loadFields|\.reset\(|restoreSaved|location\.reload/);
   });
 }
 

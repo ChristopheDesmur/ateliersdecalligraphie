@@ -136,7 +136,8 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
 <script id="initial-pages-errors" type="application/json" set:html={JSON.stringify(initialErrors)}></script>
 
 <script>
-  import { deletePages } from '@/lib/pages/bulk-delete';
+  import { readData, sendChange } from '@/lib/admin/client';
+  import { deletePages, pageName } from '@/lib/pages/bulk-delete';
 
   interface PageRow {
     collection: string;
@@ -471,9 +472,7 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
     refreshIcon.textContent = '…';
     refreshLabel.textContent = 'Actualisation…';
     try {
-      const res = await fetch('/api/admin/pages', { cache: 'no-store' });
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error || "Erreur lors de l'actualisation.");
+      const data = await readData('/api/admin/pages', { cache: 'no-store' });
       pages = data.pages || [];
       for (const key of [...selected]) if (!pages.some((p) => rowKey(p) === key)) selected.delete(key);
       showErrors(data.errors || []);
@@ -516,23 +515,38 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
     }
   });
 
-  bulkDeleteCancel?.addEventListener('click', () => bulkDeleteModal?.classList.add('hidden'));
+  let deleting = false;
+  let stopRequested = false;
+
+  // Pendant la suppression, « Annuler » arrête les envois suivants ; la fenêtre ne se
+  // ferme qu’une fois connu le sort de la suppression déjà envoyée.
+  bulkDeleteCancel?.addEventListener('click', () => {
+    if (!deleting) {
+      bulkDeleteModal?.classList.add('hidden');
+      return;
+    }
+    stopRequested = true;
+    (bulkDeleteCancel as HTMLButtonElement).disabled = true;
+    if (bulkDeleteProgress) bulkDeleteProgress.textContent = 'Arrêt demandé : la suppression déjà envoyée se termine, aucune autre ne sera lancée.';
+  });
   bulkDeleteModal?.addEventListener('click', (e) => {
-    if (e.target === bulkDeleteModal) bulkDeleteModal.classList.add('hidden');
+    if (e.target === bulkDeleteModal && !deleting) bulkDeleteModal.classList.add('hidden');
   });
   bulkDeleteInput?.addEventListener('input', () => {
-    if (bulkDeleteConfirm) bulkDeleteConfirm.disabled = bulkDeleteInput.value.trim() !== 'SUPPRIMER';
+    if (bulkDeleteConfirm) bulkDeleteConfirm.disabled = deleting || bulkDeleteInput.value.trim() !== 'SUPPRIMER';
   });
 
   bulkDeleteConfirm?.addEventListener('click', async () => {
-    if (!bulkDeleteConfirm) return;
+    if (!bulkDeleteConfirm || deleting) return;
+    deleting = true;
+    stopRequested = false;
     bulkDeleteConfirm.disabled = true;
     bulkDeleteError?.classList.add('hidden');
     const rows = pages.filter((p) => selected.has(rowKey(p)));
     bulkDeleteProgress?.classList.remove('hidden');
 
     // Version affichée dans la liste, jamais relue ici : c’est au serveur de dire si la page a changé.
-    const { deleted, skipped } = await deletePages(
+    const { deleted, kept, unsure, remaining } = await deletePages(
       rows,
       (row) =>
         fetch('/api/admin/pages/file', {
@@ -542,8 +556,11 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
         }),
       (position) => {
         if (bulkDeleteProgress) bulkDeleteProgress.textContent = `Suppression ${position} / ${rows.length}…`;
-      }
+      },
+      () => stopRequested
     );
+    deleting = false;
+    if (bulkDeleteCancel) (bulkDeleteCancel as HTMLButtonElement).disabled = false;
     pages = pages.filter((p) => !deleted.includes(p));
     for (const row of deleted) selected.delete(rowKey(row));
 
@@ -553,10 +570,26 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
     populateCategoryFilter();
     render();
 
-    if (skipped.length > 0) {
-      showErrors(skipped, `${deleted.length} page(s) supprimée(s), ${skipped.length} non supprimée(s). Actualisez la liste avant de réessayer.`);
-      document.getElementById('pages-errors-wrap')?.scrollIntoView({ block: 'center' });
-    }
+    const stopped = remaining.length > 0;
+    const counts = [
+      `${deleted.length} page(s) supprimée(s)`,
+      kept.length > 0 && `${kept.length} non supprimée(s)`,
+      unsure.length > 0 && `${unsure.length} page(s) à vérifier`,
+      stopped && `${remaining.length} page(s) non traitée(s)`,
+    ].filter(Boolean).join(', ');
+    // Après une demande d’arrêt, tout est nommé, y compris ce qui était déjà supprimé.
+    const details = [
+      ...(stopRequested ? deleted.map((p) => `${pageName(p)} : supprimée`) : []),
+      ...kept,
+      ...unsure,
+      ...remaining.map((p) => `${pageName(p)} : conservée, jamais envoyée`),
+    ];
+    const advice = [
+      stopRequested && deleted.length > 0 && 'Les suppressions déjà faites ne sont pas annulées.',
+      kept.length + unsure.length > 0 && 'Actualisez la liste avant de réessayer.',
+    ].filter(Boolean).join(' ');
+    showErrors(details, `${stopped ? 'Suppression arrêtée : ' : ''}${counts}. ${advice}`);
+    if (details.length > 0) document.getElementById('pages-errors-wrap')?.scrollIntoView({ block: 'center' });
   });
 
   // New page modal
@@ -625,13 +658,12 @@ const { initialPages = [], initialErrors = [], csrfToken, collections = [] } = A
     newSubmit.disabled = true;
     newSubmit.textContent = 'Création…';
     try {
-      const res = await fetch('/api/admin/pages/create', {
+      const { ok, data } = await sendChange('/api/admin/pages/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
         body: JSON.stringify({ collection: newCollection.value, title, slug, imageSrc, imageAlt, draft: newDraft ? newDraft.checked : true }),
       });
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error || 'Erreur lors de la création.');
+      if (!ok) throw new Error(data.error || 'Erreur lors de la création.');
       window.location.href = `/admin/pages/${data.collection}/${data.slug}`;
     } catch (err: any) {
       if (newError) { newError.textContent = err.message || 'Erreur lors de la création.'; newError.classList.remove('hidden'); }

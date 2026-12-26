@@ -141,6 +141,7 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { readData, refreshList, sendChange } from "@/lib/admin/client";
   import { versionAfterOwnChange } from "@/lib/admin/form-version";
   import { INSTITUTION_CATEGORIES, institutionCategoryFor } from "@/lib/admin/institution-categories";
 
@@ -227,13 +228,12 @@ const { session } = authenticateRequest(Astro.request);
     fd.append("nameHint", nameHint);
 
     try {
-      const res = await fetch("/api/admin/upload-image", {
+      const { ok, data } = await sendChange("/api/admin/upload-image", {
         method: "POST",
         headers: { "x-csrf-token": csrfToken },
         body: fd,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error);
 
       (form.elements.namedItem("photo") as HTMLInputElement).value = data.path;
       showPhotoPreview(data.path);
@@ -352,39 +352,31 @@ const { session } = authenticateRequest(Astro.request);
     if (!confirm(`Supprimer définitivement le témoignage de « ${t.author} » ?`)) return;
     const sent = version;
     try {
-      const res = await fetch("/api/admin/testimonials", {
+      const { ok, data } = await sendChange("/api/admin/testimonials", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ action: "delete", id, expectedVersion: sent }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error);
       const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
       formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === id);
-      showStatus("Témoignage supprimé et site republié.", "success");
-      await load();
+      const done = "Témoignage supprimé et site republié.";
+      showStatus(done, "success");
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     }
   }
 
   async function load() {
-    const [testimonialsRes, institutionsRes, authRes] = await Promise.all([
-      fetch("/api/admin/testimonials"),
-      fetch("/api/admin/institutions"),
-      fetch("/api/admin/auth"),
+    const [data, institutionsData, authData] = await Promise.all([
+      readData("/api/admin/testimonials"),
+      readData("/api/admin/institutions").catch(() => null), // à défaut, les auteurs déjà affichés
+      readData("/api/admin/auth"),
     ]);
-    const data = await testimonialsRes.json();
-    const institutionsData = await institutionsRes.json().catch(() => ({ institutions: {} }));
-    const authData = await authRes.json();
     csrfToken = authData.csrfToken || "";
 
-    if (!testimonialsRes.ok) {
-      if (listEl) listEl.innerHTML = `<tr><td colspan="5" class="p-4 text-sm text-rose-500">${data.error}</td></tr>`;
-      return;
-    }
-
-    populateAuthorSelect(institutionsData.institutions || {});
+    if (institutionsData || institutionNames.length === 0) populateAuthorSelect(institutionsData?.institutions || {});
     testimonials = data.testimonials;
     version = data.version || "";
     renderList();
@@ -414,16 +406,16 @@ const { session } = authenticateRequest(Astro.request);
     };
 
     try {
-      const res = await fetch("/api/admin/testimonials", {
+      const { ok, data } = await sendChange("/api/admin/testimonials", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ ...(originalId ? { action: "update", originalId, testimonial } : { action: "create", testimonial }), expectedVersion: formVersion }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      showStatus("Témoignage enregistré et site republié.", "success");
+      if (!ok) throw new Error(data.error);
+      const done = "Témoignage enregistré et site republié.";
+      showStatus(done, "success");
       closeForm();
-      await load();
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     } finally {
@@ -432,5 +424,5 @@ const { session } = authenticateRequest(Astro.request);
     }
   });
 
-  load();
+  refreshList(load, statusEl, "", listEl);
 </script>

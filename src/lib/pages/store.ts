@@ -64,7 +64,7 @@ export async function loadLivePages(dir: string, deployed: Record<string, string
     live = await listFiles(dir);
   } catch (err: any) {
     const pages = Object.entries(deployed).filter(([file]) => file.startsWith(`${dir}/`) && isPage(file)).map(([file, content]) => toPage(file, content));
-    return { pages, errors: [`GitHub n’a pas répondu : cette liste date du dernier déploiement. Une page modifiée depuis ne pourra pas être supprimée d’ici. (${err.message})`] };
+    return { pages, errors: [`GitHub n’a pas pu être lu : cette liste date du dernier déploiement. Une page modifiée depuis ne pourra pas être supprimée d’ici. ${err.message}`] };
   }
 
   const errors: string[] = [];

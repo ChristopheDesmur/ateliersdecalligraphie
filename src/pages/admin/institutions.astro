@@ -133,6 +133,7 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { readData, refreshList, sendChange } from "@/lib/admin/client";
   import { versionAfterOwnChange } from "@/lib/admin/form-version";
   import { INSTITUTION_CATEGORIES, institutionCategoryFor } from "@/lib/admin/institution-categories";
 
@@ -411,18 +412,18 @@ const { session } = authenticateRequest(Astro.request);
     const inst = institutions[id];
     const sent = version;
     try {
-      const res = await fetch("/api/admin/institutions", {
+      const { ok, data } = await sendChange("/api/admin/institutions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ action: "delete", id, expectedVersion: sent }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error);
       const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
       formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === id);
       confirmingDeleteId = null;
-      showStatus(`« ${inst.name} » supprimée et site republié.`, "success");
-      await load();
+      const done = `« ${inst.name} » supprimée et site republié.`;
+      showStatus(done, "success");
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       confirmingDeleteId = null;
       showStatus(err.message, "error");
@@ -431,15 +432,8 @@ const { session } = authenticateRequest(Astro.request);
   }
 
   async function load() {
-    const [instRes, authRes] = await Promise.all([fetch("/api/admin/institutions"), fetch("/api/admin/auth")]);
-    const data = await instRes.json();
-    const authData = await authRes.json();
+    const [data, authData] = await Promise.all([readData("/api/admin/institutions"), readData("/api/admin/auth")]);
     csrfToken = authData.csrfToken || "";
-
-    if (!instRes.ok) {
-      if (listEl) listEl.innerHTML = `<tr><td colspan="4" class="p-4 text-sm text-rose-500">${data.error}</td></tr>`;
-      return;
-    }
 
     institutions = data.institutions;
     version = data.version || "";
@@ -469,20 +463,20 @@ const { session } = authenticateRequest(Astro.request);
     };
 
     try {
-      const res = await fetch("/api/admin/institutions", {
+      const { ok, data } = await sendChange("/api/admin/institutions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ ...(originalId ? { action: "update", originalId, institution } : { action: "create", institution }), expectedVersion: formVersion }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error);
       // Une institution nouvellement créée peut tomber dans une catégorie
       // différente de celle actuellement affichée : on s'y place directement
       // plutôt que de laisser l'administrateur la chercher.
       if (!originalId) activeCategory = institutionCategoryFor(String(institution.name));
-      showStatus("Institution enregistrée et site republié.", "success");
+      const done = "Institution enregistrée et site republié.";
+      showStatus(done, "success");
       closeForm();
-      await load();
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     } finally {
@@ -491,5 +485,5 @@ const { session } = authenticateRequest(Astro.request);
     }
   });
 
-  load();
+  refreshList(load, statusEl, "", listEl);
 </script>

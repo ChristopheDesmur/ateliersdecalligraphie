@@ -108,6 +108,7 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { readData, refreshList, sendChange } from "@/lib/admin/client";
   import { versionAfterOwnChange } from "@/lib/admin/form-version";
 
   let csrfToken = "";
@@ -224,32 +225,25 @@ const { session } = authenticateRequest(Astro.request);
     if (!confirm(`Supprimer définitivement « ${item.title} » ?`)) return;
     const sent = version;
     try {
-      const res = await fetch("/api/admin/interventions", {
+      const { ok, data } = await sendChange("/api/admin/interventions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ action: "delete", id, expectedVersion: sent }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error);
       const editing = (form?.elements.namedItem("originalId") as HTMLInputElement | null)?.value;
       formVersion = versionAfterOwnChange(formVersion, sent, data.version, editing === id);
-      showStatus("Format supprimé et site republié.", "success");
-      await load();
+      const done = "Format supprimé et site republié.";
+      showStatus(done, "success");
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     }
   }
 
   async function load() {
-    const [interventionsRes, authRes] = await Promise.all([fetch("/api/admin/interventions"), fetch("/api/admin/auth")]);
-    const data = await interventionsRes.json();
-    const authData = await authRes.json();
+    const [data, authData] = await Promise.all([readData("/api/admin/interventions"), readData("/api/admin/auth")]);
     csrfToken = authData.csrfToken || "";
-
-    if (!interventionsRes.ok) {
-      if (listEl) listEl.innerHTML = `<tr><td colspan="5" class="p-4 text-sm text-rose-500">${data.error}</td></tr>`;
-      return;
-    }
 
     interventions = data.interventions;
     version = data.version || "";
@@ -279,16 +273,16 @@ const { session } = authenticateRequest(Astro.request);
     };
 
     try {
-      const res = await fetch("/api/admin/interventions", {
+      const { ok, data } = await sendChange("/api/admin/interventions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ ...(originalId ? { action: "update", originalId, intervention } : { action: "create", intervention }), expectedVersion: formVersion }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      showStatus("Format enregistré et site republié.", "success");
+      if (!ok) throw new Error(data.error);
+      const done = "Format enregistré et site republié.";
+      showStatus(done, "success");
       closeForm();
-      await load();
+      await refreshList(load, statusEl, done);
     } catch (err: any) {
       showStatus(err.message, "error");
     } finally {
@@ -297,5 +291,5 @@ const { session } = authenticateRequest(Astro.request);
     }
   });
 
-  load();
+  refreshList(load, statusEl, "", listEl);
 </script>

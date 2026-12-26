@@ -60,6 +60,7 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { readData, sendChange } from "@/lib/admin/client";
   const fieldsContainer = document.getElementById("contact-fields");
   const form = document.getElementById("contact-form") as HTMLFormElement | null;
   const saveBtn = document.getElementById("contact-save-btn") as HTMLButtonElement | null;
@@ -93,13 +94,14 @@ const { session } = authenticateRequest(Astro.request);
 
   function markDirty() {
     isDirty = formSnapshot() !== savedSnapshot;
-    if (saveBtn) saveBtn.disabled = !isDirty;
-    if (cancelBtn) cancelBtn.disabled = !isDirty;
+    const saving = saveStatus?.dataset.state === "saving";
+    if (saveBtn) saveBtn.disabled = !isDirty || saving;
+    if (cancelBtn) cancelBtn.disabled = !isDirty || saving;
     if (!saveStatus) return;
-    if (isDirty && saveStatus.dataset.state !== "saving") {
+    if (isDirty && !saving) {
       saveStatus.textContent = "Modifications non enregistrées";
       saveStatus.dataset.state = "dirty";
-    } else if (!isDirty) {
+    } else if (!isDirty && !saving) {
       saveStatus.textContent = "";
       saveStatus.dataset.state = "";
     }
@@ -119,19 +121,19 @@ const { session } = authenticateRequest(Astro.request);
   cancelBtn?.addEventListener("click", restoreSavedSnapshot);
 
   window.addEventListener("beforeunload", (e) => {
-    if (!isDirty) return;
+    if (!isDirty && saveStatus?.dataset.state !== "saving") return;
     e.preventDefault();
     e.returnValue = "";
   });
 
   async function loadFields() {
-    const [contactRes, authRes] = await Promise.all([fetch("/api/admin/contact"), fetch("/api/admin/auth")]);
-    const contactData = await contactRes.json();
-    const authData = await authRes.json();
-    csrfToken = authData.csrfToken || "";
-
-    if (!contactRes.ok) {
-      if (fieldsContainer) fieldsContainer.innerHTML = `<p class="text-sm text-rose-500">${contactData.error}</p>`;
+    let contactData: any;
+    try {
+      const [data, authData] = await Promise.all([readData("/api/admin/contact"), readData("/api/admin/auth")]);
+      contactData = data;
+      csrfToken = authData.csrfToken || "";
+    } catch (err: any) {
+      if (fieldsContainer) fieldsContainer.innerHTML = `<p class="text-sm text-rose-500">${err.message}</p>`;
       return;
     }
     if (!fieldsContainer) return;
@@ -158,28 +160,30 @@ const { session } = authenticateRequest(Astro.request);
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!saveBtn || !form || !saveStatus) return;
-    saveBtn.disabled = true;
+    if (!saveBtn || !form || !saveStatus || saveStatus.dataset.state === "saving") return;
+    // Ce qui part maintenant ; la saisie peut continuer pendant l’envoi.
+    const submitted = formSnapshot();
     saveStatus.dataset.state = "saving";
     saveStatus.textContent = "Enregistrement…";
+    markDirty();
     clearError();
 
     const values: Record<string, string> = {};
     for (const input of Array.from(form.querySelectorAll("input"))) values[input.name] = input.value;
 
     try {
-      const res = await fetch("/api/admin/contact", {
+      const { ok, data } = await sendChange("/api/admin/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify({ values, expectedVersion: version }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
+      if (!ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
       version = data.version || version;
-      savedSnapshot = formSnapshot();
-      isDirty = false;
-      saveStatus.dataset.state = "saved";
-      saveStatus.textContent = "Enregistré ✓";
+      savedSnapshot = submitted;
+      saveStatus.dataset.state = "";
+      markDirty();
+      saveStatus.dataset.state = isDirty ? "dirty" : "saved";
+      saveStatus.textContent = isDirty ? "Enregistré ✓ Vos modifications plus récentes ne sont pas encore enregistrées." : "Enregistré ✓";
       window.setTimeout(() => {
         if (saveStatus.dataset.state === "saved") {
           saveStatus.textContent = "";
@@ -189,7 +193,7 @@ const { session } = authenticateRequest(Astro.request);
     } catch (err: any) {
       saveStatus.textContent = "";
       saveStatus.dataset.state = "";
-      saveBtn.disabled = false;
+      markDirty();
       showError(err.message);
     }
   });

@@ -305,6 +305,7 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import { readData, sendChange } from "@/lib/admin/client";
   const form = document.getElementById("hero-form") as HTMLFormElement | null;
   const saveBtn = document.getElementById("hero-save-btn") as HTMLButtonElement | null;
   const cancelBtn = document.getElementById("hero-cancel-btn") as HTMLButtonElement | null;
@@ -430,13 +431,14 @@ const { session } = authenticateRequest(Astro.request);
 
   function markDirty() {
     isDirty = formSnapshot() !== savedSnapshot;
-    if (saveBtn) saveBtn.disabled = !isDirty;
-    if (cancelBtn) cancelBtn.disabled = !isDirty;
+    const saving = saveStatus?.dataset.state === "saving";
+    if (saveBtn) saveBtn.disabled = !isDirty || saving;
+    if (cancelBtn) cancelBtn.disabled = !isDirty || saving;
     if (!saveStatus) return;
-    if (isDirty && saveStatus.dataset.state !== "saving") {
+    if (isDirty && !saving) {
       saveStatus.textContent = "Modifications non enregistrées";
       saveStatus.dataset.state = "dirty";
-    } else if (!isDirty) {
+    } else if (!isDirty && !saving) {
       saveStatus.textContent = "";
       saveStatus.dataset.state = "";
     }
@@ -470,7 +472,7 @@ const { session } = authenticateRequest(Astro.request);
   });
 
   window.addEventListener("beforeunload", (e) => {
-    if (!isDirty) return;
+    if (!isDirty && saveStatus?.dataset.state !== "saving") return;
     e.preventDefault();
     e.returnValue = "";
   });
@@ -489,13 +491,12 @@ const { session } = authenticateRequest(Astro.request);
     fd.append("nameHint", "hero-calligraphie");
 
     try {
-      const res = await fetch("/api/admin/upload-image", {
+      const { ok, data } = await sendChange("/api/admin/upload-image", {
         method: "POST",
         headers: { "x-csrf-token": csrfToken },
         body: fd,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Échec du téléversement.");
+      if (!ok) throw new Error(data.error || "Échec du téléversement.");
 
       setFieldValue("image_src", data.path);
       if (data.width) currentImageWidth = data.width;
@@ -516,18 +517,8 @@ const { session } = authenticateRequest(Astro.request);
 
   async function loadData() {
     try {
-      const [heroRes, authRes] = await Promise.all([
-        fetch("/api/admin/hero"),
-        fetch("/api/admin/auth")
-      ]);
-      const heroData = await heroRes.json();
-      const authData = await authRes.json();
+      const [heroData, authData] = await Promise.all([readData("/api/admin/hero"), readData("/api/admin/auth")]);
       csrfToken = authData.csrfToken || "";
-
-      if (!heroRes.ok) {
-        showStatus(heroData.error || "Erreur de chargement.", "error");
-        return;
-      }
 
       version = heroData.version || "";
       const h = heroData.hero || {};
@@ -565,11 +556,13 @@ const { session } = authenticateRequest(Astro.request);
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!saveBtn || !form || !saveStatus) return;
+    if (!saveBtn || !form || !saveStatus || saveStatus.dataset.state === "saving") return;
 
-    saveBtn.disabled = true;
+    // Ce qui part maintenant ; la saisie peut continuer pendant l’envoi.
+    const submitted = formSnapshot();
     saveStatus.dataset.state = "saving";
     saveStatus.textContent = "Enregistrement…";
+    markDirty();
     clearStatus();
 
     const fd = new FormData(form);
@@ -598,7 +591,7 @@ const { session } = authenticateRequest(Astro.request);
     };
 
     try {
-      const res = await fetch("/api/admin/hero", {
+      const { ok, data } = await sendChange("/api/admin/hero", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -606,14 +599,14 @@ const { session } = authenticateRequest(Astro.request);
         },
         body: JSON.stringify({ hero: heroPayload, expectedVersion: version }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
+      if (!ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
 
       version = data.version || version;
-      savedSnapshot = formSnapshot();
-      isDirty = false;
-      saveStatus.dataset.state = "saved";
-      saveStatus.textContent = "Enregistré ✓";
+      savedSnapshot = submitted;
+      saveStatus.dataset.state = "";
+      markDirty();
+      saveStatus.dataset.state = isDirty ? "dirty" : "saved";
+      saveStatus.textContent = isDirty ? "Enregistré ✓ Vos modifications plus récentes ne sont pas encore enregistrées." : "Enregistré ✓";
       showStatus("Contenu de l'En-tête enregistré et synchronisé.", "success");
 
       window.setTimeout(() => {
@@ -625,7 +618,7 @@ const { session } = authenticateRequest(Astro.request);
     } catch (err: any) {
       saveStatus.textContent = "";
       saveStatus.dataset.state = "";
-      saveBtn.disabled = false;
+      markDirty();
       showStatus(err.message || "Échec de l'enregistrement.", "error");
     }
   });

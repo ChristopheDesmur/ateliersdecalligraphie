@@ -378,7 +378,8 @@ const { session } = authenticateRequest(Astro.request);
         rangeDatesLabel.textContent = formatDateRange(data.since, data.until);
       }
     } catch (err: any) {
-      showNotice(`Erreur de communication avec l'API : ${err?.message}`, "error");
+      console.error(err);
+      showNotice("Les statistiques n’ont pas pu être affichées. Réessayez dans quelques minutes.", "error");
     } finally {
       isLoading = false;
       if (refreshBtn) {
