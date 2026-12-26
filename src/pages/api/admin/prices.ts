@@ -4,8 +4,11 @@ import type { APIRoute } from "astro";
 import { parseDocument } from "yaml";
 import { authenticateRequest, verifyCsrfToken } from "@/lib/admin/auth";
 import { loadTextFile, saveTextFile } from "@/lib/admin/store";
+import { detectSubstantialPriceChange, isPriceChangeConfirmed } from "@/lib/admin/price-guard";
 
 const PRICES_PATH = "src/data/prices.yaml";
+const HOME_LESSON_TTC = ["cours_individuel_domicile", "ttc_heure"];
+const HOME_LESSON_REDUCTION = ["cours_individuel_domicile", "reduction_impot_pct"];
 
 // Chaque champ modifiable du formulaire, avec son chemin dans le YAML, son
 // type et le groupe sous lequel il s'affiche. "readOnly" (réduction d'impôt)
@@ -60,6 +63,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     const yamlContent = await loadTextFile(PRICES_PATH);
     const doc = parseDocument(yamlContent);
+    const previousTtc = doc.getIn(HOME_LESSON_TTC);
 
     for (const field of PRICE_FIELDS) {
       const key = field.path.join(".");
@@ -70,6 +74,14 @@ export const POST: APIRoute = async ({ request }) => {
         throw new Error(`Valeur numérique invalide pour "${field.label}".`);
       }
       doc.setIn(field.path, value);
+    }
+
+    const priceChange = detectSubstantialPriceChange(previousTtc, doc.getIn(HOME_LESSON_TTC), doc.getIn(HOME_LESSON_REDUCTION));
+    if (priceChange && !isPriceChangeConfirmed(priceChange, body?.confirmedPriceChange)) {
+      return new Response(
+        JSON.stringify({ error: "Modification importante du tarif à domicile : confirmation requise.", priceChange }),
+        { status: 409, headers: NO_CACHE_HEADERS }
+      );
     }
 
     const result = await saveTextFile(PRICES_PATH, doc.toString(), "Mise à jour des tarifs (admin)");

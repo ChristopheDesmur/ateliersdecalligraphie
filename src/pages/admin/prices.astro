@@ -54,6 +54,42 @@ const { session } = authenticateRequest(Astro.request);
             <p id="prices-save-status" class="text-xs text-[#646970] dark:text-[#8c8f94] font-medium" aria-live="polite"></p>
           </div>
         </form>
+
+        <dialog
+          id="price-change-dialog"
+          role="alertdialog"
+          aria-labelledby="price-change-title"
+          aria-describedby="price-change-text"
+          class="m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto p-0 border border-[#c3c4c7] dark:border-[#2c3338] rounded-[3px] bg-white dark:bg-[#1a1e22] text-[#1d2327] dark:text-gray-100 backdrop:bg-black/50"
+        >
+          <div class="p-4 sm:p-5 space-y-4 text-sm">
+            <h2 id="price-change-title" class="text-base font-semibold">Attention : modification importante du tarif</h2>
+            <table class="w-full">
+              <caption class="sr-only">Cours individuel à domicile : tarif actuel et nouveau tarif</caption>
+              <tbody>
+                {[
+                  ["previousTtc", "Tarif actuel TTC"],
+                  ["nextTtc", "Nouveau tarif TTC"],
+                  ["previousNet", "Tarif actuel après crédit d’impôt"],
+                  ["nextNet", "Nouveau tarif après crédit d’impôt"],
+                ].map(([key, label]) => (
+                  <tr class="border-b border-[#dcdcde] dark:border-[#2c3338]">
+                    <th scope="row" class="py-2 pr-3 text-left font-normal">{label}</th>
+                    <td class="py-2 text-right font-semibold whitespace-nowrap tabular-nums" data-price={key}></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div id="price-change-text" class="space-y-2">
+              <p>Le montant à saisir est le prix horaire total, <strong class="font-semibold">avant</strong> crédit d’impôt, et non la somme restant à la charge de l’élève. Le site calcule lui-même le prix après crédit d’impôt.</p>
+              <p id="price-change-hint" class="font-semibold" hidden>Le nouveau montant est égal au tarif actuel après crédit d’impôt : il s’agit probablement d’une erreur de saisie.</p>
+            </div>
+            <div class="flex flex-wrap justify-end gap-2">
+              <button type="button" id="price-change-cancel" class="astro-btn cursor-pointer" autofocus>Annuler</button>
+              <button type="button" id="price-change-confirm" class="astro-btn astro-btn-primary cursor-pointer">Confirmer le nouveau tarif</button>
+            </div>
+          </div>
+        </dialog>
       </div>
     ) : (
       <LoginGate />
@@ -62,12 +98,15 @@ const { session } = authenticateRequest(Astro.request);
 </Layout>
 
 <script>
+  import type { HomeLessonPriceChange } from "@/lib/admin/price-guard";
+
   const fieldsContainer = document.getElementById("prices-fields");
   const form = document.getElementById("prices-form") as HTMLFormElement | null;
   const saveBtn = document.getElementById("prices-save-btn") as HTMLButtonElement | null;
   const cancelBtn = document.getElementById("prices-cancel-btn") as HTMLButtonElement | null;
   const saveStatus = document.getElementById("prices-save-status");
   const errorEl = document.getElementById("prices-error");
+  const priceDialog = document.getElementById("price-change-dialog") as HTMLDialogElement | null;
 
   let csrfToken = "";
   let isDirty = false;
@@ -250,6 +289,35 @@ const { session } = authenticateRequest(Astro.request);
     });
   }
 
+  // Le serveur refuse (409) une variation importante du tarif à domicile tant
+  // qu'elle n'est pas confirmée ici. Échap et "Annuler" valent refus.
+  function confirmPriceChange(change: HomeLessonPriceChange): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (!priceDialog) return resolve(false);
+      for (const cell of Array.from(priceDialog.querySelectorAll<HTMLElement>("[data-price]"))) {
+        const amount = change[cell.dataset.price as keyof HomeLessonPriceChange];
+        cell.textContent = `${amount.toLocaleString("fr-FR")} €/h`;
+      }
+      const hint = document.getElementById("price-change-hint");
+      if (hint) hint.hidden = change.nextTtc !== change.previousNet;
+
+      priceDialog.returnValue = "";
+      priceDialog.addEventListener("close", () => resolve(priceDialog.returnValue === "confirm"), { once: true });
+      priceDialog.showModal();
+    });
+  }
+
+  document.getElementById("price-change-cancel")?.addEventListener("click", () => priceDialog?.close());
+  document.getElementById("price-change-confirm")?.addEventListener("click", () => priceDialog?.close("confirm"));
+
+  function postPrices(values: Record<string, string>, confirmedPriceChange?: HomeLessonPriceChange) {
+    return fetch("/api/admin/prices", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
+      body: JSON.stringify({ values, confirmedPriceChange }),
+    });
+  }
+
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!saveBtn || !form || !saveStatus) return;
@@ -264,12 +332,20 @@ const { session } = authenticateRequest(Astro.request);
     }
 
     try {
-      const res = await fetch("/api/admin/prices", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify({ values }),
-      });
-      const data = await res.json();
+      let res = await postPrices(values);
+      let data = await res.json();
+      if (res.status === 409 && data.priceChange) {
+        saveStatus.textContent = "";
+        if (!(await confirmPriceChange(data.priceChange))) {
+          saveStatus.dataset.state = "";
+          markDirty();
+          document.getElementById("ttc-heure-input")?.focus();
+          return;
+        }
+        saveStatus.textContent = "Enregistrement…";
+        res = await postPrices(values, data.priceChange);
+        data = await res.json();
+      }
       if (!res.ok) throw new Error(data.error || "Erreur lors de l'enregistrement.");
       savedSnapshot = formSnapshot();
       isDirty = false;
