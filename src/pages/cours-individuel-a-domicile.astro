@@ -77,14 +77,14 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
     }
   ])} />
 
-  <div class="max-w-4xl mx-auto py-4">
+  <div class="w-full py-4">
 
     <!-- Fil d’Ariane -->
     <nav aria-label="Fil d’Ariane" class="meta text-xs mb-8">
       <ol class="flex items-center gap-2 flex-wrap">
-        <li><a href="/" class="underline decoration-warm-grey underline-offset-4 hover:decoration-current">Accueil</a></li>
+        <li><a href="/" class="underline decoration-vermilion underline-offset-4 hover:text-vermilion">Accueil</a></li>
         <li aria-hidden="true" class="text-warm-grey">/</li>
-        <li><a href="/cours-collectifs" class="underline decoration-warm-grey underline-offset-4 hover:decoration-current">Cours</a></li>
+        <li><a href="/cours-collectifs" class="underline decoration-vermilion underline-offset-4 hover:text-vermilion">Cours</a></li>
         <li aria-hidden="true" class="text-warm-grey">/</li>
         <li aria-current="page" class="text-ink">Cours individuels à domicile</li>
       </ol>
@@ -111,7 +111,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
           </p>
 
           <!-- Offre & tarif -->
-          <div class="mt-8 border-t border-ink/80 pt-6">
+          <div class="mt-8 border-t border-ink pt-6">
             <p class="flex flex-wrap items-baseline gap-x-3">
               <span class="font-serif text-5xl leading-none text-ink">{netHeureDomicile}&nbsp;€</span>
               <span class="meta">TTC / heure, après crédit d’impôt</span>
@@ -142,7 +142,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
                 class="h-full w-full object-cover"
               />
             </div>
-            <figcaption class="meta mt-3 font-serif italic text-[0.95rem]">
+            <figcaption class="meta mt-3">
               Apprentissage du tracé au pinceau et à l’encre à domicile
             </figcaption>
           </figure>
@@ -154,9 +154,9 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
     <!-- ================================================================= -->
     <!-- 2. UN ACCOMPAGNEMENT PERSONNALISÉ                                 -->
     <!-- ================================================================= -->
-    <section class="section border-t border-warm-grey" aria-labelledby="accompagnement-heading">
+    <section class="section border-t border-ink" aria-labelledby="accompagnement-heading">
       <div class="max-w-2xl mb-8">
-        <p class="eyebrow mb-4">
+        <p class="eyebrow block mb-4">
           Sur mesure
         </p>
         <h2 id="accompagnement-heading" class="h-section">
@@ -189,9 +189,9 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
     <!-- ================================================================= -->
     <!-- 3. À QUI S’ADRESSENT LES COURS ?                                  -->
     <!-- ================================================================= -->
-    <section class="section border-t border-warm-grey" aria-labelledby="public-heading">
+    <section class="section border-t border-ink" aria-labelledby="public-heading">
       <div class="max-w-2xl mb-8">
-        <p class="eyebrow mb-4">
+        <p class="eyebrow block mb-4">
           Profils & Objectifs
         </p>
         <h2 id="public-heading" class="h-section">
@@ -222,9 +222,9 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
     <!-- ================================================================= -->
     <!-- 4. LE PROFESSEUR                                                  -->
     <!-- ================================================================= -->
-    <section class="section border-t border-warm-grey" aria-labelledby="professeur-heading">
+    <section class="section border-t border-ink" aria-labelledby="professeur-heading">
       <div data-reveal class="max-w-3xl">
-        <p class="eyebrow mb-4">
+        <p class="eyebrow block mb-4">
           L’enseignant
         </p>
         <h2 id="professeur-heading" class="h-section">
@@ -246,7 +246,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
               href="https://www.encrepaisible.com/parcours-artistique"
               target="_blank"
               rel="noopener noreferrer"
-              class="underline decoration-warm-grey underline-offset-4 hover:decoration-current inline-flex items-center gap-1">
+              class="underline decoration-vermilion underline-offset-4 hover:text-vermilion inline-flex items-center gap-1">
               <span>Encre Paisible</span>
               <span aria-hidden="true">↗</span>
             </a>
@@ -262,7 +262,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
     <!-- ================================================================= -->
     <!-- 5. CADRE LÉGAL & AVANTAGE FISCAL (CONCIS ET RASSURANT)             -->
     <!-- ================================================================= -->
-    <section class="section border-t border-warm-grey" aria-labelledby="fiscal-heading">
+    <section class="section border-t border-ink" aria-labelledby="fiscal-heading">
       <div data-reveal class="meta max-w-3xl">
         <h2 id="fiscal-heading" class="eyebrow mb-3">
           Cadre administratif & crédit d’impôt
@@ -304,7 +304,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
         </div>
 
         <p class="meta mt-6">
-          Également joignable au <a href={`tel:${telHref(contact.landline)}`} class="underline underline-offset-4 hover:text-ink">{contact.landline}</a> ou par courriel à <a href={`mailto:${contact.email}`} class="underline underline-offset-4 hover:text-ink">{contact.email}</a>.
+          Également joignable au <a href={`tel:${telHref(contact.landline)}`} class="underline underline-offset-4 hover:text-vermilion">{contact.landline}</a> ou par courriel à <a href={`mailto:${contact.email}`} class="underline underline-offset-4 hover:text-vermilion">{contact.email}</a>.
         </p>
       </div>
     </section>
@@ -316,13 +316,13 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20de%20cours%20
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 meta text-xs">
         <span class="eyebrow">Voir aussi</span>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <a href="/cours-collectifs" class="underline decoration-warm-grey underline-offset-4 hover:decoration-current">Cours collectifs à Lyon</a>
+          <a href="/cours-collectifs" class="underline decoration-vermilion underline-offset-4 hover:text-vermilion">Cours collectifs à Lyon</a>
           <span aria-hidden="true">•</span>
-          <a href="/tarifs" class="underline decoration-warm-grey underline-offset-4 hover:decoration-current">Grille des tarifs</a>
+          <a href="/tarifs" class="underline decoration-vermilion underline-offset-4 hover:text-vermilion">Grille des tarifs</a>
           <span aria-hidden="true">•</span>
-          <a href="/cours-de-chinois" class="underline decoration-warm-grey underline-offset-4 hover:decoration-current">Cours de langue chinoise</a>
+          <a href="/cours-de-chinois" class="underline decoration-vermilion underline-offset-4 hover:text-vermilion">Cours de langue chinoise</a>
           <span aria-hidden="true">•</span>
-          <a href="/le-calligraphe" class="underline decoration-warm-grey underline-offset-4 hover:decoration-current">Christophe Desmur</a>
+          <a href="/le-calligraphe" class="underline decoration-vermilion underline-offset-4 hover:text-vermilion">Christophe Desmur</a>
         </div>
       </div>
     </nav>

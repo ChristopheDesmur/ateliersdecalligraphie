@@ -68,15 +68,15 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     }
   ])} />
 
-  <div class="max-w-5xl mx-auto">
+  <div class="w-full">
     <!-- Fil d’Ariane -->
-    <nav aria-label="Fil d’Ariane" class="text-xs text-gray-500 dark:text-gray-400 mb-6 sm:mb-8">
+    <nav aria-label="Fil d’Ariane" class="text-xs text-soft-ink mb-6 sm:mb-8">
       <ol class="flex items-center gap-1.5 flex-wrap">
         <li><a href="/" class="hover:underline">Accueil</a></li>
         <li aria-hidden="true">/</li>
-        <li><span class="text-gray-500">Pour les groupes</span></li>
+        <li><span class="text-soft-ink">Pour les groupes</span></li>
         <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-gray-800 dark:text-gray-200 font-medium">Vue d’ensemble des ateliers</li>
+        <li aria-current="page" class="text-ink font-medium">Vue d’ensemble des ateliers</li>
       </ol>
     </nav>
 
@@ -204,19 +204,19 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
 
       <ul role="list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 border-b border-warm-grey pb-12">
         <li class="card">
-          <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 font-medium leading-snug">
+          <p class="text-sm sm:text-base text-ink font-medium leading-snug">
             Préparation de l’encre à la pierre, respiration, posture corporelle et concentration
           </p>
         </li>
 
         <li class="card">
-          <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 font-medium leading-snug">
+          <p class="text-sm sm:text-base text-ink font-medium leading-snug">
             Maniement du pinceau traditionnel et découverte des styles classiques
           </p>
         </li>
 
         <li class="card">
-          <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 font-medium leading-snug">
+          <p class="text-sm sm:text-base text-ink font-medium leading-snug">
             Tracé de sinogrammes et réalisation d’une calligraphie individuelle signée
           </p>
         </li>
@@ -235,19 +235,19 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
             href={item.href}
             class="group border-t border-warm-grey pt-5 flex flex-col justify-between">
             <div>
-              <span class="text-xs uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400">
+              <span class="eyebrow">
                 {item.eyebrow}
               </span>
-              <h3 class="font-serif text-xl leading-snug text-ink mt-1 group-hover:text-soft-ink transition-colors">
+              <h3 class="font-serif text-xl leading-snug text-ink mt-1 group-hover:text-vermilion transition-colors">
                 {item.title}
               </h3>
-              <p class="text-sm text-gray-600 dark:text-gray-300 mt-2 leading-relaxed">
+              <p class="text-sm text-soft-ink mt-2 leading-relaxed">
                 {item.description}
               </p>
             </div>
-            <div class="mt-4 pt-3 border-t border-warm-grey flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+            <div class="mt-4 pt-3 border-t border-warm-grey flex items-center justify-between text-xs text-soft-ink">
               <span>{item.rate} € HT / h</span>
-              <span class="font-semibold group-hover:translate-x-0.5 transition-transform text-indigo-600 dark:text-indigo-400">Découvrir &rarr;</span>
+              <span class="font-semibold group-hover:translate-x-0.5 transition-transform text-ink">Découvrir &rarr;</span>
             </div>
           </a>
         ))}
@@ -257,7 +257,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     <!-- Foire aux questions pour les établissements et entreprises -->
     <section class="mt-16" aria-labelledby="faq-groupe-heading">
       <div class="mb-8">
-        <span class="text-xs uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400">
+        <span class="eyebrow block mb-4">
           Organisation & Logistique
         </span>
         <h2 id="faq-groupe-heading" class="h-section">
@@ -334,7 +334,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
     </section>
 
     <!-- Encart cours collectifs particuliers -->
-    <section class="mt-12 sm:mt-16 border-t border-ink/80 pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6" aria-label="Cours pour les particuliers">
+    <section class="mt-12 sm:mt-16 border-t border-ink pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6" aria-label="Cours pour les particuliers">
       <div>
         <span class="eyebrow">
           Vous êtes un particulier ?
@@ -342,7 +342,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
         <h3 class="h-item">
           Cours collectifs réguliers à Lyon
         </h3>
-        <p class="text-sm text-gray-600 dark:text-gray-300 mt-2 max-w-xl leading-relaxed">
+        <p class="text-sm text-soft-ink mt-2 max-w-xl leading-relaxed">
           Rejoignez nos séances hebdomadaires au {dojo.name} (lundi soir) ou à la boutique Miroirs du Ciel (mercredi matin). {prices.cours_collectifs.trimestre} € par trimestre pour {prices.cours_collectifs.seances} cours, matériel fourni, tous niveaux.
         </p>
       </div>

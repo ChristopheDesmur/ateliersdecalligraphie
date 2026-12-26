@@ -103,7 +103,7 @@ if (artwork.availability === "Disponible") {
       
       <!-- Colonne de gauche : Image d’art grand format -->
       <div class="lg:col-span-7">
-        <div class="ink-frame p-6 sm:p-10 flex flex-col items-center justify-center relative group">
+        <div class="art-frame flex-col p-6 sm:p-10">
           
           <button
             type="button"
@@ -117,12 +117,12 @@ if (artwork.availability === "Disponible") {
               height={artwork.height}
               loading="eager"
               decoding="async"
-              class="max-h-[65vh] w-auto max-w-full object-contain mix-blend-multiply dark:mix-blend-normal"
+              class="max-h-[65vh] w-auto max-w-full object-contain"
             />
           </button>
 
           <!-- Bouton zoom discret -->
-          <div class="mt-4 flex items-center gap-1.5 meta text-xs select-none">
+          <div class="mt-4 flex items-center gap-1.5 meta text-xs text-[#555555] select-none">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -133,7 +133,7 @@ if (artwork.availability === "Disponible") {
           </div>
         </div>
 
-        <p class="meta mt-3 italic font-serif text-[0.95rem]">
+        <p class="meta mt-3">
           Œuvre originale réalisée à l’encre de Chine sur papier absorbant • Sceau gravé à la pâte de cinabre.
         </p>
       </div>
@@ -156,7 +156,7 @@ if (artwork.availability === "Disponible") {
           </p>
 
           <!-- Prix & disponibilité -->
-          <div class="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-ink/80 pt-4">
+          <div class="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-ink pt-4">
             <p>
               <span class="eyebrow block">Tarif d’acquisition</span>
               <span class="font-serif text-2xl text-ink">{artwork.price}</span>
@@ -182,30 +182,30 @@ if (artwork.availability === "Disponible") {
         <div class="pt-4 border-t border-warm-grey flex flex-col sm:flex-row sm:items-center justify-between gap-3 meta text-xs">
           <a
             href="/galerie"
-            class="text-ink inline-flex items-center gap-1.5 min-h-10 underline decoration-warm-grey underline-offset-4 hover:decoration-current">
+            class="text-ink inline-flex items-center gap-1.5 min-h-10 underline decoration-vermilion underline-offset-4 hover:text-vermilion">
             <span aria-hidden="true">&larr;</span>
             <span>Voir toutes les œuvres à vendre</span>
           </a>
 
           <a
             href="/galerie#calligraphie-personnalisee"
-            class="inline-flex items-center gap-1 min-h-10 underline decoration-warm-grey underline-offset-4 hover:decoration-current">
+            class="inline-flex items-center gap-1 min-h-10 underline decoration-vermilion underline-offset-4 hover:text-vermilion">
             <span>Une calligraphie personnalisée ?</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
         </div>
 
         <!-- Navigation Précédent / Suivant -->
-        <nav aria-label="Navigation entre œuvres" class="pt-2 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <nav aria-label="Navigation entre œuvres" class="pt-2 flex items-center justify-between text-xs text-soft-ink">
           <a
             href={`/galerie/${prev.slug}`}
-            class="hover:text-gray-900 dark:hover:text-gray-100 transition-colors flex items-center gap-1 py-1 inline-flex items-center min-h-11">
+            class="hover:text-vermilion transition-colors flex items-center gap-1 py-1 inline-flex items-center min-h-11">
             <span>&larr; {prev.character}</span>
           </a>
-          <span class="text-gray-300 dark:text-gray-700">|</span>
+          <span class="text-warm-grey">|</span>
           <a
             href={`/galerie/${next.slug}`}
-            class="hover:text-gray-900 dark:hover:text-gray-100 transition-colors flex items-center gap-1 py-1 inline-flex items-center min-h-11">
+            class="hover:text-vermilion transition-colors flex items-center gap-1 py-1 inline-flex items-center min-h-11">
             <span>{next.character} &rarr;</span>
           </a>
         </nav>
@@ -226,10 +226,10 @@ if (artwork.availability === "Disponible") {
     <!-- ================================================================= -->
     <!-- AUTRES ŒUVRES DE LA COLLECTION                                    -->
     <!-- ================================================================= -->
-    <section class="section border-t border-warm-grey" aria-labelledby="other-artworks-heading">
-      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-ink/80 pb-5 mb-12">
+    <section class="section border-t border-ink" aria-labelledby="other-artworks-heading">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-5 mb-12">
         <div>
-          <p class="eyebrow mb-3">
+          <p class="eyebrow block mb-4">
             Explorer la collection
           </p>
           <h2 id="other-artworks-heading" class="h-item">
@@ -258,13 +258,13 @@ if (artwork.availability === "Disponible") {
   <dialog
     id="zoom-dialog"
     class="fixed inset-0 m-auto bg-transparent backdrop:bg-black/90 p-4 max-w-5xl w-full h-fit border-0 outline-none z-50">
-    <div class="relative bg-paper rounded-[3px] p-6 sm:p-8 shadow-xl border border-warm-grey flex flex-col items-center">
+    <div class="relative bg-paper p-6 sm:p-8 border border-warm-grey flex flex-col items-center">
       
       <!-- Bouton Fermer -->
       <button
         id="close-zoom"
         type="button"
-        class="absolute top-4 right-4 text-soft-ink hover:text-ink p-2 rounded-[2px] text-xl leading-none transition"
+        class="absolute top-4 right-4 text-soft-ink hover:text-vermilion p-2 text-xl leading-none transition"
         aria-label="Fermer la vue détaillée (Échap)">
         ✕
       </button>
@@ -278,10 +278,10 @@ if (artwork.availability === "Disponible") {
       </div>
 
       <div class="text-center">
-        <h3 class="font-serif text-xl font-medium text-gray-950 dark:text-gray-100">
+        <h3 class="font-serif text-xl text-ink">
           {artwork.title}
         </h3>
-        <p class="text-xs font-serif italic text-gray-600 dark:text-gray-400 mt-1">
+        <p class="text-xs font-serif italic text-soft-ink mt-1">
           {artwork.frenchMeaning} • {artwork.technique}
         </p>
       </div>

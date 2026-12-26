@@ -37,12 +37,13 @@ const isActive = (path: string) =>
 ---
 
 <header class="wrap">
-  <div class="flex flex-col lg:flex-row lg:items-center justify-between py-4 sm:py-5 border-b border-warm-grey">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between py-4 sm:py-5 border-b border-ink">
     <nav class="w-full flex flex-col lg:flex-row lg:items-center justify-between" aria-label="Navigation principale">
       <div class="flex w-full lg:w-auto items-center justify-between gap-2">
-        <a href="/" class="group inline-flex min-h-11 items-baseline gap-2 shrink-0" aria-label="Calligraphie chinoise Lyon — accueil">
-          <span class="font-serif text-[1.3rem] min-[360px]:text-[1.45rem] sm:text-[1.6rem] font-medium leading-none text-ink">Calligraphie</span>
-          <span class="hidden sm:inline eyebrow text-[0.65rem]">chinoise · Lyon</span>
+        <a href="/" class="logo inline-flex min-h-11 items-center gap-2 min-[360px]:gap-2.5 shrink-0" aria-label="Calligraphie chinoise Lyon — accueil">
+          <span class="logo-seal" aria-hidden="true"></span>
+          <span class="font-serif text-[1.2rem] min-[360px]:text-[1.45rem] sm:text-[1.7rem] leading-none tracking-tight text-ink">Calligraphie</span>
+          <span class="hidden sm:inline text-sm leading-none text-soft-ink translate-y-[0.2em]">chinoise · Lyon</span>
         </a>
         <div class="flex items-center gap-1 lg:hidden">
           <a href="/cours-collectifs#trial-heading" class="btn btn-ink min-h-11 px-3 py-2 text-[0.8rem] whitespace-nowrap">
@@ -85,7 +86,7 @@ const isActive = (path: string) =>
                     <a
                       href={item.path}
                       aria-current={isActive(item.path) ? "page" : undefined}
-                      class="nav-link flex min-h-12 lg:min-h-11 items-center lg:px-3 text-ink hover:text-soft-ink transition-colors">
+                      class="nav-link flex min-h-12 lg:min-h-11 items-center lg:px-3 text-ink hover:text-vermilion transition-colors">
                       <span>{item.title}</span>
                     </a>
                   </li>
@@ -101,7 +102,7 @@ const isActive = (path: string) =>
           <button
             id="theme-toggle"
             aria-label="Basculer le mode sombre/clair"
-            class="inline-flex h-11 w-11 items-center justify-center text-soft-ink hover:text-ink transition-colors">
+            class="inline-flex h-11 w-11 items-center justify-center text-soft-ink hover:text-vermilion transition-colors">
             <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true">
               <circle cx="12" cy="12" r="5"></circle>
               <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
@@ -225,7 +226,16 @@ const isActive = (path: string) =>
 </script>
 
 <style>
-  /* Rubrique active : un trait vermillon sous le libellé (pas seulement la couleur) */
+  /* Marque : un sceau rouge devant le mot, comme la signature d’une œuvre */
+  .logo-seal {
+    width: clamp(1rem, 5.6vw, 1.35rem);
+    aspect-ratio: 1;
+    background: var(--color-seal);
+    transition: background-color 0.2s;
+  }
+  .logo:hover .logo-seal { background: var(--color-ink); }
+
+  /* Rubrique active : un trait rouge sous le libellé (pas seulement la couleur) */
   .nav-link[aria-current="page"] span,
   :global(.nav-trigger[data-active] > span:first-child) {
     text-decoration: underline;

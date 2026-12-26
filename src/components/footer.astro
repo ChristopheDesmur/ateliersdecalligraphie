@@ -10,7 +10,7 @@ const miroirs = venues["miroirs-du-ciel"];
 
 <footer class="pb-12 text-sm text-soft-ink" aria-label="Pied de page">
   <div class="wrap">
-    <div class="border-t border-ink/80 pt-16">
+    <div class="border-t-4 border-ink pt-12">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-10 gap-y-12">
       
       <!-- Colonne 1 : Identité & Contact local Lyon -->
@@ -40,17 +40,17 @@ const miroirs = venues["miroirs-du-ciel"];
 
         <div class="pt-4 border-t border-warm-grey text-sm">
           <p>
-            <a href={`tel:${telHref(contact.mobile)}`} class="text-ink hover:text-soft-ink tabular-nums transition inline-flex items-center min-h-10">
+            <a href={`tel:${telHref(contact.mobile)}`} class="text-ink hover:text-vermilion tabular-nums transition inline-flex items-center min-h-10">
               {contact.mobile}
             </a>
           </p>
           <p>
-            <a href={`tel:${telHref(contact.landline)}`} class="text-ink hover:text-soft-ink tabular-nums transition inline-flex items-center min-h-10">
+            <a href={`tel:${telHref(contact.landline)}`} class="text-ink hover:text-vermilion tabular-nums transition inline-flex items-center min-h-10">
               {contact.landline}
             </a>
           </p>
           <p>
-            <a href={`mailto:${contact.email}`} class="text-ink underline decoration-warm-grey underline-offset-4 hover:decoration-current transition inline-flex items-center min-h-10">
+            <a href={`mailto:${contact.email}`} class="text-ink underline decoration-vermilion underline-offset-4 hover:text-vermilion transition inline-flex items-center min-h-10">
               {contact.email}
             </a>
           </p>
@@ -223,9 +223,9 @@ const miroirs = venues["miroirs-du-ciel"];
     transition: color 0.2s;
   }
   .footer-link:hover {
-    color: var(--color-ink);
+    color: var(--color-vermilion);
     text-decoration: underline;
     text-underline-offset: 4px;
-    text-decoration-color: var(--color-warm-grey);
+    text-decoration-color: var(--color-vermilion);
   }
 </style>

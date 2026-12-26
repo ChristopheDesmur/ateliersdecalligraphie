@@ -33,15 +33,15 @@ const zengChapters = [
   title="Traductions littéraires du chinois — Nouvelles de Lu Yin et Zeng Jixin"
   description="Traductions intégrales de nouvelles chinoises par Christophe Desmur : 'Père' de Lu Yin (1924) et 'La Guerre entre les rats et les hommes' de Zeng Jixin.">
 
-  <div class="max-w-5xl mx-auto">
+  <div class="w-full">
     <!-- Fil d’Ariane -->
-    <nav aria-label="Fil d’Ariane" class="text-xs text-gray-500 dark:text-gray-400 mb-6 sm:mb-8">
+    <nav aria-label="Fil d’Ariane" class="text-xs text-soft-ink mb-6 sm:mb-8">
       <ol class="flex items-center gap-1.5 flex-wrap">
         <li><a href="/" class="hover:underline">Accueil</a></li>
         <li aria-hidden="true">/</li>
-        <li><span class="text-gray-500">Culture & Chinois</span></li>
+        <li><span class="text-soft-ink">Culture & Chinois</span></li>
         <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-gray-800 dark:text-gray-200 font-medium">Traductions littéraires</li>
+        <li aria-current="page" class="text-ink font-medium">Traductions littéraires</li>
       </ol>
     </nav>
 
@@ -50,15 +50,15 @@ const zengChapters = [
       <div class="lg:col-span-8 flex flex-col">
         <h1
           id="traductions-heading"
-          class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 dark:text-gray-100 leading-tight">
+          class="h-section">
           Traductions littéraires du chinois
         </h1>
 
-        <p class="text-lg sm:text-xl font-serif italic text-indigo-800 dark:text-indigo-300 mt-3">
+        <p class="text-lg sm:text-xl font-serif italic text-ink mt-3">
           Nouvelles et textes d’auteurs chinois traduits et commentés par Christophe Desmur
         </p>
 
-        <p class="text-base text-gray-600 dark:text-gray-300 mt-5 leading-relaxed">
+        <p class="text-base text-soft-ink mt-5 leading-relaxed">
           Titulaire d’un <strong>Master de traduction littéraire chinois-français</strong> et d’une maîtrise en langue et civilisation chinoises, Christophe Desmur propose ici ses traductions intégrales de deux œuvres emblématiques de la modernité littéraire chinoise, accompagnées d’appareils critiques et biographiques.
         </p>
 
@@ -70,7 +70,7 @@ const zengChapters = [
           </a>
           <a
             href="#zeng-jixin-section"
-            class="inline-flex items-center px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs sm:text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+            class="btn btn-line">
             Nouvelle « La Guerre des rats » (Zeng Jixin) &darr;
           </a>
         </div>
@@ -84,7 +84,7 @@ const zengChapters = [
             width="600"
             height="400"
             loading="lazy"
-            class="w-full h-auto object-cover mb-4 aspect-[3/2]"
+            class="photo-mono w-full h-auto object-cover mb-4 aspect-[3/2]"
            decoding="async"/>
           <p class="eyebrow">
             Le traducteur
@@ -113,31 +113,31 @@ const zengChapters = [
             width="240"
             height="300"
             loading="lazy"
-            class="w-44 h-auto object-cover mb-4"
+            class="photo-mono w-44 h-auto object-cover mb-4"
            decoding="async"/>
-          <span class="text-xs uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400">
+          <span class="eyebrow block mb-4">
             Mouvement du 4 mai 1919
           </span>
           <h2 id="lu-yin-heading" class="h-item">
             « Père » (Fuqin — 父亲)
           </h2>
-          <p class="text-sm font-serif italic text-gray-600 dark:text-gray-300 mt-1">
+          <p class="text-sm font-serif italic text-soft-ink mt-1">
             Nouvelle de Lu Yin (1899–1934)
           </p>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">
+          <p class="text-xs text-soft-ink mt-3 leading-relaxed">
             Écrite en 1924, cette nouvelle intime sous forme de journal relate les sentiments tourmentés d’un jeune homme face à son père opiomane et sa jeune belle-mère. Un témoignage poignant sur les tensions familiales et l’émancipation dans la Chine des années 1920.
           </p>
 
           <a
             href="/pere-nouvelle"
-            class="btn btn-ink">
+            class="btn btn-ink mt-5">
             Lire la nouvelle (début) &rarr;
           </a>
         </div>
 
         <!-- Chapitres de la nouvelle -->
         <div class="lg:col-span-8">
-          <h3 class="eyebrow mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">
+          <h3 class="eyebrow mb-4 pb-2 border-b border-warm-grey">
             Sommaire des chapitres de la nouvelle
           </h3>
           <ol class="space-y-3">
@@ -145,21 +145,21 @@ const zengChapters = [
               <li>
                 <a
                   href={`/${chap.slug}`}
-                  class="group border-b border-warm-grey py-4 flex items-start justify-between gap-4 hover:text-ink transition-colors">
+                  class="group border-b border-warm-grey py-4 flex items-start justify-between gap-4 hover:text-vermilion transition-colors">
                   <div class="flex items-start gap-3">
-                    <span class="font-serif text-lg text-indigo-700 dark:text-indigo-400 font-bold select-none shrink-0 mt-0.5">
+                    <span class="font-serif text-lg text-ink font-bold select-none shrink-0 mt-0.5">
                       0{idx + 1}
                     </span>
                     <div>
-                      <h4 class="font-semibold text-gray-900 dark:text-gray-100 text-sm group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
+                      <h4 class="font-semibold text-ink text-sm group-hover:text-vermilion transition">
                         {chap.title}
                       </h4>
-                      <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      <p class="text-xs text-soft-ink mt-0.5">
                         {chap.desc}
                       </p>
                     </div>
                   </div>
-                  <span class="text-xs font-semibold text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1">
+                  <span class="text-xs font-semibold text-soft-ink group-hover:text-vermilion group-hover:translate-x-0.5 transition-transform shrink-0 mt-1">
                     Lire &rarr;
                   </span>
                 </a>
@@ -168,19 +168,19 @@ const zengChapters = [
           </ol>
 
           <!-- Études littéraires sur Lu Yin -->
-          <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-            <h4 class="text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 mb-3">
+          <div class="mt-8 pt-6 border-t border-warm-grey">
+            <h4 class="eyebrow mb-3">
               Études critiques et biographie de Lu Yin
             </h4>
             <div class="grid sm:grid-cols-2 gap-2.5">
               {luYinStudies.map((study) => (
                 <a
                   href={study.href}
-                  class="border-b border-warm-grey py-3 hover:text-ink transition-colors">
-                  <span class="font-medium text-xs text-gray-900 dark:text-gray-100 block">
+                  class="border-b border-warm-grey py-3 hover:text-vermilion transition-colors">
+                  <span class="font-medium text-xs text-ink block">
                     {study.title}
                   </span>
-                  <span class="text-[11px] text-gray-500 dark:text-gray-400 block mt-0.5">
+                  <span class="text-[11px] text-soft-ink block mt-0.5">
                     {study.desc}
                   </span>
                 </a>
@@ -195,28 +195,28 @@ const zengChapters = [
     <section id="zeng-jixin-section" class="mt-16 pt-12 border-t border-warm-grey" aria-labelledby="zeng-heading">
       <div class="grid lg:grid-cols-12 gap-8 items-start">
         <div class="lg:col-span-4">
-          <span class="text-xs uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400">
+          <span class="eyebrow block mb-4">
             Littérature chinoise contemporaine
           </span>
           <h2 id="zeng-heading" class="h-item">
             « La Guerre entre les rats et les hommes »
           </h2>
-          <p class="text-sm font-serif italic text-gray-600 dark:text-gray-300 mt-1">
+          <p class="text-sm font-serif italic text-soft-ink mt-1">
             Nouvelle de Zeng Jixin (曾纪鑫, né en 1963)
           </p>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">
+          <p class="text-xs text-soft-ink mt-3 leading-relaxed">
             Récit puissant et insolite puisé dans les souvenirs d’enfance d’un village rural enneigé. La confrontation tragi-comique entre les hommes et les rongeurs devient le miroir des mœurs et des luttes pour la subsistance dans la Chine rurale.
           </p>
 
           <div class="mt-6 flex flex-col gap-2">
             <a
               href="/zeng-jixin-la-guerre-entre-les-rats-et-les-hommes-nouvelle"
-              class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition shadow-xs text-center">
+              class="btn btn-ink">
               Lire la nouvelle (chapitre 1) &rarr;
             </a>
             <a
               href="/zeng-jixin"
-              class="text-xs text-gray-600 dark:text-gray-400 hover:underline text-center mt-1">
+              class="text-xs text-soft-ink hover:underline text-center mt-1">
               Biographie de Zeng Jixin (曾纪鑫) &rarr;
             </a>
           </div>
@@ -224,7 +224,7 @@ const zengChapters = [
 
         <!-- Sommaire des 5 chapitres -->
         <div class="lg:col-span-8">
-          <h3 class="eyebrow mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">
+          <h3 class="eyebrow mb-4 pb-2 border-b border-warm-grey">
             Sommaire des 5 chapitres de la nouvelle
           </h3>
           <ol class="space-y-3">
@@ -232,21 +232,21 @@ const zengChapters = [
               <li>
                 <a
                   href={`/${chap.slug}`}
-                  class="group border-b border-warm-grey py-4 flex items-start justify-between gap-4 hover:text-ink transition-colors">
+                  class="group border-b border-warm-grey py-4 flex items-start justify-between gap-4 hover:text-vermilion transition-colors">
                   <div class="flex items-start gap-3">
-                    <span class="font-serif text-lg text-indigo-700 dark:text-indigo-400 font-bold select-none shrink-0 mt-0.5">
+                    <span class="font-serif text-lg text-ink font-bold select-none shrink-0 mt-0.5">
                       0{idx + 1}
                     </span>
                     <div>
-                      <h4 class="font-semibold text-gray-900 dark:text-gray-100 text-sm group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
+                      <h4 class="font-semibold text-ink text-sm group-hover:text-vermilion transition">
                         {chap.title}
                       </h4>
-                      <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      <p class="text-xs text-soft-ink mt-0.5">
                         {chap.desc}
                       </p>
                     </div>
                   </div>
-                  <span class="text-xs font-semibold text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1">
+                  <span class="text-xs font-semibold text-soft-ink group-hover:text-vermilion group-hover:translate-x-0.5 transition-transform shrink-0 mt-1">
                     Lire &rarr;
                   </span>
                 </a>

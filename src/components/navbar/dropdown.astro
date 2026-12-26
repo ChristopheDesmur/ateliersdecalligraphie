@@ -17,7 +17,7 @@ const { title, lastItem, children, active = false } = Astro.props as {
   <div class="group">
     <button
       type="button"
-      class="nav-trigger flex min-h-12 lg:min-h-11 items-center justify-between gap-1.5 w-full lg:w-auto lg:px-3 text-ink hover:text-soft-ink transition-colors cursor-pointer"
+      class="nav-trigger flex min-h-12 lg:min-h-11 items-center justify-between gap-1.5 w-full lg:w-auto lg:px-3 text-ink hover:text-vermilion transition-colors cursor-pointer"
       data-active={active ? "" : undefined}
       aria-haspopup="true"
       aria-expanded="false">
@@ -38,14 +38,14 @@ const { title, lastItem, children, active = false } = Astro.props as {
         "dropdown-menu hidden lg:absolute w-full lg:w-60 z-30 lg:pt-2",
         lastItem ? "lg:right-0 origin-top-right" : "lg:left-0 origin-top-left",
       ]}>
-      <ul class="pb-3 lg:py-2 lg:bg-paper lg:border lg:border-warm-grey lg:shadow-xl flex flex-col">
+      <ul class="pb-3 lg:py-2 lg:bg-paper lg:border lg:border-ink flex flex-col">
         {
           children.map((item) => (
             <li>
               <a
                 href={item.path}
                 aria-current={item.active ? "page" : undefined}
-                class="dropdown-link flex min-h-11 items-center gap-3 pl-4 lg:px-5 font-serif text-lg text-ink hover:text-soft-ink hover:bg-paper-deep transition-colors">
+                class="dropdown-link flex min-h-11 items-center gap-3 pl-4 lg:px-5 text-base text-ink hover:text-vermilion hover:bg-paper-deep transition-colors">
                 {item.title}
               </a>
             </li>
@@ -58,6 +58,6 @@ const { title, lastItem, children, active = false } = Astro.props as {
 
 <style>
   .dropdown-link[aria-current="page"] {
-    box-shadow: inset 2px 0 0 var(--color-vermilion);
+    box-shadow: inset 3px 0 0 var(--color-vermilion);
   }
 </style>

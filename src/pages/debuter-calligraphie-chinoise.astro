@@ -78,30 +78,30 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
     }
   ])} />
 
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+  <div class="w-full py-4">
 
     <!-- Fil d’Ariane -->
-    <nav aria-label="Fil d’Ariane" class="text-xs text-gray-500 dark:text-gray-400 mb-8">
+    <nav aria-label="Fil d’Ariane" class="text-xs text-soft-ink mb-8">
       <ol class="flex items-center gap-1.5 flex-wrap">
-        <li><a href="/" class="hover:underline hover:text-gray-900 dark:hover:text-gray-200 transition-colors">Accueil</a></li>
+        <li><a href="/" class="hover:underline hover:text-vermilion transition-colors">Accueil</a></li>
         <li aria-hidden="true">/</li>
-        <li><span class="text-gray-500 dark:text-gray-400">Découvrir</span></li>
+        <li><span class="text-soft-ink">Découvrir</span></li>
         <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-gray-900 dark:text-gray-100 font-medium">Débuter la calligraphie chinoise</li>
+        <li aria-current="page" class="text-ink font-medium">Débuter la calligraphie chinoise</li>
       </ol>
     </nav>
 
     <!-- Header éditorial -->
     <header class="py-6 sm:py-10 border-b border-warm-grey" aria-labelledby="guide-title">
       <div class="max-w-3xl">
-        <p class="text-xs font-semibold tracking-widest uppercase text-indigo-600 dark:text-indigo-400 mb-3">
+        <p class="eyebrow block mb-4">
           Guide d’initiation · Christophe Desmur
         </p>
-        <h1 id="guide-title" class="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium text-gray-950 dark:text-gray-100 leading-tight">
+        <h1 id="guide-title" class="h-section">
           Comment débuter la calligraphie chinoise :<br class="hidden sm:inline" />
-          <span class="text-indigo-700 dark:text-indigo-400">le guide essentiel du geste et des outils</span>
+          <span class="text-soft-ink">le guide essentiel du geste et des outils</span>
         </h1>
-        <p class="mt-5 text-base sm:text-lg text-gray-700 dark:text-gray-300 font-serif leading-relaxed">
+        <p class="lede mt-5">
           Dans la tradition chinoise, la calligraphie (<em>shūfǎ</em> 書法) n’est ni un simple exercice d’écriture, ni un dessin figé. C’est l’art d’animer l’espace par le souffle, l’encre et le corps tout entier. Ce guide rassemble les repères fondamentaux pour franchir le pas sereinement.
         </p>
 
@@ -126,15 +126,15 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
     </header>
 
     <!-- SECTION 1 : LES 4 TRÉSORS DU LETTRÉ -->
-    <section id="tresors" class="section border-t border-warm-grey" aria-labelledby="heading-tresors">
+    <section id="tresors" class="section border-t border-ink" aria-labelledby="heading-tresors">
       <div class="max-w-3xl mb-8">
-        <span class="eyebrow">
+        <span class="eyebrow block mb-4">
           Les outils traditionnels
         </span>
         <h2 id="heading-tresors" class="h-section">
           Les Quatre Trésors du lettré (Wénfáng Sìbǎo 文房四宝)
         </h2>
-        <p class="mt-3 text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
+        <p class="mt-3 text-sm sm:text-base text-soft-ink leading-relaxed">
           Depuis l’antiquité chinoise, le calligraphe entretient un rapport intime et respectueux avec ses quatre compagnons d’étude. Chaque outil possède son tempérament et dialogue avec les autres.
         </p>
       </div>
@@ -144,11 +144,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
         <article class="card">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">L’outil</span>
-              <span class="text-xl font-serif font-bold text-gray-900 dark:text-gray-100">Bǐ 笔</span>
+              <span class="eyebrow">L’outil</span>
+              <span class="text-xl font-serif font-bold text-ink">Bǐ 笔</span>
             </div>
-            <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">Le pinceau chinois</h3>
-            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            <h3 class="font-serif text-xl leading-snug text-ink mb-2">Le pinceau chinois</h3>
+            <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
               Composé de poils d’animaux (chèvre, belette/loup, lièvre) montés sur une tige de bambou. Pour débuter, un pinceau à poils mixtes (<em>jianhao</em>, cœur ferme et extérieur souple) de taille moyenne offre le meilleur compromis de fermeté et de réserve d’encre.
             </p>
           </div>
@@ -158,11 +158,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
         <article class="card">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">La matière</span>
-              <span class="text-xl font-serif font-bold text-gray-900 dark:text-gray-100">Mò 墨</span>
+              <span class="eyebrow">La matière</span>
+              <span class="text-xl font-serif font-bold text-ink">Mò 墨</span>
             </div>
-            <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">L’encre de Chine</h3>
-            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            <h3 class="font-serif text-xl leading-snug text-ink mb-2">L’encre de Chine</h3>
+            <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
               Traditionnellement présentée sous forme de bâton solide fabriqué à partir de suie de pin et de colle animale parfumée. Le broyage avec un peu d’eau claire sur la pierre est un moment d’apaisement sensoriel qui prépare le regard et le calme intérieur.
             </p>
           </div>
@@ -172,11 +172,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
         <article class="card">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">La matrice</span>
-              <span class="text-xl font-serif font-bold text-gray-900 dark:text-gray-100">Yàn 砚</span>
+              <span class="eyebrow">La matrice</span>
+              <span class="text-xl font-serif font-bold text-ink">Yàn 砚</span>
             </div>
-            <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">La pierre à encre</h3>
-            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            <h3 class="font-serif text-xl leading-snug text-ink mb-2">La pierre à encre</h3>
+            <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
               Taillée dans un schiste ou une ardoise naturelle au grain très fin, elle permet de frotter le bâton sans le rayer et retient l’encre liquide dans son réservoir en légère pente. Les pierres de Duan ou de She sont les plus réputées.
             </p>
           </div>
@@ -186,11 +186,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
         <article class="card">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Le support</span>
-              <span class="text-xl font-serif font-bold text-gray-900 dark:text-gray-100">Xuānzhǐ 宣纸</span>
+              <span class="eyebrow">Le support</span>
+              <span class="text-xl font-serif font-bold text-ink">Xuānzhǐ 宣纸</span>
             </div>
-            <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">Le papier de riz absorbant</h3>
-            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            <h3 class="font-serif text-xl leading-snug text-ink mb-2">Le papier de riz absorbant</h3>
+            <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
               Fabriqué à base d’écorce de santal bleu et de paille de riz. Il réagit instantanément à l’eau : toute hésitation s’y imprime. Pour débuter, un papier demi-traité (<em>shuxuan</em> ou papier journal quadrillé) permet de s’exercer sans excès de diffusion.
             </p>
           </div>
@@ -198,7 +198,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
       </div>
 
       <div class="mt-6 border-l border-vermilion pl-5">
-        <span class="text-indigo-600 dark:text-indigo-400 font-bold text-base" aria-hidden="true">💡</span>
+        <span class="seal-mark" aria-hidden="true"></span>
         <span>
           <strong>Bon à savoir pour vos premiers pas :</strong> Lors de nos cours hebdomadaires et particuliers à Lyon, la totalité de ce matériel traditionnel authentique est mise à votre disposition. Vous n’avez pas besoin d’acheter de fournitures pour débuter.
         </span>
@@ -206,34 +206,34 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
     </section>
 
     <!-- SECTION 2 : POSTURE ET TENUE DU PINCEAU -->
-    <section id="posture" class="section border-t border-warm-grey" aria-labelledby="heading-posture">
+    <section id="posture" class="section border-t border-ink" aria-labelledby="heading-posture">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <div class="lg:col-span-7 space-y-4">
-          <span class="eyebrow">
+          <span class="eyebrow block mb-4">
             Le corps et l’outil
           </span>
           <h2 id="heading-posture" class="h-section">
             La tenue verticale du pinceau et la posture du corps
           </h2>
-          <p class="text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
+          <p class="text-sm sm:text-base text-soft-ink leading-relaxed">
             Contrairement à un stylo ou un feutre occidental que l’on tient incliné, le pinceau chinois se tient <strong>rigoureusement à la verticale</strong> par rapport au papier (méthode de préhension à cinq doigts, <em>wǔzhǐ zhíbǐ fǎ</em>).
           </p>
 
-          <ul class="space-y-3 text-xs sm:text-sm text-gray-700 dark:text-gray-300">
+          <ul class="space-y-3 text-xs sm:text-sm text-soft-ink">
             <li class="flex items-start gap-2.5">
-              <span class="h-px w-3 shrink-0 translate-y-[0.7em] bg-soft-ink" aria-hidden="true"></span>
+              <span class="h-1.5 w-1.5 shrink-0 translate-y-[0.55em] bg-vermilion" aria-hidden="true"></span>
               <span><strong>Le pouce et l’index</strong> pincent le manche à mi-hauteur pour lui donner sa verticalité.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <span class="h-px w-3 shrink-0 translate-y-[0.7em] bg-soft-ink" aria-hidden="true"></span>
+              <span class="h-1.5 w-1.5 shrink-0 translate-y-[0.55em] bg-vermilion" aria-hidden="true"></span>
               <span><strong>Le majeur et l’annulaire</strong> soutiennent l’arrière de la tige pour stabiliser l’angle.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <span class="h-px w-3 shrink-0 translate-y-[0.7em] bg-soft-ink" aria-hidden="true"></span>
+              <span class="h-1.5 w-1.5 shrink-0 translate-y-[0.55em] bg-vermilion" aria-hidden="true"></span>
               <span><strong>Le poignet est suspendu :</strong> il ne repose jamais sur la table. Le coude est dégagé, libérant l’épaule et tout le haut du corps.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <span class="h-px w-3 shrink-0 translate-y-[0.7em] bg-soft-ink" aria-hidden="true"></span>
+              <span class="h-1.5 w-1.5 shrink-0 translate-y-[0.55em] bg-vermilion" aria-hidden="true"></span>
               <span><strong>L’assise :</strong> dos droit, bassin légèrement basculé vers l’avant, pieds ancrés à plat sur le sol et respiration ventrale libre.</span>
             </li>
           </ul>
@@ -247,22 +247,22 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
             height="400"
             loading="lazy"
             decoding="async"
-            class="w-full h-auto object-cover"
+            class="photo-mono w-full h-auto object-cover"
           />
         </div>
       </div>
     </section>
 
     <!-- SECTION 3 : LES 8 TRAITS DU CARACTÈRE YONG -->
-    <section id="yong" class="section border-t border-warm-grey" aria-labelledby="heading-yong">
+    <section id="yong" class="section border-t border-ink" aria-labelledby="heading-yong">
       <div class="max-w-3xl mb-8">
-        <span class="eyebrow">
+        <span class="eyebrow block mb-4">
           La grammaire du tracé
         </span>
         <h2 id="heading-yong" class="h-section">
-          Les 8 traits fondamentaux : le principe du caractère Yong (永字八法)
+          Les 8 traits fondamentaux&nbsp;: le principe du caractère Yong (永字八法)
         </h2>
-        <p class="mt-3 text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
+        <p class="mt-3 text-sm sm:text-base text-soft-ink leading-relaxed">
           Dans la tradition calligraphique attribuée au grand maître Wang Xizhi (IV<sup>e</sup> siècle), le caractère <strong>Yong (永, « éternité »)</strong> concentre à lui seul les huit mouvements élémentaires qui permettent de calligraphier n’importe quel idéogramme du style régulier (<em>Kaishu</em>).
         </p>
       </div>
@@ -278,43 +278,43 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
             decoding="async"
             class="mx-auto w-48 h-48 object-contain mb-4"
           />
-          <span class="font-serif text-2xl font-bold text-gray-900 dark:text-gray-100">永 · Yǒng</span>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Éternité · La matrice universelle</p>
+          <span class="font-serif text-2xl font-bold text-ink">永 · Yǒng</span>
+          <p class="text-xs text-soft-ink mt-1">Éternité · La matrice universelle</p>
         </div>
 
         <div class="md:col-span-8">
           <ol class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
             <li class="border-b border-warm-grey py-3">
-              <strong class="text-indigo-700 dark:text-indigo-400">1. Ce (侧) · Le point (Diǎn 点) :</strong>
-              <span class="text-gray-600 dark:text-gray-300 block mt-0.5">Poser le pinceau avec appui franc, semblable à une goutte suspendue.</span>
+              <strong class="text-ink">1. Ce (侧) · Le point (Diǎn 点) :</strong>
+              <span class="text-soft-ink block mt-0.5">Poser le pinceau avec appui franc, semblable à une goutte suspendue.</span>
             </li>
             <li class="border-b border-warm-grey py-3">
-              <strong class="text-indigo-700 dark:text-indigo-400">2. Le (勒) · L’horizontal (Héng 横) :</strong>
-              <span class="text-gray-600 dark:text-gray-300 block mt-0.5">Attaque dosée, progression tendue de gauche à droite, terminaison ronde.</span>
+              <strong class="text-ink">2. Le (勒) · L’horizontal (Héng 横) :</strong>
+              <span class="text-soft-ink block mt-0.5">Attaque dosée, progression tendue de gauche à droite, terminaison ronde.</span>
             </li>
             <li class="border-b border-warm-grey py-3">
-              <strong class="text-indigo-700 dark:text-indigo-400">3. Nu (努) · Le vertical (Shù 竖) :</strong>
-              <span class="text-gray-600 dark:text-gray-300 block mt-0.5">Colonne vertébrale du caractère, descendant avec force et rectitude.</span>
+              <strong class="text-ink">3. Nu (努) · Le vertical (Shù 竖) :</strong>
+              <span class="text-soft-ink block mt-0.5">Colonne vertébrale du caractère, descendant avec force et rectitude.</span>
             </li>
             <li class="border-b border-warm-grey py-3">
-              <strong class="text-indigo-700 dark:text-indigo-400">4. Di (趯) · Le crochet (Gōu 钩) :</strong>
-              <span class="text-gray-600 dark:text-gray-300 block mt-0.5">Impulsion vive vers le haut et la gauche, comme un ressort relâché.</span>
+              <strong class="text-ink">4. Di (趯) · Le crochet (Gōu 钩) :</strong>
+              <span class="text-soft-ink block mt-0.5">Impulsion vive vers le haut et la gauche, comme un ressort relâché.</span>
             </li>
             <li class="border-b border-warm-grey py-3">
-              <strong class="text-indigo-700 dark:text-indigo-400">5. Ce (策) · Le trait montant (Tí 提) :</strong>
-              <span class="text-gray-600 dark:text-gray-300 block mt-0.5">Élancement du bas-gauche vers le haut-droit avec pointe effilée.</span>
+              <strong class="text-ink">5. Ce (策) · Le trait montant (Tí 提) :</strong>
+              <span class="text-soft-ink block mt-0.5">Élancement du bas-gauche vers le haut-droit avec pointe effilée.</span>
             </li>
             <li class="border-b border-warm-grey py-3">
-              <strong class="text-indigo-700 dark:text-indigo-400">6. Lüe (掠) · La courbe descendante gauche (Piě 撇) :</strong>
-              <span class="text-gray-600 dark:text-gray-300 block mt-0.5">Balayage régulier et gracieux, aminci progressivement vers le bas.</span>
+              <strong class="text-ink">6. Lüe (掠) · La courbe descendante gauche (Piě 撇) :</strong>
+              <span class="text-soft-ink block mt-0.5">Balayage régulier et gracieux, aminci progressivement vers le bas.</span>
             </li>
             <li class="border-b border-warm-grey py-3">
-              <strong class="text-indigo-700 dark:text-indigo-400">7. Zhuo (啄) · Le trait court (Duǎnpiě 短撇) :</strong>
-              <span class="text-gray-600 dark:text-gray-300 block mt-0.5">Coup de bec rapide et précis, vif comme l’éclair.</span>
+              <strong class="text-ink">7. Zhuo (啄) · Le trait court (Duǎnpiě 短撇) :</strong>
+              <span class="text-soft-ink block mt-0.5">Coup de bec rapide et précis, vif comme l’éclair.</span>
             </li>
             <li class="border-b border-warm-grey py-3">
-              <strong class="text-indigo-700 dark:text-indigo-400">8. Zhe (磔) · L’appui descendant droit (Nà 捺) :</strong>
-              <span class="text-gray-600 dark:text-gray-300 block mt-0.5">Descente progressive, écrasement au pied du trait puis sortie en pointe effilée.</span>
+              <strong class="text-ink">8. Zhe (磔) · L’appui descendant droit (Nà 捺) :</strong>
+              <span class="text-soft-ink block mt-0.5">Descente progressive, écrasement au pied du trait puis sortie en pointe effilée.</span>
             </li>
           </ol>
         </div>
@@ -322,45 +322,45 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
     </section>
 
     <!-- SECTION 4 : FAUT-IL PARLER CHINOIS & SHODO -->
-    <section class="section border-t border-warm-grey" aria-labelledby="heading-questions">
+    <section class="section border-t border-ink" aria-labelledby="heading-questions">
       <div class="grid sm:grid-cols-2 gap-8">
         <div class="space-y-3">
-          <h3 id="heading-questions" class="text-xl font-serif font-medium text-gray-950 dark:text-gray-100">
+          <h3 id="heading-questions" class="text-xl font-serif text-ink">
             Faut-il savoir parler chinois ?
           </h3>
-          <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
             C’est la question la plus fréquente que se posent les curieux. <strong>La réponse est clairement non.</strong>
           </p>
-          <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-            La calligraphie est un art visuel, spatial et corporel. On apprend à lire le sens, la symbolique et l’énergie du caractère au moment précis où on le trace. Pour ceux qui désirent approfondir la langue parlée en parallèle, Christophe Desmur propose également des <a href="/cours-de-chinois" class="text-indigo-600 dark:text-indigo-400 underline font-medium">cours de chinois et sinogrammes</a>.
+          <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
+            La calligraphie est un art visuel, spatial et corporel. On apprend à lire le sens, la symbolique et l’énergie du caractère au moment précis où on le trace. Pour ceux qui désirent approfondir la langue parlée en parallèle, Christophe Desmur propose également des <a href="/cours-de-chinois" class="text-ink underline font-medium">cours de chinois et sinogrammes</a>.
           </p>
         </div>
 
         <div class="space-y-3">
-          <h3 class="text-xl font-serif font-medium text-gray-950 dark:text-gray-100">
+          <h3 class="text-xl font-serif text-ink">
             Calligraphie chinoise ou Shodō ?
           </h3>
-          <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
             Le Shodō japonais (書道, « la voie du pinceau ») trouve son origine directe dans la transmission de l’écriture chinoise (書法, <em>shūfǎ</em>).
           </p>
-          <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-            Les deux pratiques partagent les mêmes outils, la même posture et la même exigence de présence. Le Shodō insiste particulièrement sur la spontanéité du zen et intègre les kanas japonais, tandis que la calligraphie chinoise explore en profondeur la richesse des styles régulier, courant et cursif. Consultez notre essai sur le <a href="/shodo-voie-pinceau" class="text-indigo-600 dark:text-indigo-400 underline font-medium">Shodō et la voie du pinceau</a>.
+          <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
+            Les deux pratiques partagent les mêmes outils, la même posture et la même exigence de présence. Le Shodō insiste particulièrement sur la spontanéité du zen et intègre les kanas japonais, tandis que la calligraphie chinoise explore en profondeur la richesse des styles régulier, courant et cursif. Consultez notre essai sur le <a href="/shodo-voie-pinceau" class="text-ink underline font-medium">Shodō et la voie du pinceau</a>.
           </p>
         </div>
       </div>
     </section>
 
     <!-- SECTION 5 : PASSER À LA PRATIQUE À LYON -->
-    <section class="section border-t border-warm-grey" aria-labelledby="heading-pratique">
+    <section class="section border-t border-ink" aria-labelledby="heading-pratique">
       <div class="band section">
         <div class="max-w-2xl mb-8">
-          <span class="text-xs uppercase tracking-wider font-semibold text-indigo-700 dark:text-indigo-300">
+          <span class="eyebrow block mb-4">
             Passer de la théorie à la pratique
           </span>
           <h2 id="heading-pratique" class="h-section">
             Rejoignez un atelier de calligraphie à Lyon
           </h2>
-          <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 mt-2 leading-relaxed">
+          <p class="text-xs sm:text-sm text-soft-ink mt-2 leading-relaxed">
             Rien ne remplace le contact vivant avec l’encre et le regard bienveillant d’un enseignant diplômé. Deux formules s’offrent à vous selon votre rythme :
           </p>
         </div>
@@ -370,13 +370,13 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
             <div>
               <span class="eyebrow">En groupe</span>
               <h3 class="font-serif text-xl leading-snug text-ink mt-1">Cours collectifs hebdomadaires</h3>
-              <p class="text-xs text-gray-600 dark:text-gray-400 mt-2 leading-relaxed">
+              <p class="text-xs text-soft-ink mt-2 leading-relaxed">
                 Au {dojo.name} (lundi soir) ou chez Miroirs du Ciel (mercredi matin) à la Croix-Rousse. {prices.cours_collectifs.trimestre}&nbsp;€/trimestre, matériel fourni.
               </p>
             </div>
             <a
               href="/cours-collectifs#trial-heading"
-              class="mt-5 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition">
+              class="btn btn-ink mt-5">
               Essayer un cours sans engagement &rarr;
             </a>
           </div>
@@ -385,13 +385,13 @@ const contactMailHref = `mailto:${contact.email}?subject=Renseignement%20d%C3%A9
             <div>
               <span class="eyebrow">À domicile</span>
               <h3 class="font-serif text-xl leading-snug text-ink mt-1">Cours particuliers sur mesure</h3>
-              <p class="text-xs text-gray-600 dark:text-gray-400 mt-2 leading-relaxed">
+              <p class="text-xs text-soft-ink mt-2 leading-relaxed">
                 Christophe se déplace chez vous à Lyon et son agglomération. {prices.cours_individuel_domicile.ttc_heure}&nbsp;€ TTC/h avec {prices.cours_individuel_domicile.reduction_impot_pct}&nbsp;% de crédit d’impôt (Coop A Dom).
               </p>
             </div>
             <a
               href="/cours-individuel-a-domicile"
-              class="mt-5 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white font-medium text-xs transition">
+              class="btn btn-ink mt-5">
               Découvrir les cours particuliers &rarr;
             </a>
           </div>

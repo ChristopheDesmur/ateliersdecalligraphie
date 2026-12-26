@@ -15,7 +15,7 @@ const available = artwork.availability === "Disponible";
 
 <article data-reveal class:list={["group", className]}>
   <a href={href} class="block" aria-label={`${artwork.character} — ${artwork.frenchMeaning} : voir l’œuvre`}>
-    <div class="ink-frame flex items-center justify-center p-[8%]" style={`aspect-ratio: ${aspect};`}>
+    <div class="art-frame p-[8%]" style={`aspect-ratio: ${aspect};`}>
       <img
         src={artwork.src}
         alt={artwork.alt}
@@ -23,16 +23,16 @@ const available = artwork.availability === "Disponible";
         height={artwork.height}
         loading="lazy"
         decoding="async"
-        class="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal"
+        class="max-h-full max-w-full object-contain"
       />
     </div>
   </a>
-  <div class="mt-5 flex items-start justify-between gap-6 border-t border-warm-grey pt-4">
+  <div class="mt-5 flex items-start justify-between gap-6 pt-1">
     <div class="min-w-0">
-      <h3 class="font-serif text-4xl leading-none text-ink" lang="zh-Hant">
-        <a href={href} class="hover:text-soft-ink transition-colors">{artwork.character}</a>
+      <h3 class="font-serif text-5xl leading-none text-ink" lang="zh-Hant">
+        <a href={href} class="hover:text-vermilion transition-colors">{artwork.character}</a>
       </h3>
-      <p class="mt-2 font-serif text-lg text-soft-ink leading-snug">{artwork.frenchMeaning}</p>
+      <p class="mt-3 text-base text-soft-ink leading-snug">{artwork.frenchMeaning}</p>
     </div>
     <p class="eyebrow shrink-0 pt-1 text-right">
       {available ? "Disponible" : "Vendue"}
