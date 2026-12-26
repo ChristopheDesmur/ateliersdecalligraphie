@@ -16,10 +16,10 @@ export const getStaticPaths: GetStaticPaths = () =>
   );
 
 export const GET: APIRoute = async ({ props }) => {
-  const { max, quality } = VARIANTS[props.variant as Variant];
+  const { max, webp } = VARIANTS[props.variant as Variant];
   const image = await sharp(`./public${props.src}`)
     .resize({ width: max, height: max, fit: "inside", withoutEnlargement: true })
-    .webp({ quality })
+    .webp(webp)
     .toBuffer();
   return new Response(new Uint8Array(image), { headers: { "Content-Type": "image/webp" } });
 };

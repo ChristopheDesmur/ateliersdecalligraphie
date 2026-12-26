@@ -5,10 +5,11 @@ import type { Artwork } from "./artworks";
 // public/assets. Une version n’existe que si l’original est plus grand :
 // sinon l’original est servi tel quel, sans recompression.
 export const VARIANTS = {
-  /** Vignette de 80 px, écrans haute densité compris */
-  vignette: { max: 200, quality: 80 },
+  /** Vignette de 80 px, écrans haute densité compris ; sans perte, pour que
+      l’encre reste d’un noir pur (#000000) */
+  vignette: { max: 200, webp: { lossless: true } },
   /** Vue principale ; l’original reste réservé à l’agrandissement */
-  vue: { max: 1600, quality: 92 },
+  vue: { max: 1600, webp: { quality: 92 } },
 } as const;
 
 export type Variant = keyof typeof VARIANTS;
