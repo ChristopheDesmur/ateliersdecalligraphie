@@ -1,5 +1,7 @@
 ---
 import Base from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/gallery/Breadcrumbs.astro";
+import OtherWorkshops from "../components/other-workshops.astro";
 import RelatedPages from "../components/related-pages.astro";
 import { prices } from "../data/prices";
 import { contact, telHref } from "../data/contact";
@@ -42,15 +44,13 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
 
   <div class="w-full">
     <!-- Fil d’Ariane -->
-    <nav aria-label="Fil d’Ariane" class="text-xs text-soft-ink mb-6 sm:mb-8">
-      <ol class="flex items-center gap-1.5 flex-wrap">
-        <li><a href="/" class="hover:underline">Accueil</a></li>
-        <li aria-hidden="true">/</li>
-        <li><span class="text-soft-ink">Pour les groupes</span></li>
-        <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-ink font-medium">Universités & Grandes écoles</li>
-      </ol>
-    </nav>
+    <Breadcrumbs
+      items={[
+        { label: "Accueil", href: "/" },
+        { label: "Ateliers de groupe", href: "/atelier-de-groupe" },
+        { label: "Universités & grandes écoles" },
+      ]}
+    />
 
     <!-- Hero Section : Two-column desktop, natural stack on mobile -->
     <header class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start" aria-labelledby="hero-title">
@@ -230,6 +230,9 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
         </div>
       </div>
     </section>
+
+    <!-- Autres publics et retour à la vue d’ensemble -->
+    <OtherWorkshops current="/universites-et-grandes-ecoles" />
 
     <!-- Navigation contextuelle groupée -->
     <RelatedPages current="/universites-et-grandes-ecoles" />

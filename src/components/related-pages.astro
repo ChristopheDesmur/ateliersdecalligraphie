@@ -1,24 +1,25 @@
 ---
+import { interventions } from "@/data/interventions";
+
 export interface Props {
   current: string;
 }
 const { current } = Astro.props;
 
-const audienceLinks = [
-  { href: "/ecoles-primaires", label: "Écoles primaires & enfants" },
-  { href: "/colleges", label: "Collèges (temps scolaire)" },
-  { href: "/formats-atelier-pour-les-lycees", label: "Lycées (modules & pause méridienne)" },
-  { href: "/universites-et-grandes-ecoles", label: "Universités & grandes écoles" },
-  { href: "/comites-entreprise", label: "Comités d’entreprise (CSE) & équipes" },
-  { href: "/maisons-de-retraite", label: "Maisons de retraite & résidences seniors" },
-].filter((p) => p.href !== current);
+// Les pages d’ateliers de groupe présentent déjà les autres publics dans la page
+// (cartes de la vue d’ensemble, bloc « Autres formats d’ateliers ») : on ne les
+// répète pas ici.
+const showAudiences =
+  current !== "/atelier-de-groupe" && !interventions.some((item) => item.href === current);
+
+const audienceLinks = interventions.map(({ href, title }) => ({ href, label: title }));
 
 const generalLinks = [
   { href: "/cours-collectifs", label: "Cours collectifs hebdomadaires à Lyon" },
   { href: "/cours-individuel-a-domicile", label: "Cours individuels à domicile (Lyon)" },
   { href: "/tarifs", label: "Tarifs des cours et ateliers" },
   { href: "/atelier-de-groupe", label: "Ateliers de groupe pour structures" },
-].filter((p) => p.href !== current);
+].filter((p) => p.href !== current && (showAudiences || p.href !== "/atelier-de-groupe"));
 
 const editorialLinks = [
   { href: "/debuter-calligraphie-chinoise", label: "Guide : débuter la calligraphie chinoise" },
@@ -36,25 +37,27 @@ const editorialLinks = [
     Pour aller plus loin
   </h2>
 
-  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 text-sm">
+  <div class:list={["grid sm:grid-cols-2 gap-8 text-sm", showAudiences && "lg:grid-cols-3"]}>
     <!-- Groupe 1 : Autres publics -->
-    <div>
-      <h3 class="eyebrow text-ink mb-3">
-        Pour d’autres publics
-      </h3>
-      <ul>
-        {audienceLinks.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              class="related-link">
-              <span class="text-vermilion select-none" aria-hidden="true">&rarr;</span>
-              <span>{link.label}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
+    {showAudiences && (
+      <div>
+        <h3 class="eyebrow text-ink mb-3">
+          Pour d’autres publics
+        </h3>
+        <ul>
+          {audienceLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="related-link">
+                <span class="text-vermilion select-none" aria-hidden="true">&rarr;</span>
+                <span>{link.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
 
     <!-- Groupe 2 : Cours & Formules à Lyon -->
     <div>

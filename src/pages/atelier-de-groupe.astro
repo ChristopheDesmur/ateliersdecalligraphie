@@ -1,5 +1,7 @@
 ---
 import Base from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/gallery/Breadcrumbs.astro";
+import OfferCards from "../components/editorial/OfferCards.astro";
 import RelatedPages from "../components/related-pages.astro";
 import { prices } from "../data/prices";
 import { interventions } from "../data/interventions";
@@ -8,6 +10,15 @@ import { venues } from "../data/venues";
 
 const dojo = venues["dojo-zen-de-lyon"];
 const miroirs = venues["miroirs-du-ciel"];
+
+const formats = interventions.map((item) => ({
+  title: item.title,
+  meta: item.eyebrow,
+  description: item.description,
+  detail: `${item.rate} € HT / heure`,
+  href: item.href,
+  cta: "Voir le programme",
+}));
 
 const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’information%20atelier%20de%20groupe`;
 ---
@@ -70,15 +81,12 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
 
   <div class="w-full">
     <!-- Fil d’Ariane -->
-    <nav aria-label="Fil d’Ariane" class="text-xs text-soft-ink mb-6 sm:mb-8">
-      <ol class="flex items-center gap-1.5 flex-wrap">
-        <li><a href="/" class="hover:underline">Accueil</a></li>
-        <li aria-hidden="true">/</li>
-        <li><span class="text-soft-ink">Pour les groupes</span></li>
-        <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-ink font-medium">Vue d’ensemble des ateliers</li>
-      </ol>
-    </nav>
+    <Breadcrumbs
+      items={[
+        { label: "Accueil", href: "/" },
+        { label: "Ateliers de groupe" },
+      ]}
+    />
 
     <!-- Hero Section : Two-column desktop, natural stack on mobile -->
     <header class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start" aria-labelledby="hero-title">
@@ -94,6 +102,17 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
         <p class="lede italic mt-5">
           Des formules adaptées pour chaque public, établissement et collectivité à Lyon
         </p>
+
+        <!-- Sur mobile et tablette, un CTA discret précède la grande image -->
+        <div class="mt-5 lg:mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href={contactMailHref} class="btn btn-line lg:hidden" data-hero-cta>
+            Demander un projet d’atelier
+          </a>
+          <a href="#formats" class="link-arrow">
+            <span>Choisir selon votre public</span>
+            <span class="arrow" aria-hidden="true">&darr;</span>
+          </a>
+        </div>
 
         <!-- Image mobile uniquement (sous le sous-titre) -->
         <div class="mt-6 lg:hidden">
@@ -140,6 +159,15 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
       </div>
 
     </header>
+
+    <!-- Les formats par public : navigation centrale de la page -->
+    <section id="formats" class="mt-12 sm:mt-16 scroll-mt-6" aria-labelledby="formats-heading">
+      <h2 id="formats-heading" class="h-section mb-8">
+        Choisissez votre format d’atelier selon votre public
+      </h2>
+
+      <OfferCards items={formats} label="Formats d’ateliers par public" columns={3} reveal={false} />
+    </section>
 
     <!-- Informations clés (Grille sobre, scannable et non-SaaS) -->
     <section class="mt-10 sm:mt-14 py-8 wash" aria-label="Informations pratiques">
@@ -221,37 +249,6 @@ const contactMailHref = `mailto:${contact.email}?subject=Demande%20d’informati
           </p>
         </li>
       </ul>
-    </section>
-
-    <!-- Grille des formats d’ateliers par public -->
-    <section class="mt-12 sm:mt-16" aria-labelledby="formats-heading">
-      <h2 id="formats-heading" class="h-item mb-8">
-        Choisissez votre format d’atelier selon votre public
-      </h2>
-
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {interventions.map((item) => (
-          <a
-            href={item.href}
-            class="group border-t border-warm-grey pt-5 flex flex-col justify-between">
-            <div>
-              <span class="eyebrow">
-                {item.eyebrow}
-              </span>
-              <h3 class="font-serif text-xl leading-snug text-ink mt-1 group-hover:text-vermilion transition-colors">
-                {item.title}
-              </h3>
-              <p class="text-sm text-soft-ink mt-2 leading-relaxed">
-                {item.description}
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-warm-grey flex items-center justify-between text-xs text-soft-ink">
-              <span>{item.rate} € HT / h</span>
-              <span class="font-semibold group-hover:translate-x-0.5 transition-transform text-ink">Découvrir &rarr;</span>
-            </div>
-          </a>
-        ))}
-      </div>
     </section>
 
     <!-- Foire aux questions pour les établissements et entreprises -->

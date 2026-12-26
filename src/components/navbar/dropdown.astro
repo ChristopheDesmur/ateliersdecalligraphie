@@ -3,6 +3,8 @@ interface Item {
   title: string;
   path: string;
   active?: boolean;
+  /** Page parente de la page courante (sans être la page courante). */
+  inSection?: boolean;
 }
 
 const { title, lastItem, children, active = false } = Astro.props as {
@@ -44,7 +46,7 @@ const { title, lastItem, children, active = false } = Astro.props as {
             <li>
               <a
                 href={item.path}
-                aria-current={item.active ? "page" : undefined}
+                aria-current={item.active ? "page" : item.inSection ? "true" : undefined}
                 class="dropdown-link flex min-h-11 items-center gap-3 pl-4 lg:px-5 text-base text-ink hover:text-vermilion hover:bg-wash transition-colors">
                 {item.title}
               </a>
@@ -57,7 +59,7 @@ const { title, lastItem, children, active = false } = Astro.props as {
 </li>
 
 <style>
-  .dropdown-link[aria-current="page"] {
+  .dropdown-link[aria-current] {
     color: var(--color-vermilion);
     box-shadow: inset 3px 0 0 var(--color-vermilion);
   }

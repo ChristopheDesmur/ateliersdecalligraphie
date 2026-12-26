@@ -1,0 +1,66 @@
+---
+// other-workshops.astro - « Autres formats d’ateliers », en bas des pages de chaque
+// public : les autres publics, puis le retour à la vue d’ensemble.
+import { interventions } from "@/data/interventions";
+
+export interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+
+const others = interventions.filter((item) => item.href !== current);
+---
+
+<nav class="mt-16 pt-10 section-rule" aria-labelledby="other-workshops-heading">
+  <h2 id="other-workshops-heading" class="h-item mb-6">
+    Autres formats d’ateliers
+  </h2>
+
+  <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 border-b border-warm-grey">
+    {others.map((item) => (
+      <li class="border-t border-warm-grey">
+        <a href={item.href} class="workshop-link">
+          <span class="workshop-link__title">{item.title}</span>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      </li>
+    ))}
+    <li class="border-t border-warm-grey">
+      <a href="/atelier-de-groupe" class="workshop-link workshop-link--all">
+        <span class="workshop-link__title">Tous les ateliers de groupe</span>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .workshop-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+    padding-block: 0.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--color-ink);
+    transition: color 0.2s var(--ease-ink);
+  }
+  .workshop-link .arrow {
+    color: var(--color-vermilion);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+  }
+  .workshop-link:hover {
+    color: var(--color-vermilion);
+  }
+  .workshop-link:hover .workshop-link__title,
+  .workshop-link--all .workshop-link__title {
+    text-decoration: underline;
+    text-decoration-color: var(--color-vermilion);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+</style>

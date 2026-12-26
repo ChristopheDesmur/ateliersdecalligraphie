@@ -13,14 +13,18 @@ export interface OfferItem {
 export interface Props {
   items: OfferItem[];
   label?: string;
+  /** Colonnes sur grand écran (deux sur tablette, une sur mobile). */
+  columns?: 2 | 3;
+  /** Apparition au défilement ; à désactiver quand les cartes sont la navigation principale. */
+  reveal?: boolean;
 }
 
-const { items, label } = Astro.props;
+const { items, label, columns = 2, reveal = true } = Astro.props;
 ---
 
-<ul class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5" aria-label={label}>
+<ul class:list={["grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5", columns === 3 && "lg:grid-cols-3"]} aria-label={label}>
   {items.map((item) => (
-    <li data-reveal class="flex">
+    <li data-reveal={reveal ? "" : undefined} class="flex">
       <article class="card card-interactive offer-card">
         <h3 class="card-title">
           <a href={item.href} class="offer-card__link">{item.title}</a>
@@ -69,6 +73,11 @@ const { items, label } = Astro.props;
   .offer-card:has(.offer-card__link:focus-visible) {
     outline: 2px solid var(--color-vermilion);
     outline-offset: 3px;
+  }
+  /* Au survol, la carte inverse ses jetons alors que le contour reste sur le fond
+     de la page : --color-shu garde plus de 3:1 sur blanc comme sur noir. */
+  .offer-card:hover:has(.offer-card__link:focus-visible) {
+    outline-color: var(--color-shu);
   }
 
 </style>

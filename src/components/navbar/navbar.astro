@@ -11,7 +11,21 @@ const menuitems = [
     children: [
       { title: "Ateliers", path: "/cours-collectifs" },
       { title: "Cours individuels", path: "/cours-individuel-a-domicile" },
-      { title: "Interventions", path: "/atelier-de-groupe" },
+      {
+        title: "Interventions",
+        path: "/atelier-de-groupe",
+        // Pages de la rubrique dont l’URL n’est pas sous /atelier-de-groupe.
+        // Liste en dur : l’en-tête est aussi rendu à la demande (/admin), où
+        // interventions.yaml ne peut pas être lu au chargement du module.
+        section: [
+          "/ecoles-primaires",
+          "/colleges",
+          "/formats-atelier-pour-les-lycees",
+          "/universites-et-grandes-ecoles",
+          "/comites-entreprise",
+          "/maisons-de-retraite",
+        ],
+      },
       { title: "Œuvres", path: "/galerie" },
     ],
   },
@@ -34,6 +48,8 @@ const menuitems = [
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (path: string) =>
   path !== "#" && (current === path || current.startsWith(`${path}/`));
+const isInSection = (item: { path: string; section?: string[] }) =>
+  isActive(item.path) || (item.section?.some(isActive) ?? false);
 ---
 
 <header class="wrap">
@@ -75,8 +91,8 @@ const isActive = (path: string) =>
                 {item.children && (
                   <Dropdown
                     title={item.title}
-                    children={item.children.map((c) => ({ ...c, active: isActive(c.path) }))}
-                    active={item.children.some((c) => isActive(c.path))}
+                    children={item.children.map((c) => ({ ...c, active: isActive(c.path), inSection: isInSection(c) }))}
+                    active={item.children.some(isInSection)}
                     lastItem={index === menuitems.length - 1}
                   />
                 )}

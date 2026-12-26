@@ -10,6 +10,10 @@ export interface Props {
 
 const { items } = Astro.props;
 
+// URL absolues et identiques aux canoniques, qui portent une barre oblique finale.
+const canonical = (path: string) =>
+  new URL(path.replace(/\/*$/, "/"), Astro.site || "https://ateliersdecalligraphie.com").toString();
+
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -17,7 +21,7 @@ const breadcrumbSchema = {
     "@type": "ListItem",
     "position": index + 1,
     "name": item.label,
-    ...(item.href ? { "item": new URL(item.href, Astro.site || "https://ateliersdecalligraphie.com").toString() } : {})
+    "item": canonical(item.href ?? Astro.url.pathname)
   }))
 };
 ---
@@ -28,9 +32,9 @@ const breadcrumbSchema = {
       const isLast = index === items.length - 1;
       return (
         <li class="flex items-center gap-2">
-          {index > 0 && <span aria-hidden="true" class="text-warm-grey">/</span>}
+          {index > 0 && <span aria-hidden="true" class="text-soft-ink">/</span>}
           {item.href && !isLast ? (
-            <a href={item.href} class="underline decoration-vermilion underline-offset-4 hover:text-vermilion">
+            <a href={item.href} class="inline-block py-2 -my-2 underline decoration-vermilion underline-offset-4 hover:text-vermilion">
               {item.label}
             </a>
           ) : (
