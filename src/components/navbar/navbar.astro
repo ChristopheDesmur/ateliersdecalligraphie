@@ -46,7 +46,7 @@ const isActive = (path: string) =>
           <span class="hidden sm:inline text-sm leading-none text-soft-ink translate-y-[0.2em]">chinoise · Lyon</span>
         </a>
         <div class="flex items-center gap-1 lg:hidden">
-          <a href="/cours-collectifs#trial-heading" class="btn btn-ink min-h-11 px-3 py-2 text-[0.8rem] whitespace-nowrap">
+          <a href="/cours-collectifs#trial-heading" class="btn btn-accent min-h-11 px-3 py-2 text-[0.8rem] whitespace-nowrap">
             Essayer un cours
           </a>
           <button
@@ -96,7 +96,7 @@ const isActive = (path: string) =>
           }
         </ul>
         <div class="lg:ml-5 mt-5 lg:mt-0 flex items-center gap-2 pb-4 lg:pb-0">
-          <a href="/cours-collectifs#trial-heading" class="btn btn-ink hidden lg:inline-flex min-h-11 py-2 px-5 text-sm whitespace-nowrap">
+          <a href="/cours-collectifs#trial-heading" class="btn btn-accent hidden lg:inline-flex min-h-11 py-2 px-5 text-sm whitespace-nowrap">
             Essayer un cours
           </a>
           <button
@@ -236,6 +236,11 @@ const isActive = (path: string) =>
   .logo:hover .logo-seal { background: var(--color-ink); }
 
   /* Rubrique active : un trait rouge sous le libellé (pas seulement la couleur) */
+  .nav-link[aria-current="page"],
+  :global(.nav-trigger[data-active]),
+  :global(.nav-trigger[aria-expanded="true"]) {
+    color: var(--color-vermilion);
+  }
   .nav-link[aria-current="page"] span,
   :global(.nav-trigger[data-active] > span:first-child) {
     text-decoration: underline;

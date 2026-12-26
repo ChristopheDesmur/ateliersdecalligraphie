@@ -14,6 +14,8 @@ const title = hero.title || "Découvrez l’art de la calligraphie chinoise";
 const intro = hero.intro || "Christophe Desmur vous accompagne dans la découverte du pinceau, du geste et des caractères chinois, à travers des ateliers collectifs et des cours individuels.";
 const primaryCta = hero.primary_cta || { label: "Découvrir les cours", url: "/cours-collectifs" };
 const secondaryCta = hero.secondary_cta || { label: "Voir les œuvres", url: "/galerie" };
+// Les mots « calligraphie chinoise » du titre, s’ils y figurent, sont en vermillon.
+const titleParts = title.split(/(calligraphie chinoise)/i);
 const image = hero.image;
 const hasImage = Boolean(image?.src);
 ---
@@ -21,7 +23,7 @@ const hasImage = Boolean(image?.src);
 <section class:list={["hero pt-2 pb-16 sm:pt-6 sm:pb-24", !hasImage && "hero--text"]} aria-labelledby="hero-title">
   <p class="hero-eyebrow eyebrow eyebrow-mark">{eyebrow}</p>
 
-  <h1 id="hero-title" class="hero-title display">{title}</h1>
+  <h1 id="hero-title" class="hero-title display">{titleParts.map((part, i) => i % 2 ? <span class="text-vermilion">{part}</span> : part)}</h1>
 
   {hasImage && (
     <figure class="hero-media">
@@ -51,7 +53,7 @@ const hasImage = Boolean(image?.src);
 
     <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
       {primaryCta.label && (
-        <a href={primaryCta.url || "/cours-collectifs"} class="btn btn-ink">{primaryCta.label}</a>
+        <a href={primaryCta.url || "/cours-collectifs"} class="btn btn-accent">{primaryCta.label}</a>
       )}
       {secondaryCta.label && (
         <a href={secondaryCta.url || "/galerie"} class="btn btn-line">{secondaryCta.label}</a>

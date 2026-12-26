@@ -101,16 +101,22 @@
   /* Papier, encre, sceau — palette unique du site public.
      paper       fond                    paper-deep  fond discret (images, encadrés)
      ink         texte et filets forts   soft-ink    texte secondaire (7,5:1 sur blanc)
-     warm-grey   filets fins             vermilion   le rouge du sceau : repères, liens,
-                                                     survols, états actifs, un CTA
-     seal        aplat rouge sous texte blanc, identique dans tous les contextes */
+     warm-grey   filets fins             vermilion   rouge du texte : sur-titres, liens,
+                                                     survols, états actifs (5,2:1 sur wash)
+     seal        aplat rouge sous texte blanc, identique dans tous les contextes
+     seal-hover  ce même aplat au survol
+     shu         朱, vermillon vif : filets et repères seulement, jamais de texte
+     wash        lavis rouge pâle, pour une section ou un encadré */
   --color-paper: #FFFFFF;
   --color-paper-deep: #F5F5F5;
   --color-ink: #111111;
   --color-soft-ink: #555555;
   --color-warm-grey: #D6D6D6;
-  --color-vermilion: #C62828;
-  --color-seal: #C62828;
+  --color-vermilion: #B83232;
+  --color-seal: #B83232;
+  --color-seal-hover: #852D2D;
+  --color-shu: #C74732;
+  --color-wash: #F8EEEB;
 
   --container-editorial: 1240px;
 }
@@ -583,8 +589,8 @@
 /* ============================================================
    Site public — « Papier, encre, sceau »
    ------------------------------------------------------------
-   Blanc, noir, et un seul rouge : celui du sceau apposé sur
-   l’œuvre. Aucune ombre, aucun arrondi, aucun dégradé.
+   Blanc, noir, et le vermillon du sceau apposé sur l’œuvre,
+   avec son lavis pâle. Aucune ombre, aucun arrondi, aucun dégradé.
    Les composants n’utilisent que les jetons du bloc @theme ;
    le mode sombre et la bande noire (.band) redéfinissent ces
    jetons, sans variantes `dark:` dans les gabarits.
@@ -616,8 +622,11 @@
   --color-ink: #FFFFFF;
   --color-soft-ink: #BDBDBD;
   --color-warm-grey: #3D3D3D;
-  /* Rouge éclairci pour le texte et les repères : 5,9:1 sur noir */
-  --color-vermilion: #F0605A;
+  /* Rouge éclairci pour le texte et les repères : 6,4:1 sur noir */
+  --color-vermilion: #F0705C;
+  /* Sur noir, l’aplat s’avive au survol au lieu de s’assombrir */
+  --color-seal-hover: #C74732;
+  --color-wash: #231716;
 }
 
 /* Sur fond noir, ces mêmes surfaces se détachent par un gris d’encre */
@@ -673,7 +682,29 @@
     font-weight: 500;
     letter-spacing: 0;
     line-height: 1.45;
-    color: var(--color-ink);
+    color: var(--color-vermilion);
+  }
+
+  /* Filet de section : un trait d’encre, amorcé par une touche de vermillon */
+  .section-rule {
+    position: relative;
+    border-top: 1px solid var(--color-ink);
+  }
+  .section-rule::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 4rem;
+    height: 3px;
+    background: var(--color-shu);
+  }
+  /* Après un lavis ou la bande noire, le changement de fond suffit à séparer */
+  :is(.wash, .band) + .section.section-rule {
+    border-top-color: transparent;
+  }
+  :is(.wash, .band) + .section.section-rule::before {
+    content: none;
   }
 
   /* Le sceau : carré rouge plein, unique motif graphique du site */
@@ -754,17 +785,17 @@
     font-variant-numeric: lining-nums tabular-nums;
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--color-ink);
+    color: var(--color-vermilion);
   }
 
-  /* Entrée d’une série : un filet d’encre, puis le texte. */
+  /* Entrée d’une série : un filet vermillon, puis le texte. */
   .card {
     position: relative;
     display: flex;
     flex-direction: column;
     width: 100%;
     padding-block: 1.25rem 1.5rem;
-    border-top: 2px solid var(--color-ink);
+    border-top: 2px solid var(--color-shu);
     color: var(--color-ink);
   }
 
@@ -773,14 +804,17 @@
   .card-interactive {
     padding: 1.5rem;
     border: 1px solid var(--color-ink);
+    border-top: 2px solid var(--color-shu);
     background: var(--color-paper);
     transition: background-color 0.25s var(--ease-ink);
   }
   .card-interactive:hover {
-    border-color: #111111;
+    border-inline-color: #111111;
+    border-bottom-color: #111111;
   }
   .dark .card-interactive:hover {
-    border-color: #FFFFFF;
+    border-inline-color: #FFFFFF;
+    border-bottom-color: #FFFFFF;
   }
   @media (min-width: 640px) {
     .card-interactive {
@@ -791,7 +825,7 @@
   /* Encadré d’information */
   .note {
     padding: 1.25rem 1.5rem;
-    background: var(--color-paper-deep);
+    background: var(--color-wash);
     color: var(--color-soft-ink);
   }
 
@@ -828,18 +862,19 @@
     background: transparent;
   }
   .btn-line:hover {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    border-color: var(--color-vermilion);
+    background: var(--color-wash);
+    color: var(--color-vermilion);
   }
 
-  /* À réserver à un seul CTA majeur par page */
+  /* L’action principale : en-tête, haut de page et bande finale.
+     Les actions répétées dans la page restent à l’encre (.btn-ink). */
   .btn-accent {
     background: var(--color-seal);
     color: #FFFFFF;
   }
   .btn-accent:hover {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--color-seal-hover);
   }
 
   /* Lien éditorial : texte souligné de rouge + flèche */
@@ -860,6 +895,7 @@
   }
   .link-arrow .arrow {
     display: inline-block;
+    color: var(--color-vermilion);
     transition: transform 0.3s var(--ease-ink);
   }
   .link-arrow:hover {
@@ -887,13 +923,13 @@
   .year-btn:hover,
   .year-toggle:hover,
   .filter-btn:hover {
-    color: var(--color-ink);
+    color: var(--color-vermilion);
   }
   .year-btn.is-active,
   .filter-btn.is-active,
   .year-btn[aria-pressed="true"],
   .filter-btn[aria-pressed="true"] {
-    color: var(--color-ink);
+    color: var(--color-vermilion);
     border-bottom-color: var(--color-vermilion);
   }
 
@@ -904,6 +940,17 @@
     box-shadow: 0 0 0 100vmax var(--color-paper);
     clip-path: inset(0 -100vmax);
   }
+
+  /* Lavis vermillon pleine largeur : une section par page, pour le rythme */
+  .wash {
+    background: var(--color-wash);
+    box-shadow: 0 0 0 100vmax var(--color-wash);
+    clip-path: inset(0 -100vmax);
+  }
+  /* Un encadré posé sur le lavis reprend le fond du papier */
+  .wash .note {
+    background: var(--color-paper);
+  }
 }
 
 /* Textes longs (articles, traductions) */
@@ -911,7 +958,7 @@
   --tw-prose-body: var(--color-ink);
   --tw-prose-headings: var(--color-ink);
   --tw-prose-lead: var(--color-ink);
-  --tw-prose-links: var(--color-ink);
+  --tw-prose-links: var(--color-vermilion);
   --tw-prose-bold: var(--color-ink);
   --tw-prose-counters: var(--color-soft-ink);
   --tw-prose-bullets: var(--color-vermilion);
@@ -975,7 +1022,7 @@
   transition: border-color 0.2s var(--ease-ink);
 }
 a:hover > .art-frame {
-  border-color: var(--color-ink);
+  border-color: var(--color-vermilion);
 }
 
 @media (prefers-reduced-motion: reduce) {

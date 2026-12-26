@@ -56,7 +56,7 @@ const isSold = artwork.availability === "Vendue";
 
     <div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
       <p class="meta">
-        <span class="text-ink">{isSold ? "Vendue" : "Disponible à l’acquisition"}</span>
+        <span class={isSold ? "text-ink" : "text-vermilion"}>{isSold ? "Vendue" : "Disponible à l’acquisition"}</span>
         {!isSold && <span> · {artwork.price}</span>}
       </p>
 

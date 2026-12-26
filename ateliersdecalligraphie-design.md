@@ -10,7 +10,7 @@ The current site already has strong content: Chinese calligraphy in Lyon, collec
 
 ### "Paper, ink, seal"
 
-White paper, black ink, and one red: the seal stamped on a finished calligraphy. A restrained editorial design inspired by:
+White paper, black ink, and vermilion (朱色, *shu-iro*): the red of the seal stamped on a finished calligraphy. A restrained editorial design inspired by:
 
 - contemporary art publications and Swiss graphic design
 - white space and deliberate rhythm
@@ -37,10 +37,21 @@ The public site uses one set of tokens, defined in the `@theme` block of `src/st
 | `ink` | `#111111` | `#FFFFFF` | Text, strong rules, buttons |
 | `soft-ink` | `#555555` | `#BDBDBD` | Secondary text |
 | `warm-grey` | `#D6D6D6` | `#3D3D3D` | Hairlines |
-| `vermilion` | `#C62828` | `#F0605A` | Red for text, links, markers, focus and active states |
-| `seal` | `#C62828` | `#C62828` | Solid red fill, under white text |
+| `vermilion` | `#B83232` | `#F0705C` | Red for text: section labels, numbers, links, focus and active states |
+| `seal` | `#B83232` | `#B83232` | Solid red fill, under white text |
+| `seal-hover` | `#852D2D` | `#C74732` | The same fill on hover |
+| `shu` | `#C74732` | `#C74732` | Brighter vermilion for rules and marks. Never for text: too little contrast on `wash` |
+| `wash` | `#F8EEEB` | `#231716` | Pale red background: one section per page, notes, hovered menu items |
 
-Red is an accent: links, hover and active states, list bullets, the seal, and at most one important button per page (`.btn-accent`). It must never become the dominant colour. No gradients.
+Red is the second voice of the site, after ink. It is used for:
+
+- section labels (`.eyebrow`), step numbers (`.numeral`), and the words “calligraphie chinoise” in the homepage title. All other headings, and the column labels of the footer and related links, stay in ink;
+- links, and hover, open, selected and active states;
+- the main action (`.btn-accent`): header, top of the page and closing band. Actions repeated further down the page stay in ink (`.btn-ink`);
+- rules: a short stroke at the start of each section rule (`.section-rule`), the top of cards, the footer;
+- one full-width pale red section per page at most (`.wash`).
+
+It must never become the dominant colour: no large solid red areas and no gradients.
 
 ### Light and dark themes
 
@@ -51,7 +62,7 @@ Red is an accent: links, hover and active states, list bullets, the seal, and at
 
 ### The seal
 
-The solid red square is the only graphic motif. It appears in the logo, on the corner of the homepage photograph, beside some section labels (`.eyebrow-mark`) and notes (`.seal-mark`). It is always square, flat and `#C62828`. Do not add other ornaments.
+The solid red square is the only graphic motif. It appears in the logo, on the corner of the homepage photograph, beside some section labels (`.eyebrow-mark`) and notes (`.seal-mark`). It is always square, flat and `#B83232`. The only other mark is the short vermilion stroke of `.section-rule`. Do not add other ornaments.
 
 ## Typography
 
@@ -80,7 +91,7 @@ The fonts are served from `src/assets/fonts`, with no request to Google Fonts. E
 ## Geometry and spacing
 
 - **Square corners everywhere:** cards, buttons, images, notes, menus and dialogs. No shadows.
-- **Rules carry the structure:** 1px hairlines between entries, 2px ink above a numbered or listed entry (`.card`), a closed 1px ink frame for a clickable card (`.card-interactive`).
+- **Rules carry the structure:** 1px hairlines between entries, 2px vermilion above a numbered or listed entry (`.card`), a closed 1px ink frame with a vermilion top for a clickable card (`.card-interactive`).
 - **Width:** `.wrap` centres content at 1240px, with side margins (`--gutter`) of 16 to 56px.
 - **Rhythm:** `.section` adds 4 to 7.5rem above and below. Running text stays under 36 to 38rem wide.
 - **Touch targets:** buttons are at least 48px high; text links with an arrow and filters, 44px.
@@ -134,7 +145,7 @@ short description
 short description
 `Voir les œuvres →`
 
-Implemented as four square, framed cards in two columns, without numbers or colour. Each turns black on hover.
+Implemented as four square, framed cards in two columns, without numbers. A vermilion rule tops each one, and each turns black on hover.
 
 ### 3. The practice
 
@@ -150,7 +161,7 @@ Use the three existing ideas:
 
 Present them horizontally on desktop and vertically on mobile.
 
-Each item has a 2px ink rule and one concise sentence.
+Each item has a 2px vermilion rule and one concise sentence.
 
 Add a large brush/calligraphy detail photograph or artwork crop beside the text.
 

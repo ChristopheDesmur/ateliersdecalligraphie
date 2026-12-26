@@ -49,7 +49,7 @@ const customMailHref = `mailto:${contact.email}?subject=${encodeURIComponent(cus
   </p>
 
   <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-    <a href={isSold ? customMailHref : mailHref} class="btn btn-ink">
+    <a href={isSold ? customMailHref : mailHref} class="btn btn-accent">
       {isSold ? "Commander une œuvre similaire" : "Demander des informations"}
     </a>
     <div class="flex flex-wrap gap-3">

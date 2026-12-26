@@ -31,7 +31,7 @@ const editorialLinks = [
 ].filter((p) => p.href !== current);
 ---
 
-<nav class="mt-16 pt-10 border-t border-ink" aria-label="Pour aller plus loin">
+<nav class="mt-16 pt-10 section-rule" aria-label="Pour aller plus loin">
   <h2 class="eyebrow mb-8">
     Pour aller plus loin
   </h2>
@@ -39,7 +39,7 @@ const editorialLinks = [
   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 text-sm">
     <!-- Groupe 1 : Autres publics -->
     <div>
-      <h3 class="eyebrow mb-3">
+      <h3 class="eyebrow text-ink mb-3">
         Pour d’autres publics
       </h3>
       <ul>
@@ -48,7 +48,7 @@ const editorialLinks = [
             <a
               href={link.href}
               class="related-link">
-              <span class="text-ink select-none" aria-hidden="true">&rarr;</span>
+              <span class="text-vermilion select-none" aria-hidden="true">&rarr;</span>
               <span>{link.label}</span>
             </a>
           </li>
@@ -58,7 +58,7 @@ const editorialLinks = [
 
     <!-- Groupe 2 : Cours & Formules à Lyon -->
     <div>
-      <h3 class="eyebrow mb-3">
+      <h3 class="eyebrow text-ink mb-3">
         Formules & Pratique à Lyon
       </h3>
       <ul>
@@ -67,7 +67,7 @@ const editorialLinks = [
             <a
               href={link.href}
               class="related-link">
-              <span class="text-ink select-none" aria-hidden="true">&rarr;</span>
+              <span class="text-vermilion select-none" aria-hidden="true">&rarr;</span>
               <span>{link.label}</span>
             </a>
           </li>
@@ -77,7 +77,7 @@ const editorialLinks = [
 
     <!-- Groupe 3 : Culture & Découverte -->
     <div>
-      <h3 class="eyebrow mb-3">
+      <h3 class="eyebrow text-ink mb-3">
         Culture & Découverte
       </h3>
       <ul>
@@ -86,7 +86,7 @@ const editorialLinks = [
             <a
               href={link.href}
               class="related-link">
-              <span class="text-ink select-none" aria-hidden="true">&rarr;</span>
+              <span class="text-vermilion select-none" aria-hidden="true">&rarr;</span>
               <span>{link.label}</span>
             </a>
           </li>
