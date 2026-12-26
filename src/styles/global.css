@@ -1016,7 +1016,13 @@
 .ink-frame img[src*="christophe-desmur-calligraphie-dedicace"],
 .photo-mono[src*="christophe-desmur-calligraphie-dedicace"],
 .ink-frame img[src*="christophe-desmur-calligraphie-zen-sceau"],
-.photo-mono[src*="christophe-desmur-calligraphie-zen-sceau"] {
+.photo-mono[src*="christophe-desmur-calligraphie-zen-sceau"],
+.ink-frame img[src*="christophe-desmur-calligraphie-chinoise"],
+.photo-mono[src*="christophe-desmur-calligraphie-chinoise"],
+.ink-frame img[src*="christophe-desmur-apposition-sceau"],
+.photo-mono[src*="christophe-desmur-apposition-sceau"],
+.ink-frame img[src*="cours-calligraphie-ecoles-primaires"],
+.photo-mono[src*="cours-calligraphie-ecoles-primaires"] {
   filter: none;
 }
 
