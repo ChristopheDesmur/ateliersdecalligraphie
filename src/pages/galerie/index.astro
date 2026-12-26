@@ -4,6 +4,7 @@ import Container from "@/components/container.astro";
 import RelatedPages from "@/components/related-pages.astro";
 import Breadcrumbs from "@/components/gallery/Breadcrumbs.astro";
 import ArtworkCard from "@/components/gallery/ArtworkCard.astro";
+import ArtworkCarousel from "@/components/gallery/ArtworkCarousel.astro";
 import AcquisitionProcess from "@/components/gallery/AcquisitionProcess.astro";
 import PersonalizedCalligraphyCTA from "@/components/gallery/PersonalizedCalligraphyCTA.astro";
 import GalleryFAQ from "@/components/gallery/GalleryFAQ.astro";
@@ -44,6 +45,13 @@ const collectionSchema = {
   description="Découvrez les calligraphies chinoises originales de Christophe Desmur. Pièces uniques à l’encre de Chine, disponibles à l’acquisition sur demande à Lyon.">
 
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(collectionSchema)} />
+  <!-- Sans JavaScript, la page reste la grille d’œuvres habituelle -->
+  <noscript slot="head">
+    <style is:inline>
+      #oeuvres #artwork-carousel, #oeuvres .view-switch { display: none; }
+      #oeuvres #artworks-grid { display: grid; }
+    </style>
+  </noscript>
 
   <Container>
     <!-- Fil d’Ariane accessible avec microdonnées -->
@@ -100,12 +108,12 @@ const collectionSchema = {
     </header>
 
     <!-- ================================================================= -->
-    <!-- GRILLE D’ŒUVRES AVEC FILTRES DISCRETS                             -->
+    <!-- PARCOURS UNE À UNE OU GRILLE, AVEC FILTRES DISCRETS               -->
     <!-- ================================================================= -->
-    <section id="oeuvres" class="scroll-mt-24" aria-labelledby="collection-heading">
+    <section id="oeuvres" class="scroll-mt-24" data-view="carousel" aria-labelledby="collection-heading">
       
       <!-- Barre d’outils / Filtres d’accessibilité légers -->
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-ink pb-5 mb-12">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-ink pb-5 mb-6">
         <div>
           <h2 id="collection-heading" class="h-item">
             Œuvres originales disponibles à l’acquisition
@@ -129,10 +137,18 @@ const collectionSchema = {
         </nav>
       </div>
 
+      <!-- Mode de visite : une œuvre à la fois, ou toute la collection -->
+      <div class="view-switch mb-6 flex flex-wrap items-center gap-x-6" role="group" aria-label="Mode d’affichage">
+        <button type="button" class="view-btn" data-set-view="carousel" aria-pressed="true">Une à une</button>
+        <button type="button" class="view-btn" data-set-view="grid" aria-pressed="false">Vue d’ensemble</button>
+      </div>
+
+      <ArtworkCarousel artworks={artworks} />
+
       <!-- Grille d’œuvres -->
       <div id="artworks-grid" class="grid grid-cols-1 gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-12">
-        {artworks.map((artwork, index) => (
-          <ArtworkCard artwork={artwork} priority={index < 3} />
+        {artworks.map((artwork) => (
+          <ArtworkCard artwork={artwork} />
         ))}
       </div>
 
@@ -206,6 +222,13 @@ const collectionSchema = {
     <RelatedPages current="/galerie" />
   </Container>
 
+  <style>
+    [data-view="carousel"] #artworks-grid,
+    [data-view="grid"] :global(#artwork-carousel) {
+      display: none;
+    }
+  </style>
+
   <!-- Script interactif léger pour les filtres -->
   <script is:inline>
     (function() {
@@ -237,6 +260,10 @@ const collectionSchema = {
               card.style.display = 'none';
             }
           });
+
+          document.getElementById('oeuvres')?.dispatchEvent(
+            new CustomEvent('gallery:filter', { detail: filter })
+          );
 
           if (noResults) {
             noResults.classList.toggle('hidden', visibleCount > 0);

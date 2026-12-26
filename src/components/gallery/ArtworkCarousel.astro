@@ -1,0 +1,588 @@
+---
+// ArtworkCarousel.astro - Parcours des œuvres une à une, avec vignettes et vue agrandie.
+// Le défilement (tactile compris) est natif : piste horizontale en scroll-snap.
+// Le script ne fait que synchroniser position, cartel, vignettes et agrandissement.
+import type { Artwork } from "@/data/artworks";
+import { artworkImage } from "@/data/artwork-images";
+
+export interface Props {
+  artworks: Artwork[];
+}
+
+const { artworks } = Astro.props;
+const total = artworks.length;
+const label = (a: Artwork) => `${a.character} — ${a.frenchMeaning}`;
+---
+
+<section
+  id="artwork-carousel"
+  class="carousel"
+  aria-roledescription="carrousel"
+  aria-label="Parcourir les œuvres une à une">
+
+  <!-- Images : une œuvre par vue, jamais recadrée ni agrandie au-delà de son format -->
+  <div class="carousel-track no-scrollbar" data-track tabindex="-1">
+    {artworks.map((artwork, index) => (
+      <div
+        id={`oeuvre-vue-${index}`}
+        class="carousel-slide"
+        role="tabpanel"
+        aria-roledescription="œuvre"
+        aria-labelledby={`oeuvre-vignette-${index}`}
+        data-slide
+        data-availability={artwork.availability}
+        data-slug={artwork.slug}
+        data-label={label(artwork)}
+        data-full={artwork.src}
+        inert={index > 0}>
+        <button type="button" class="carousel-open" data-open>
+          <img
+            src={artworkImage(artwork, "vue")}
+            alt={artwork.alt}
+            width={artwork.width}
+            height={artwork.height}
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="sr-only">Agrandir l’œuvre</span>
+        </button>
+      </div>
+    ))}
+  </div>
+
+  <div class="carousel-bar">
+    <div class="carousel-controls">
+      <button type="button" class="carousel-arrow" data-prev aria-label="Œuvre précédente" aria-disabled="true">
+        <span aria-hidden="true">←</span>
+      </button>
+      <p class="carousel-count" aria-hidden="true"><span data-position>1</span> / <span data-total>{total}</span></p>
+      <button type="button" class="carousel-arrow" data-next aria-label="Œuvre suivante" aria-disabled={total < 2 ? "true" : "false"}>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <!-- Cartels superposés : la hauteur du plus long est réservée, rien ne bouge -->
+    <div class="carousel-captions">
+      {artworks.map((artwork, index) => (
+        <div class:list={["carousel-caption", index === 0 && "is-current"]} data-caption>
+          <p class="eyebrow">{artwork.category}</p>
+          <p class="mt-2 font-serif text-4xl leading-none text-ink" lang="zh-Hant">{artwork.character}</p>
+          <p class="mt-2 font-serif text-lg leading-snug text-soft-ink">{artwork.frenchMeaning}</p>
+          <div class="mt-1 flex flex-wrap items-center gap-x-6">
+            <p class="meta">
+              {artwork.availability === "Vendue"
+                ? <span class="text-ink">Vendue</span>
+                : <><span class="text-vermilion">Disponible à l’acquisition</span> · {artwork.price}</>}
+            </p>
+            <a
+              href={`/galerie/${artwork.slug}`}
+              class="link-arrow text-sm"
+              aria-label={`Détails & acquisition de l’œuvre ${artwork.character}`}>
+              <span>Détails &amp; acquisition</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="carousel-thumbs" role="tablist" aria-label="Choisir une œuvre" data-thumbs>
+    {artworks.map((artwork, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`oeuvre-vignette-${index}`}
+        class="carousel-thumb"
+        aria-controls={`oeuvre-vue-${index}`}
+        aria-selected={index === 0 ? "true" : "false"}
+        aria-label={label(artwork)}
+        tabindex={index === 0 ? 0 : -1}
+        data-thumb>
+        <img
+          src={artworkImage(artwork, "vignette")}
+          alt=""
+          width={artwork.width}
+          height={artwork.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </button>
+    ))}
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-status></p>
+
+  <!-- Vue agrandie : fond blanc dans les deux thèmes, comme le passe-partout des œuvres -->
+  <dialog class="viewer" aria-label="Œuvre agrandie" data-viewer>
+    <div class="viewer-layout">
+      <div class="viewer-top">
+        <p class="carousel-count" aria-hidden="true"><span data-position>1</span> / <span data-total>{total}</span></p>
+        <button type="button" class="viewer-close" data-close>
+          <span>Fermer</span><span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      <div class="viewer-stage" data-viewer-stage>
+        <img alt="" decoding="async" data-viewer-image />
+      </div>
+      <div class="viewer-bottom">
+        <button type="button" class="carousel-arrow" data-prev aria-label="Œuvre précédente">
+          <span aria-hidden="true">←</span>
+        </button>
+        <p class="viewer-caption" aria-live="polite" data-viewer-caption></p>
+        <button type="button" class="carousel-arrow" data-next aria-label="Œuvre suivante">
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<style>
+  .carousel-track {
+    position: relative;
+    display: flex;
+    height: clamp(20rem, 66svh, 40rem);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    background: #FFFFFF;
+    border: 1px solid var(--color-warm-grey);
+  }
+  .carousel-slide {
+    flex: 0 0 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .carousel-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: clamp(1rem, 4vw, 2.5rem);
+    cursor: zoom-in;
+  }
+  .carousel-open:focus-visible,
+  .carousel-thumb:focus-visible {
+    outline-offset: -3px;
+  }
+  .carousel-open img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .carousel-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .carousel-count {
+    min-width: 4.5rem;
+    font-size: 0.9375rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    text-align: center;
+    color: var(--color-soft-ink);
+  }
+  .carousel-arrow {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.25rem;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: color 0.2s var(--ease-ink);
+  }
+  .carousel-arrow:hover {
+    color: var(--color-vermilion);
+  }
+  .carousel-arrow[aria-disabled="true"] {
+    color: var(--color-warm-grey);
+    cursor: default;
+  }
+
+  .carousel-captions {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .carousel-caption {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .carousel-caption.is-current {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.3s var(--ease-ink);
+  }
+
+  .carousel-thumbs {
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-bottom: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-warm-grey) transparent;
+  }
+  .carousel-thumb {
+    flex: 0 0 auto;
+    width: 5rem;
+    height: 5.25rem;
+    padding: 0.375rem;
+    background: #FFFFFF;
+    border: 1px solid var(--color-warm-grey);
+    border-bottom-width: 3px;
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease-ink);
+  }
+  .carousel-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .carousel-thumb:hover {
+    border-color: var(--color-vermilion);
+  }
+  .carousel-thumb[aria-selected="true"] {
+    border-color: var(--color-warm-grey);
+    border-bottom-color: var(--color-vermilion);
+  }
+
+  .viewer {
+    /* Jetons du thème clair : le fond ne suit pas le mode sombre */
+    --color-ink: #111111;
+    --color-soft-ink: #555555;
+    --color-warm-grey: #D6D6D6;
+    --color-vermilion: #B83232;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #FFFFFF;
+    color: var(--color-ink);
+  }
+  .viewer::backdrop {
+    background: #FFFFFF;
+  }
+  .viewer-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+      max(0.5rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+  .viewer-top,
+  .viewer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .viewer-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+  .viewer-close:hover {
+    color: var(--color-vermilion);
+  }
+  .viewer-stage {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    margin-block: 0.5rem;
+    container-type: size;
+    cursor: zoom-out;
+  }
+  /* Ajusté à l’écran, sans dépasser deux fois la définition du fichier */
+  .viewer-stage img {
+    width: min(100cqw, 100cqh * var(--w) / var(--h), var(--w) * 2px);
+    max-width: none;
+    height: auto;
+    cursor: default;
+  }
+  .viewer-caption {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    text-align: center;
+  }
+  :global(html:has(dialog.viewer[open])) {
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .carousel-bar {
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .carousel-controls {
+      margin-right: -0.75rem;
+    }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = "galerie-parcours";
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  type Saved = { view?: string; slug?: string };
+
+  function readSaved(): Saved {
+    try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch { return {}; }
+  }
+  function save(patch: Saved) {
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readSaved(), ...patch })); } catch { /* stockage indisponible */ }
+  }
+
+  function applyView(doc: Document, view: string) {
+    const section = doc.getElementById("oeuvres");
+    if (!section) return;
+    section.dataset.view = view;
+    section.querySelectorAll<HTMLElement>(".view-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.setView === view));
+    });
+  }
+
+  // Retour depuis une fiche : la vue choisie est rétablie avant l’échange de
+  // page, pour que la position de défilement restaurée reste juste.
+  document.addEventListener("astro:before-swap", (event) => {
+    const { view } = readSaved();
+    if (view) applyView((event as Event & { newDocument: Document }).newDocument, view);
+  });
+
+  function initCarousel() {
+    const section = document.getElementById("oeuvres");
+    const root = document.getElementById("artwork-carousel");
+    if (!section || !root) return;
+
+    const abort = new AbortController();
+    const { signal } = abort;
+    const one = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const all = <T extends HTMLElement>(selector: string) => Array.from(root.querySelectorAll<T>(selector));
+
+    const track = one("[data-track]");
+    const strip = one("[data-thumbs]");
+    const status = one("[data-status]");
+    const viewer = one<HTMLDialogElement>("[data-viewer]");
+    const viewerStage = one("[data-viewer-stage]");
+    const viewerImage = one<HTMLImageElement>("[data-viewer-image]");
+    const viewerCaption = one("[data-viewer-caption]");
+    const captions = all("[data-caption]");
+    const thumbs = all<HTMLButtonElement>("[data-thumb]");
+    const slides = all("[data-slide]");
+
+    // Indices des œuvres retenues par le filtre ; `position` s’y rapporte.
+    let shown = slides.map((_, i) => i);
+    let position = 0;
+    let inView = false;
+
+    const imageOf = (slide: HTMLElement) => slide.querySelector("img")!;
+
+    function warmNeighbours() {
+      for (const p of [position - 1, position, position + 1]) {
+        const slide = slides[shown[p]];
+        if (slide) imageOf(slide).loading = "eager";
+      }
+    }
+
+    function align(smooth: boolean) {
+      track.scrollTo({
+        left: position * track.clientWidth,
+        behavior: smooth && !reducedMotion.matches ? "smooth" : "instant",
+      });
+    }
+
+    function renderViewer() {
+      const slide = slides[shown[position]];
+      const source = imageOf(slide);
+      viewerImage.src = slide.dataset.full!;
+      viewerImage.alt = source.alt;
+      viewerImage.width = Number(source.getAttribute("width"));
+      viewerImage.height = Number(source.getAttribute("height"));
+      viewerImage.style.setProperty("--w", String(viewerImage.getAttribute("width")));
+      viewerImage.style.setProperty("--h", String(viewerImage.getAttribute("height")));
+      viewerCaption.textContent = slide.dataset.label!;
+      if (!reducedMotion.matches) {
+        viewerImage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: "ease-out" });
+      }
+    }
+
+    function render() {
+      const current = shown[position];
+      const thumbHadFocus = thumbs.includes(document.activeElement as HTMLButtonElement);
+
+      slides.forEach((slide, i) => { slide.inert = i !== current; });
+      captions.forEach((caption, i) => caption.classList.toggle("is-current", i === current));
+      thumbs.forEach((thumb, i) => {
+        thumb.setAttribute("aria-selected", String(i === current));
+        thumb.tabIndex = i === current ? 0 : -1;
+      });
+      all("[data-position]").forEach((el) => { el.textContent = String(shown.length ? position + 1 : 0); });
+      all("[data-total]").forEach((el) => { el.textContent = String(shown.length); });
+      all("[data-prev]").forEach((el) => el.setAttribute("aria-disabled", String(position <= 0)));
+      all("[data-next]").forEach((el) => el.setAttribute("aria-disabled", String(position >= shown.length - 1)));
+
+      const thumb = thumbs[current];
+      if (!thumb) return;
+      if (thumbHadFocus) thumb.focus({ preventScroll: true });
+      strip.scrollTo({
+        left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2,
+        behavior: reducedMotion.matches ? "instant" : "smooth",
+      });
+      if (inView) warmNeighbours();
+      if (viewer.open) renderViewer();
+    }
+
+    function select(next: number) {
+      if (next === position || shown[next] === undefined) return;
+      position = next;
+      render();
+      const slug = slides[shown[position]].dataset.slug;
+      save({ slug });
+      if (!viewer.open) {
+        status.textContent = `Œuvre ${position + 1} sur ${shown.length} : ${slides[shown[position]].dataset.label}`;
+      }
+    }
+
+    function go(next: number) {
+      const adjacent = Math.abs(next - position) === 1;
+      select(next);
+      // Un saut lointain ne fait pas défiler (ni charger) toutes les œuvres intermédiaires.
+      align(adjacent && !viewer.open);
+    }
+
+    all("[data-prev]").forEach((btn) => btn.addEventListener("click", () => go(position - 1), { signal }));
+    all("[data-next]").forEach((btn) => btn.addEventListener("click", () => go(position + 1), { signal }));
+    thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => go(shown.indexOf(i)), { signal }));
+
+    // Balayage tactile ou pavé tactile : on lit la position une fois la piste posée.
+    let settle = 0;
+    track.addEventListener("scroll", () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        if (track.clientWidth && !viewer.open) select(Math.round(track.scrollLeft / track.clientWidth));
+      }, 120);
+    }, { signal, passive: true });
+
+    const resize = new ResizeObserver(() => align(false));
+    resize.observe(track);
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) warmNeighbours();
+    }, { threshold: 0.25 });
+    visibility.observe(track);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target as HTMLElement;
+      if (target.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (!viewer.open && !inView && !root.contains(target)) return;
+
+      const onThumb = thumbs.includes(target as HTMLButtonElement);
+      let next: number;
+      if (event.key === "ArrowLeft") next = position - 1;
+      else if (event.key === "ArrowRight") next = position + 1;
+      else if (event.key === "Home" && (onThumb || viewer.open)) next = 0;
+      else if (event.key === "End" && (onThumb || viewer.open)) next = shown.length - 1;
+      else return;
+      event.preventDefault();
+      go(next);
+    }, { signal });
+
+    // Vue agrandie. <dialog> modal : Échap, piège de focus et arrière-plan inerte sont natifs.
+    all("[data-open]").forEach((btn) => btn.addEventListener("click", () => {
+      renderViewer();
+      viewer.showModal();
+      one("[data-close]").focus();
+    }, { signal }));
+    one("[data-close]").addEventListener("click", () => viewer.close(), { signal });
+    viewerStage.addEventListener("click", (event) => {
+      if (event.target === viewerStage) viewer.close();
+    }, { signal });
+    viewer.addEventListener("close", () => {
+      align(false);
+      slides[shown[position]]?.querySelector<HTMLElement>("[data-open]")?.focus({ preventScroll: true });
+    }, { signal });
+
+    // Balayage à un doigt ; le pincement pour zoomer reste au navigateur.
+    let start: { x: number; y: number } | null = null;
+    viewerStage.addEventListener("touchstart", (event) => {
+      const zoomed = (window.visualViewport?.scale ?? 1) > 1.05;
+      start = event.touches.length === 1 && !zoomed
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+        : null;
+    }, { signal, passive: true });
+    viewerStage.addEventListener("touchend", (event) => {
+      if (!start) return;
+      const dx = event.changedTouches[0].clientX - start.x;
+      const dy = event.changedTouches[0].clientY - start.y;
+      start = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) go(position + (dx < 0 ? 1 : -1));
+    }, { signal, passive: true });
+
+    section.querySelectorAll<HTMLElement>(".view-btn").forEach((btn) => btn.addEventListener("click", () => {
+      applyView(document, btn.dataset.setView!);
+      save({ view: btn.dataset.setView });
+    }, { signal }));
+
+    // Émis par les filtres de la page : on garde l’œuvre en cours si elle est retenue.
+    section.addEventListener("gallery:filter", (event) => {
+      const filter = (event as CustomEvent<string>).detail;
+      const previous = shown[position];
+      shown = slides.flatMap((slide, i) => (filter === "all" || slide.dataset.availability === filter ? [i] : []));
+      slides.forEach((slide, i) => { slide.hidden = !shown.includes(i); });
+      thumbs.forEach((thumb, i) => { thumb.hidden = !shown.includes(i); });
+      root.hidden = shown.length === 0;
+      position = Math.max(0, shown.indexOf(previous));
+      render();
+      align(false);
+    }, { signal });
+
+    const saved = readSaved();
+    applyView(document, saved.view ?? section.dataset.view ?? "carousel");
+    position = Math.max(0, slides.findIndex((slide) => slide.dataset.slug === saved.slug));
+    render();
+    align(false);
+
+    document.addEventListener("astro:before-swap", () => {
+      abort.abort();
+      resize.disconnect();
+      visibility.disconnect();
+      window.clearTimeout(settle);
+    }, { once: true });
+  }
+
+  document.addEventListener("astro:page-load", initCarousel);
+</script>
