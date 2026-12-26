@@ -3,7 +3,6 @@ import Base from "../layouts/Layout.astro";
 import Breadcrumbs from "../components/gallery/Breadcrumbs.astro";
 import OtherWorkshops from "../components/other-workshops.astro";
 import RelatedPages from "../components/related-pages.astro";
-import { audienceRates } from "../data/interventions";
 import { contact, telHref } from "../data/contact";
 import { resolveLieu } from "../data/institutions";
 import fs from "fs";
@@ -117,18 +116,18 @@ const eventsByYear = Object.entries(grouped).sort(
 const recentYears = eventsByYear.slice(0, 5);
 const olderYears = eventsByYear.slice(5);
 
-const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%20cours%20collectif%20de%20calligraphie%20en%20%C3%A9cole%20primaire`;
+const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%20atelier%20calligraphie%20en%20%C3%A9cole%20primaire`;
 ---
 
 <Base
-  title="Cours collectifs de calligraphie chinoise pour écoles primaires à Lyon"
-  description="Cours collectifs de calligraphie chinoise pour écoles primaires à Lyon : pictogrammes, Sumi-e et salutations en mandarin. Séances en classe, 30 enfants maximum.">
+  title="Ateliers de calligraphie chinoise pour écoles primaires à Lyon"
+  description="Ateliers de calligraphie chinoise pour écoles primaires à Lyon : pictogrammes, Sumi-e et salutations en mandarin. Interventions en classe, 30 enfants maximum.">
 
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Course",
-    "name": "Cours collectif de calligraphie chinoise pour écoles primaires",
-    "description": "Cours collectif de calligraphie et culture chinoise en école primaire à Lyon : pictogrammes, Sumi-e, salutations en mandarin. 30 enfants maximum.",
+    "name": "Atelier de calligraphie chinoise pour écoles primaires",
+    "description": "Intervention pédagogique de calligraphie et culture chinoise en école primaire à Lyon : pictogrammes, Sumi-e, salutations en mandarin. 30 enfants maximum.",
     "url": "https://ateliersdecalligraphie.com/ecoles-primaires",
     "provider": {
       "@type": "Person",
@@ -142,11 +141,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     "inLanguage": "fr",
     "offers": {
       "@type": "Offer",
-      "price": String(audienceRates.ecolesPrimaires),
+      "price": "60",
       "priceCurrency": "EUR",
       "priceSpecification": {
         "@type": "UnitPriceSpecification",
-        "price": String(audienceRates.ecolesPrimaires),
+        "price": "60",
         "priceCurrency": "EUR",
         "unitText": "heure"
       }
@@ -158,7 +157,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     <Breadcrumbs
       items={[
         { label: "Accueil", href: "/" },
-        { label: "Cours collectifs", href: "/cours-collectifs-structures" },
+        { label: "Ateliers collectifs", href: "/atelier-de-groupe" },
         { label: "Écoles primaires & enfants" },
       ]}
     />
@@ -171,11 +170,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
         <h1
           id="hero-title"
           class="h-section">
-          Cours collectifs de calligraphie et culture chinoise pour enfants
+          Ateliers de calligraphie et culture chinoise pour enfants
         </h1>
 
         <p class="lede italic mt-5">
-          Mes formats de cours collectifs pour les écoles primaires sur le temps scolaire
+          Mes formats d’atelier pour les écoles primaires sur le temps scolaire
         </p>
 
         <!-- Image mobile uniquement (sous le sous-titre) -->
@@ -199,7 +198,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
           <a
             href={contactMailHref}
             class="btn btn-accent">
-            Organiser un cours collectif
+            Organiser un atelier
           </a>
           <a
             href={`tel:${telHref(contact.mobile)}`}
@@ -225,7 +224,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     </header>
 
     <!-- Informations clés (Grille sobre, scannable et non-SaaS) -->
-    <section class="mt-10 sm:mt-14 py-8 band" aria-label="Informations pratiques">
+    <section class="mt-10 sm:mt-14 py-8 wash" aria-label="Informations pratiques">
       <dl class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8">
         <div>
           <dt class="eyebrow">
@@ -250,7 +249,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             Durée
           </dt>
           <dd class="mt-2 font-serif text-xl leading-snug text-ink">
-            Séance de 2 à 3 heures
+            Atelier de deux à trois heures minimum
           </dd>
         </div>
 
@@ -268,7 +267,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             Tarif
           </dt>
           <dd class="mt-2 font-serif text-xl leading-snug text-ink">
-            {audienceRates.ecolesPrimaires} euros HT l’heure
+            60 euros HT l’heure
           </dd>
         </div>
       </dl>
@@ -278,7 +277,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
         <a
           href={contactMailHref}
           class="btn btn-accent">
-          Organiser un cours collectif
+          Organiser un atelier
         </a>
         <a
           href={`tel:${telHref(contact.mobile)}`}
@@ -319,7 +318,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     <section class="mt-12 sm:mt-16" aria-labelledby="past-interventions-heading">
       <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6">
         <h2 id="past-interventions-heading" class="h-item mb-8">
-          Cours collectifs passés
+          Interventions passées
         </h2>
         <span class="meta text-xs">
           Historique des projets en milieu scolaire

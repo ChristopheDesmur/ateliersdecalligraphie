@@ -1,10 +1,5 @@
 {
   "redirects": [
-    { "source": "/cours-collectifs/", "destination": "/ateliers-de-groupe/", "statusCode": 301 },
-    { "source": "/cours-collectifs", "destination": "/ateliers-de-groupe/", "statusCode": 301 },
-    { "source": "/atelier-de-groupe/", "destination": "/cours-collectifs-structures/", "statusCode": 301 },
-    { "source": "/atelier-de-groupe", "destination": "/cours-collectifs-structures/", "statusCode": 301 },
-
     { "source": "/catalogue/", "destination": "/galerie/", "permanent": true },
     { "source": "/cours-de-chinois/traductions/zeng-jixin/", "destination": "/zeng-jixin/", "permanent": true },
     { "source": "/cours-de-chinois/traductions/etude-de-vie-de-lu-yin-de-oeuvre/presentation-de-lauteur/lu-yin-conception-de-creation-litteraire/", "destination": "/lu-yin-conception-de-creation-litteraire/", "permanent": true },

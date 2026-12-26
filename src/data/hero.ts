@@ -27,13 +27,13 @@ export interface HeroData {
 export const defaultHero: HeroData = {
   eyebrow: "Calligraphie chinoise · Lyon",
   title: "Découvrez l’art de la calligraphie chinoise",
-  intro: "Christophe Desmur vous accompagne dans la découverte du pinceau, du geste et des caractères chinois, à travers des ateliers de groupe et des cours individuels.",
+  intro: "Christophe Desmur vous accompagne dans la découverte du pinceau, du geste et des caractères chinois, à travers des ateliers collectifs et des cours individuels.",
   primary_cta: {
-    label: "Découvrez les cours",
-    url: "/ateliers-de-groupe",
+    label: "Découvrir les cours",
+    url: "/cours-collectifs",
   },
   secondary_cta: {
-    label: "Visualisez les œuvres",
+    label: "Voir les œuvres",
     url: "/galerie",
   },
   image: {

@@ -1,6 +1,6 @@
 # Ateliers de Calligraphie Chinoise — Lyon
 
-Site officiel et espace de présentation des ateliers de groupe, cours collectifs, cours individuels et œuvres de **Christophe Desmur**, calligraphe et enseignant à Lyon.
+Site officiel et espace de présentation des cours, ateliers, interventions et œuvres de **Christophe Desmur**, calligraphe et enseignant à Lyon.
 
 - Site public : [https://ateliersdecalligraphie.com](https://ateliersdecalligraphie.com)
 
@@ -8,8 +8,8 @@ Site officiel et espace de présentation des ateliers de groupe, cours collectif
 
 ## Présentation
 
-- **Enseignement & Pratique** : Ateliers de groupe réguliers (Dojo Zen de Lyon, Miroirs du Ciel), cours individuels à domicile (service à la personne agréé), stages et ateliers d'initiation.
-- **Cours collectifs pour structures** : Modules adaptés aux écoles primaires, collèges, lycées, universités, grandes écoles, comités d'entreprise et résidences seniors (EHPAD).
+- **Enseignement & Pratique** : Cours collectifs réguliers (Dojo Zen de Lyon, Miroirs du Ciel), cours individuels à domicile (service à la personne agréé), stages et ateliers d'initiation.
+- **Interventions pédagogiques & culturelles** : Modules adaptés aux écoles primaires, collèges, lycées, universités, grandes écoles, comités d'entreprise et résidences seniors (EHPAD).
 - **Galerie en ligne** : Exposition et vente d'œuvres calligraphiques originales montées sur soie ou encadrées.
 - **Ressources & Traductions** : Guides techniques (matériel, tracé fondamental *Yong*), histoire de la voie du pinceau (*Shodo*), traductions d'œuvres littéraires chinoises (Lu Yin, Zeng Jixin).
 

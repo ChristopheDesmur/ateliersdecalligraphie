@@ -9,10 +9,6 @@ export async function getStaticPaths() {
   const dedicatedSlugs = new Set([
     "formats-atelier-pour-les-lycees",
     "universites-et-grandes-ecoles",
-    // Pages des offres de groupe, puis leurs anciennes URL (redirigées dans vercel.json)
-    "ateliers-de-groupe",
-    "cours-collectifs-structures",
-    "cours-collectifs",
     "atelier-de-groupe",
     "traductions",
     "cours-de-chinois",
@@ -99,7 +95,7 @@ if (pereIndex !== -1) {
           </>
         ) : (
           <>
-            <li><a href="/blog" class="hover:underline">Articles & Traductions</a></li>
+            <li><a href="/atelier-de-groupe" class="hover:underline">Cours & Ateliers</a></li>
             <li aria-hidden="true">/</li>
           </>
         )}

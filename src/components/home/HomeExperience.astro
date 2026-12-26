@@ -1,12 +1,18 @@
 ---
-// HomeExperience.astro - Quatre manières de pratiquer : les deux offres de groupe d’abord,
-// puis les cours individuels et les œuvres en cartes cliquables.
+// HomeExperience.astro - Quatre manières de pratiquer, en grille de cartes cliquables.
 import { prices } from "@/data/prices";
 import EditorialSection from "@/components/editorial/EditorialSection.astro";
-import GroupOffers from "@/components/home/GroupOffers.astro";
 import OfferCards from "@/components/editorial/OfferCards.astro";
 
 const offers = [
+  {
+    title: "Ateliers collectifs",
+    meta: "Lyon 4ᵉ",
+    description: "Apprenez la calligraphie chinoise en groupe, dans une atmosphère conviviale.",
+    detail: "Au Dojo Zen & chez Miroirs du Ciel",
+    href: "/cours-collectifs",
+    cta: "Voir les ateliers",
+  },
   {
     title: "Cours individuels",
     meta: "À domicile",
@@ -14,6 +20,14 @@ const offers = [
     detail: `Sur toute la métropole lyonnaise · crédit d’impôt ${prices.cours_individuel_domicile.reduction_impot_pct} %`,
     href: "/cours-individuel-a-domicile",
     cta: "Découvrir",
+  },
+  {
+    title: "Interventions",
+    meta: "Écoles · entreprises · institutions",
+    description: "Écoles, entreprises, associations et maisons de retraite : des ateliers adaptés à votre public.",
+    detail: "Matériel complet apporté sur votre site",
+    href: "/atelier-de-groupe",
+    cta: "Organiser une intervention",
   },
   {
     title: "Œuvres originales",
@@ -31,6 +45,5 @@ const offers = [
   eyebrow="Formules & pratique"
   title="Choisissez votre expérience"
   intro="Quatre manières de découvrir ou d’approfondir la calligraphie chinoise à Lyon, adaptées à votre démarche.">
-  <GroupOffers />
-  <OfferCards items={offers} label="Autres formules proposées" />
+  <OfferCards items={offers} label="Formules proposées" />
 </EditorialSection>

@@ -3,7 +3,6 @@ import Base from "../layouts/Layout.astro";
 import Breadcrumbs from "../components/gallery/Breadcrumbs.astro";
 import OtherWorkshops from "../components/other-workshops.astro";
 import RelatedPages from "../components/related-pages.astro";
-import { audienceRates } from "../data/interventions";
 import { contact, telHref } from "../data/contact";
 import { resolveLieu } from "../data/institutions";
 import fs from "fs";
@@ -117,18 +116,18 @@ const eventsByYear = Object.entries(grouped).sort(
 const recentYears = eventsByYear.slice(0, 5);
 const olderYears = eventsByYear.slice(5);
 
-const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%20cours%20collectif%20de%20calligraphie%20en%20entreprise`;
+const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%20atelier%20calligraphie%20en%20entreprise`;
 ---
 
 <Base
-  title="Cours collectifs de calligraphie chinoise pour comités d’entreprise (CSE) à Lyon"
-  description="Cours collectifs de calligraphie chinoise pour comités d’entreprise (CSE) et équipes à Lyon. Déconnexion, créativité et cohésion d’équipe sur la pause déjeuner ou en séminaire.">
+  title="Ateliers de calligraphie chinoise pour comités d’entreprise (CSE) à Lyon"
+  description="Ateliers de calligraphie chinoise pour comités d’entreprise (CSE) et équipes à Lyon. Déconnexion, créativité et cohésion d’équipe sur la pause déjeuner ou en séminaire.">
 
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Course",
-    "name": "Cours collectif de calligraphie chinoise pour comités d’entreprise (CSE)",
-    "description": "Cours collectif de calligraphie chinoise en entreprise à Lyon : déconnexion, cohésion et initiation culturelle. De 6 à 12 collaborateurs, pause méridienne ou séminaire.",
+    "name": "Atelier de calligraphie chinoise pour comités d’entreprise (CSE)",
+    "description": "Atelier de calligraphie chinoise en entreprise à Lyon : déconnexion, cohésion et initiation culturelle. De 6 à 12 collaborateurs, pause méridienne ou séminaire.",
     "url": "https://ateliersdecalligraphie.com/comites-entreprise",
     "provider": {
       "@type": "Person",
@@ -142,11 +141,11 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     "inLanguage": "fr",
     "offers": {
       "@type": "Offer",
-      "price": String(audienceRates.entreprises),
+      "price": "90",
       "priceCurrency": "EUR",
       "priceSpecification": {
         "@type": "UnitPriceSpecification",
-        "price": String(audienceRates.entreprises),
+        "price": "90",
         "priceCurrency": "EUR",
         "unitText": "heure"
       }
@@ -158,7 +157,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     <Breadcrumbs
       items={[
         { label: "Accueil", href: "/" },
-        { label: "Cours collectifs", href: "/cours-collectifs-structures" },
+        { label: "Ateliers collectifs", href: "/atelier-de-groupe" },
         { label: "Entreprises & CSE" },
       ]}
     />
@@ -171,18 +170,18 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
         <h1
           id="hero-title"
           class="h-section">
-          Cours collectifs de calligraphie chinoise pour comités d’entreprise et équipes
+          Ateliers de calligraphie chinoise pour comités d’entreprise et équipes
         </h1>
 
         <p class="lede italic mt-5">
-          Mes formats de cours collectifs pour les comités d’entreprise et séminaires à Lyon
+          Mes formats d’atelier pour les comités d’entreprise et séminaires à Lyon
         </p>
 
         <!-- Image mobile uniquement (sous le sous-titre) -->
         <div class="mt-6 lg:hidden">
           <img
             src="/assets/cours-calligraphie-comites-entreprise.webp"
-            alt="Cours collectif de calligraphie chinoise pour collaborateurs d’entreprise"
+            alt="Atelier de calligraphie chinoise pour collaborateurs d’entreprise"
             width="576"
             height="384"
             loading="eager"
@@ -199,7 +198,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
           <a
             href={contactMailHref}
             class="btn btn-accent">
-            Organiser un cours collectif
+            Organiser un atelier
           </a>
           <a
             href={`tel:${telHref(contact.mobile)}`}
@@ -214,7 +213,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
       <div class="hidden lg:block lg:col-span-6">
         <img
           src="/assets/cours-calligraphie-comites-entreprise.webp"
-          alt="Cours collectif de calligraphie chinoise pour collaborateurs d’entreprise"
+          alt="Atelier de calligraphie chinoise pour collaborateurs d’entreprise"
           width="576"
           height="384"
           loading="eager"
@@ -225,7 +224,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     </header>
 
     <!-- Informations clés (Grille sobre, scannable et non-SaaS) -->
-    <section class="mt-10 sm:mt-14 py-8 band" aria-label="Informations pratiques">
+    <section class="mt-10 sm:mt-14 py-8 wash" aria-label="Informations pratiques">
       <dl class="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
         <div>
           <dt class="eyebrow">
@@ -241,7 +240,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             Durée
           </dt>
           <dd class="mt-2 font-serif text-xl leading-snug text-ink">
-            Une heure (séminaire : à convenir)
+            Ateliers d’une heure
           </dd>
         </div>
 
@@ -259,7 +258,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
             Tarif
           </dt>
           <dd class="mt-2 font-serif text-xl leading-snug text-ink">
-            {audienceRates.entreprises} euros HT de l’heure
+            90 euros HT de l’heure
           </dd>
         </div>
       </dl>
@@ -269,7 +268,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
         <a
           href={contactMailHref}
           class="btn btn-accent">
-          Organiser un cours collectif
+          Organiser un atelier
         </a>
         <a
           href={`tel:${telHref(contact.mobile)}`}
@@ -310,7 +309,7 @@ const contactMailHref = `mailto:${contact.email}?subject=Organisation%20d’un%2
     <section class="mt-12 sm:mt-16" aria-labelledby="past-interventions-heading">
       <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6">
         <h2 id="past-interventions-heading" class="h-item mb-8">
-          Cours collectifs passés
+          Interventions passées
         </h2>
         <span class="meta text-xs">
           Historique des projets en entreprise et institutions

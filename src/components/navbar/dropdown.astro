@@ -1,8 +1,6 @@
 ---
 interface Item {
   title: string;
-  /** Lieu ou public, sous le libellé. */
-  hint?: string;
   path: string;
   active?: boolean;
   /** Page parente de la page courante (sans être la page courante). */
@@ -39,7 +37,7 @@ const { title, lastItem, children, active = false } = Astro.props as {
     </button>
     <div
       class:list={[
-        "dropdown-menu hidden lg:absolute w-full lg:w-72 z-30 lg:pt-2",
+        "dropdown-menu hidden lg:absolute w-full lg:w-60 z-30 lg:pt-2",
         lastItem ? "lg:right-0 origin-top-right" : "lg:left-0 origin-top-left",
       ]}>
       <ul class="pb-3 lg:py-2 lg:bg-paper lg:border lg:border-ink lg:border-t-2 lg:border-t-shu flex flex-col">
@@ -49,9 +47,8 @@ const { title, lastItem, children, active = false } = Astro.props as {
               <a
                 href={item.path}
                 aria-current={item.active ? "page" : item.inSection ? "true" : undefined}
-                class="dropdown-link flex min-h-11 flex-col justify-center py-1.5 pl-4 lg:px-5 text-base text-ink hover:text-vermilion hover:bg-wash transition-colors">
-                <span>{item.title}</span>
-                {item.hint && <span class="text-sm leading-snug text-soft-ink">{item.hint}</span>}
+                class="dropdown-link flex min-h-11 items-center gap-3 pl-4 lg:px-5 text-base text-ink hover:text-vermilion hover:bg-wash transition-colors">
+                {item.title}
               </a>
             </li>
           ))

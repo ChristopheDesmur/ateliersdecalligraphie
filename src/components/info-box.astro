@@ -1,5 +1,5 @@
 ---
-// InfoBox.astro - Encadré récapitulatif des ateliers de groupe à Lyon et contact
+// InfoBox.astro - Encadré récapitulatif des cours réguliers à Lyon et contact
 import { contact, telHref } from "@/data/contact";
 import { venues, formatTimeTypographic } from "@/data/venues";
 
@@ -10,7 +10,7 @@ const miroirs = venues["miroirs-du-ciel"];
 <div class="note max-w-full w-full mx-auto text-sm">
   <div>
     <h2 class="text-lg font-semibold text-ink mb-1">
-      Ateliers de groupe hebdomadaires
+      Cours collectifs hebdomadaires
     </h2>
     <p class="eyebrow mb-3">
       Lyon 4<sup>e</sup> — Croix-Rousse
@@ -48,7 +48,7 @@ const miroirs = venues["miroirs-du-ciel"];
     <hr class="my-5 border-warm-grey" />
 
     <h2 class="text-base font-semibold text-ink mb-2">Contacter Christophe Desmur</h2>
-    <p class="text-xs text-soft-ink mb-3">Réponse directe pour toute question ou pour essayer un atelier.</p>
+    <p class="text-xs text-soft-ink mb-3">Réponse directe pour toute question ou pour essayer un cours.</p>
 
     <a
       href={`mailto:${contact.email}`}
